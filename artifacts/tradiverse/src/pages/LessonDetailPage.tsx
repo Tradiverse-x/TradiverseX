@@ -59,8 +59,8 @@ export default function LessonDetailPage() {
     return (
       <div className="text-center py-16">
         <p className="text-neutral-500 text-lg">Lesson not found.</p>
-        <Link href="/" className="mt-4 inline-block text-neutral-900 font-medium hover:underline">
-          Back to Lessons
+        <Link href="/start-here" className="mt-4 inline-block text-neutral-900 font-medium hover:underline">
+          ← Beginner Path
         </Link>
       </div>
     );
@@ -97,7 +97,7 @@ export default function LessonDetailPage() {
           )}
         </div>
         <p className="mt-5">
-          <Link href="/" className="text-xs text-neutral-400 hover:text-neutral-700 transition-colors">← Back to Lessons</Link>
+          <Link href="/start-here" className="text-xs text-neutral-400 hover:text-neutral-700 transition-colors">← Beginner Path</Link>
         </p>
       </div>
     );
@@ -108,9 +108,9 @@ export default function LessonDetailPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="mb-6">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-800 transition-colors mb-4">
+        <Link href="/start-here" className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-800 transition-colors mb-4">
           <ArrowLeft className="w-4 h-4" />
-          Back to Lessons
+          Beginner Path
         </Link>
 
         <div className="flex flex-wrap items-center gap-2 mb-3">
