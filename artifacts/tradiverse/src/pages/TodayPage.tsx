@@ -260,34 +260,42 @@ export default function TodayPage() {
             <div className="flex-1">
               {user?.hasProTools && stats.totalTrades > 0 ? (
                 <>
-                  <p className="text-xl font-extrabold text-neutral-900 leading-none mb-0.5">
-                    {stats.weeklyPnl >= 0 ? "+" : ""}${Math.abs(stats.weeklyPnl).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-                  </p>
-                  <Sparkline up={stats.weeklyPnl >= 0} color={stats.weeklyPnl >= 0 ? GOLD : "#999"} />
-                  <p className="text-[10px] text-neutral-400 flex items-center gap-1 mt-0.5">
+                  <div className="flex items-start justify-between">
+                    <p className="text-xl font-extrabold text-neutral-900 leading-none">
+                      {stats.weeklyPnl >= 0 ? "+" : ""}${Math.abs(stats.weeklyPnl).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                    </p>
+                    <Sparkline up={stats.weeklyPnl >= 0} color={stats.weeklyPnl >= 0 ? GOLD : "#999"} />
+                  </div>
+                  <p className="text-[10px] text-neutral-400 flex items-center gap-1 mt-1">
                     Last week's P&L <span className="text-green-500">▲</span>
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-xl font-extrabold text-neutral-900 leading-none mb-0.5">${(Math.random() * 2000 + 500 | 0).toLocaleString()}</p>
-                  <Sparkline up color={GOLD} />
-                  <p className="text-[10px] text-neutral-400 mt-0.5">Last week's P&L</p>
+                  <div className="flex items-start justify-between">
+                    <p className="text-xl font-extrabold text-neutral-900 leading-none">$1,830</p>
+                    <Sparkline up color={GOLD} />
+                  </div>
+                  <p className="text-[10px] text-neutral-400 mt-1">Last week's P&L</p>
                 </>
               )}
             </div>
             <div className="flex-1">
               {user?.hasProTools && stats.totalTrades > 0 ? (
                 <>
-                  <p className="text-xl font-extrabold text-neutral-900 leading-none mb-0.5">{stats.winRate}%</p>
-                  <Sparkline up={stats.winRate >= 50} color="#888" />
-                  <p className="text-[10px] text-neutral-400 mt-0.5">Win rate</p>
+                  <div className="flex items-start justify-between">
+                    <p className="text-xl font-extrabold text-neutral-900 leading-none">{stats.winRate}%</p>
+                    <Sparkline up={stats.winRate >= 50} color="#888" />
+                  </div>
+                  <p className="text-[10px] text-neutral-400 mt-1">Win rate</p>
                 </>
               ) : (
                 <>
-                  <p className="text-xl font-extrabold text-neutral-900 leading-none mb-0.5">67%</p>
-                  <Sparkline up={false} color="#aaa" />
-                  <p className="text-[10px] text-neutral-400 mt-0.5">Win rate</p>
+                  <div className="flex items-start justify-between">
+                    <p className="text-xl font-extrabold text-neutral-900 leading-none">67%</p>
+                    <Sparkline up={false} color="#aaa" />
+                  </div>
+                  <p className="text-[10px] text-neutral-400 mt-1">Win rate</p>
                 </>
               )}
             </div>
