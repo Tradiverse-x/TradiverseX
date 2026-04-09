@@ -19,7 +19,7 @@ export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
       {/* Faded / blurred preview */}
       <div
         className="select-none pointer-events-none"
-        style={{ opacity: 0.55, filter: "blur(1.5px)", userSelect: "none" }}
+        style={{ opacity: 0.7, filter: "blur(1px)", userSelect: "none" }}
       >
         {children}
       </div>
