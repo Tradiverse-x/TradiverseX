@@ -193,7 +193,7 @@ export default function TodayPage() {
             </button>
 
             {focusOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl border border-neutral-200 shadow-lg overflow-hidden">
+              <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl border border-neutral-200 shadow-lg overflow-y-auto" style={{ maxHeight: 220 }}>
                 {FOCUSES.map(f => (
                   <button
                     key={f}
