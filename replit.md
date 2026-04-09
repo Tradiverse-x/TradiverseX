@@ -25,3 +25,31 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### Tradiverse (`artifacts/tradiverse`)
+- **Kind**: react-vite web app
+- **Preview path**: `/`
+- **Description**: Trading education platform — Learn first, then review and test.
+- **Stack**: React + Vite + Tailwind CSS + Wouter (routing)
+- **Pages**:
+  - `/` — Lessons page (6 lessons with cards)
+  - `/lessons/:id` — Lesson detail with overview, concepts, example, and Review & Test CTA
+  - `/lessons/:id/quiz` — Interactive quiz for a lesson (multiple choice, instant feedback, score screen)
+  - `/glossary` — Searchable glossary (20 terms, category filters)
+  - `/quizzes` — Standalone quiz listing (4 quizzes)
+  - `/quizzes/:id` — Interactive standalone quiz
+  - `/resources` — Curated resources grouped by type (Video, Blog, Podcast, PDF)
+- **Data**: All static, in `src/data/` (lessons.ts, glossary.ts, quizzes.ts, resources.ts)
+- **No backend required** — fully frontend-only
+
+### API Server (`artifacts/api-server`)
+- **Kind**: API (Express)
+- **Preview path**: `/api`
+- **Description**: Shared backend Express API server
+
+### Canvas (`artifacts/mockup-sandbox`)
+- **Kind**: design
+- **Preview path**: `/__mockup`
+- **Description**: Design mockup sandbox
