@@ -1,0 +1,219 @@
+
+Do NOT rebuild or replace my existing app.
+
+Only EXTEND the current app and preserve all existing structure, pages, logic, and styling.
+
+IMPORTANT:
+The platform name has been updated to:
+
+Tradiverse.X
+
+Update all branding, titles, headers, and references in the app to use "Tradiverse.X" instead of any previous name.
+
+Do not break anything while doing this.
+
+---
+
+## 1. START HERE GUIDED FLOW
+
+Add a new sidebar section called:
+
+Start Here
+
+This should be a guided learning path that tells users exactly what to study first, next, and later.
+
+Do not remove my existing:
+- Lessons
+- Glossary
+- Quizzes
+- Resources
+- Programs
+
+---
+
+### Start Here structure
+
+Create a progression flow like this:
+
+- Step 1: Foundations
+- Step 2: Price Understanding
+- Step 3: Risk Management
+- Step 4: Execution Basics
+- Step 5: Advanced Concepts
+
+Each step should contain a few lessons.
+
+---
+
+### Progression behavior
+
+Lessons must unlock in order.
+
+Example:
+- user completes lesson 1
+- lesson 2 unlocks
+- lesson 3 unlocks after that
+
+Clearly show:
+- completed lessons
+- unlocked lessons
+- locked lessons
+- next lesson to take
+
+Make it feel like the app is guiding the user.
+
+---
+
+## 2. SAVE USER PROGRESS
+
+This is critical.
+
+When a logged-in user:
+- completes a lesson
+- completes a quiz
+
+Save:
+- completed lessons
+- unlocked lessons
+- current step in Start Here
+
+If the user logs out and comes back:
+👉 they continue where they left off
+
+Use the current auth system or simple persistent storage.
+
+Keep it simple but working.
+
+---
+
+## 3. LESSON COMPLETION FLOW
+
+After finishing a lesson and completing Review & Test:
+
+- mark lesson as completed
+- unlock next lesson automatically
+- show clear CTA:
+  - Next Lesson
+  - Continue Learning
+  - Step Completed
+
+Make progression feel smooth and rewarding.
+
+---
+
+## 4. PROGRAMS PAGE UPGRADE
+
+Do NOT remove the existing Programs section.
+
+Upgrade it visually so it feels like a completely different premium environment.
+
+---
+
+### Programs page visual style
+
+Use:
+- black background
+- gold accents
+- white text
+- premium look
+- immersive feeling
+- subtle glow effects
+
+This page should feel like:
+👉 entering a new universe  
+👉 serious and focused  
+👉 high-value premium experience  
+
+---
+
+## 5. PASS YOUR COMBINE PROGRAM
+
+Inside Programs, create or upgrade a premium program called:
+
+Pass Your Combine
+
+This program should teach users how to pass futures prop firm combines.
+
+---
+
+### Content to include
+
+Create lessons for:
+
+- What is a Combine
+- Daily Loss Limit (DLL)
+- Max Loss Limit (MLL)
+- Trailing Drawdown
+- Contract Sizing (MES vs ES)
+- How Traders Fail Combines
+- How to Pass Successfully
+- Risk to Reward
+- Futures trading basics inside combine accounts
+- Practical combine strategies
+- Smart risk management tips
+- Common mistakes that fail combines
+
+---
+
+### Teaching style
+
+- short explanations
+- visual examples
+- chart-style diagrams
+- simple scenarios
+- minimal text
+
+Make it practical and easy to understand.
+
+---
+
+### Review system
+
+After lessons:
+
+- Review & Test
+- one question at a time
+- multiple choice
+- instant feedback
+- score at end
+
+---
+
+## 6. PREMIUM ACCESS
+
+Pass Your Combine remains premium.
+
+Behavior:
+- logged out → redirect to login
+- free user → redirect to upgrade
+- premium user → full access
+
+Do not break current upgrade/payment flow.
+
+---
+
+## 7. KEEP SYSTEM STABLE
+
+Very important:
+
+- do not delete existing pages
+- do not rebuild the app
+- do not break navigation
+- do not overwrite working features
+- only add and extend
+
+---
+
+## 8. FINAL RESULT
+
+After this update:
+
+- platform is branded as Tradiverse.X
+- users have a guided Start Here journey
+- progress is saved
+- lessons unlock in order
+- users resume where they left off
+- Programs feels like a premium black/gold/white system
+- Pass Your Combine feels like a high-level futures trading training system
+
+All changes must be added safely on top of the existing app.

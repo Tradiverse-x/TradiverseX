@@ -317,16 +317,175 @@ const visuals: Record<string, JSX.Element> = {
     <svg viewBox="0 0 480 200" className="w-full" style={{ maxHeight: 200 }}>
       <rect width="480" height="200" fill="#f8f8f8" rx="8" />
       <text x="20" y="18" fontSize="10" fill="#111" fontWeight="700">Trend Reversal — Structure Break</text>
-      {/* Uptrend phase */}
       <polyline points="30,170 80,140 120,155 165,110 205,125 245,80" fill="none" stroke="#111" strokeWidth="2" strokeLinejoin="round" />
-      {/* Failure swing */}
       <polyline points="245,80 275,95 310,88" fill="none" stroke="#888" strokeWidth="2" strokeLinejoin="round" />
-      {/* Breakdown */}
       <polyline points="310,88 340,120 370,105 400,145 430,130 460,165" fill="none" stroke="#555" strokeWidth="2" strokeLinejoin="round" strokeDasharray="6,3" />
-      {/* Break arrow + label */}
       <line x1="205" y1="125" x2="400" y2="125" stroke="#bbb" strokeWidth="1" strokeDasharray="4,3" />
       <circle cx="340" cy="125" r="5" fill="#111" />
       <text x="345" y="122" fontSize="9" fill="#111" fontWeight="700">Structure Break ↓</text>
+    </svg>
+  ),
+
+  "combine-overview": (
+    <svg viewBox="0 0 480 210" className="w-full" style={{ maxHeight: 210 }}>
+      <rect width="480" height="210" fill="#0d0d0d" rx="8" />
+      <text x="20" y="22" fontSize="11" fill="#D4A017" fontWeight="700">COMBINE STRUCTURE</text>
+      {/* Three boxes */}
+      {/* Evaluation */}
+      <rect x="20" y="35" width="130" height="60" fill="#1a1a1a" rx="6" stroke="#D4A017" strokeWidth="1" />
+      <text x="85" y="60" textAnchor="middle" fontSize="10" fill="#D4A017" fontWeight="700">EVALUATION</text>
+      <text x="85" y="75" textAnchor="middle" fontSize="8" fill="#888">Reach profit target</text>
+      <text x="85" y="88" textAnchor="middle" fontSize="8" fill="#888">Follow DLL + MLL rules</text>
+      {/* Arrow */}
+      <line x1="150" y1="65" x2="175" y2="65" stroke="#D4A017" strokeWidth="1.5" />
+      <polygon points="175,61 185,65 175,69" fill="#D4A017" />
+      {/* Verification */}
+      <rect x="185" y="35" width="130" height="60" fill="#1a1a1a" rx="6" stroke="#888" strokeWidth="1" />
+      <text x="250" y="60" textAnchor="middle" fontSize="10" fill="#ccc" fontWeight="700">REVIEW</text>
+      <text x="250" y="75" textAnchor="middle" fontSize="8" fill="#888">Firm reviews</text>
+      <text x="250" y="88" textAnchor="middle" fontSize="8" fill="#888">your trade history</text>
+      {/* Arrow */}
+      <line x1="315" y1="65" x2="340" y2="65" stroke="#888" strokeWidth="1.5" />
+      <polygon points="340,61 350,65 340,69" fill="#888" />
+      {/* Funded */}
+      <rect x="350" y="35" width="110" height="60" fill="#1a1a1a" rx="6" stroke="#666" strokeWidth="1" />
+      <text x="405" y="60" textAnchor="middle" fontSize="10" fill="#888" fontWeight="700">FUNDED</text>
+      <text x="405" y="75" textAnchor="middle" fontSize="8" fill="#666">Trade firm capital</text>
+      <text x="405" y="88" textAnchor="middle" fontSize="8" fill="#666">Keep 80-90% profits</text>
+      {/* Rules row */}
+      <text x="20" y="118" fontSize="9" fill="#666" fontWeight="700">KEY RULES:</text>
+      {[
+        { x: 20, label: "Profit Target", val: "+$3,000" },
+        { x: 145, label: "Daily Loss (DLL)", val: "-$1,000" },
+        { x: 290, label: "Max Loss (MLL)", val: "-$2,500" },
+      ].map(({ x, label, val }) => (
+        <g key={label}>
+          <rect x={x} y="125" width="115" height="40" fill="#1a1a1a" rx="5" stroke="#2a2a2a" strokeWidth="1" />
+          <text x={x + 57} y="140" textAnchor="middle" fontSize="8" fill="#666">{label}</text>
+          <text x={x + 57} y="156" textAnchor="middle" fontSize="11" fill="#D4A017" fontWeight="700">{val}</text>
+        </g>
+      ))}
+      <text x="20" y="200" fontSize="9" fill="#555">All rules must be satisfied simultaneously to pass.</text>
+    </svg>
+  ),
+
+  "dll-mll": (
+    <svg viewBox="0 0 480 210" className="w-full" style={{ maxHeight: 210 }}>
+      <rect width="480" height="210" fill="#0d0d0d" rx="8" />
+      <text x="20" y="22" fontSize="11" fill="#D4A017" fontWeight="700">DLL vs MLL — Two Separate Rules</text>
+      {/* Day axis */}
+      <line x1="40" y1="175" x2="460" y2="175" stroke="#333" strokeWidth="1" />
+      {/* Account value axis */}
+      <line x1="40" y1="30" x2="40" y2="175" stroke="#333" strokeWidth="1" />
+      {/* Starting balance label */}
+      <line x1="40" y1="100" x2="460" y2="100" stroke="#555" strokeWidth="1" strokeDasharray="4,3" />
+      <text x="10" y="103" fontSize="8" fill="#888" textAnchor="middle">Start</text>
+      <text x="10" y="112" fontSize="7" fill="#555" textAnchor="middle">$50k</text>
+      {/* MLL line */}
+      <line x1="40" y1="148" x2="460" y2="148" stroke="#D4A017" strokeWidth="1.5" strokeDasharray="6,3" />
+      <text x="463" y="151" fontSize="8" fill="#D4A017" fontWeight="700">MLL</text>
+      <text x="463" y="161" fontSize="7" fill="#D4A017">$47.5k</text>
+      {/* DLL bar for day 1 */}
+      <rect x="70" y="100" width="40" height="38" fill="#1a1a1a" stroke="#444" strokeWidth="1" rx="3" />
+      <text x="90" y="92" textAnchor="middle" fontSize="7" fill="#666">Day 1</text>
+      <text x="90" y="126" textAnchor="middle" fontSize="7" fill="#888">DLL</text>
+      <text x="90" y="135" textAnchor="middle" fontSize="7" fill="#D4A017">-$800</text>
+      {/* DLL bar for day 2 */}
+      <rect x="140" y="100" width="40" height="25" fill="#1a1a1a" stroke="#444" strokeWidth="1" rx="3" />
+      <text x="160" y="92" textAnchor="middle" fontSize="7" fill="#666">Day 2</text>
+      <text x="160" y="121" textAnchor="middle" fontSize="7" fill="#D4A017">-$600</text>
+      {/* DLL bar for day 3 */}
+      <rect x="210" y="100" width="40" height="44" fill="#2a1a00" stroke="#D4A017" strokeWidth="1.5" rx="3" />
+      <text x="230" y="92" textAnchor="middle" fontSize="7" fill="#D4A017" fontWeight="700">Day 3</text>
+      <text x="230" y="130" textAnchor="middle" fontSize="8" fill="#D4A017" fontWeight="700">MLL!</text>
+      {/* Win day */}
+      <rect x="280" y="65" width="40" height="35" fill="#1a1a1a" stroke="#555" strokeWidth="1" rx="3" />
+      <text x="300" y="58" textAnchor="middle" fontSize="7" fill="#666">Day 4</text>
+      <text x="300" y="88" textAnchor="middle" fontSize="7" fill="#888">+$900</text>
+      {/* Legend */}
+      <line x1="340" y1="50" x2="360" y2="50" stroke="#D4A017" strokeWidth="1.5" strokeDasharray="5,3" />
+      <text x="365" y="54" fontSize="8" fill="#D4A017">MLL = permanent floor</text>
+      <text x="340" y="70" fontSize="8" fill="#888">DLL = daily, resets each morning</text>
+      <text x="20" y="200" fontSize="8" fill="#555">Cumulative losses (Days 1-3): $1,400 of $2,500 MLL used.</text>
+    </svg>
+  ),
+
+  "trailing-drawdown": (
+    <svg viewBox="0 0 480 210" className="w-full" style={{ maxHeight: 210 }}>
+      <rect width="480" height="210" fill="#0d0d0d" rx="8" />
+      <text x="20" y="22" fontSize="11" fill="#D4A017" fontWeight="700">Trailing Drawdown — Floor Moves Up With You</text>
+      {/* Axes */}
+      <line x1="40" y1="170" x2="460" y2="170" stroke="#333" strokeWidth="1" />
+      <line x1="40" y1="30" x2="40" y2="170" stroke="#333" strokeWidth="1" />
+      {/* Price line */}
+      <polyline points="40,140 100,110 160,90 220,70 260,80 300,95 340,130 380,145 420,160" fill="none" stroke="#D4A017" strokeWidth="2.5" strokeLinejoin="round" />
+      {/* Trailing floor line — moves up, never down */}
+      <polyline points="40,160 100,130 160,110 220,90 260,90 300,90 340,90 380,90 420,90" fill="none" stroke="#888" strokeWidth="1.5" strokeLinejoin="round" strokeDasharray="5,3" />
+      {/* Labels */}
+      <text x="425" y="163" fontSize="8" fill="#D4A017" fontWeight="700">Price</text>
+      <text x="425" y="93" fontSize="8" fill="#888">Floor</text>
+      {/* Annotations */}
+      <line x1="220" y1="70" x2="220" y2="30" stroke="#666" strokeWidth="1" strokeDasharray="3,2" />
+      <text x="222" y="28" fontSize="8" fill="#D4A017">Peak: $55k</text>
+      <text x="222" y="38" fontSize="7" fill="#888">Floor → $53k</text>
+      {/* Danger zone */}
+      <rect x="320" y="90" width="100" height="75" fill="#D4A017" fillOpacity="0.04" stroke="#D4A017" strokeWidth="0.5" strokeDasharray="3,3" />
+      <text x="370" y="105" textAnchor="middle" fontSize="7" fill="#D4A017">Danger Zone</text>
+      <text x="370" y="115" textAnchor="middle" fontSize="6" fill="#888">Floor at $53k</text>
+      <text x="370" y="125" textAnchor="middle" fontSize="6" fill="#888">Getting close</text>
+      {/* Bottom labels */}
+      <text x="20" y="200" fontSize="8" fill="#555">The floor only moves UP as you profit — never back down. Lock in cushion early.</text>
+    </svg>
+  ),
+
+  "contract-sizing": (
+    <svg viewBox="0 0 480 210" className="w-full" style={{ maxHeight: 210 }}>
+      <rect width="480" height="210" fill="#0d0d0d" rx="8" />
+      <text x="20" y="22" fontSize="11" fill="#D4A017" fontWeight="700">Contract Sizing — ES vs MES</text>
+      {/* ES Box */}
+      <rect x="20" y="35" width="200" height="120" fill="#1a1a1a" rx="8" stroke="#555" strokeWidth="1" />
+      <text x="120" y="58" textAnchor="middle" fontSize="14" fill="#ccc" fontWeight="800">ES</text>
+      <text x="120" y="72" textAnchor="middle" fontSize="9" fill="#888">E-mini S&amp;P 500</text>
+      <line x1="35" y1="82" x2="205" y2="82" stroke="#333" strokeWidth="1" />
+      <text x="120" y="97" textAnchor="middle" fontSize="10" fill="#D4A017" fontWeight="700">$50 / point</text>
+      <text x="120" y="112" textAnchor="middle" fontSize="8" fill="#666">10 points = $500</text>
+      <text x="120" y="125" textAnchor="middle" fontSize="8" fill="#666">20 points = $1,000</text>
+      <text x="120" y="143" textAnchor="middle" fontSize="8" fill="#888">Standard — Higher Risk</text>
+      {/* MES Box */}
+      <rect x="260" y="35" width="200" height="120" fill="#1a1a1a" rx="8" stroke="#D4A017" strokeWidth="1.5" />
+      <text x="360" y="58" textAnchor="middle" fontSize="14" fill="#D4A017" fontWeight="800">MES</text>
+      <text x="360" y="72" textAnchor="middle" fontSize="9" fill="#888">Micro E-mini S&amp;P 500</text>
+      <line x1="275" y1="82" x2="445" y2="82" stroke="#333" strokeWidth="1" />
+      <text x="360" y="97" textAnchor="middle" fontSize="10" fill="#D4A017" fontWeight="700">$5 / point</text>
+      <text x="360" y="112" textAnchor="middle" fontSize="8" fill="#888">10 points = $50</text>
+      <text x="360" y="125" textAnchor="middle" fontSize="8" fill="#888">20 points = $100</text>
+      <text x="360" y="143" textAnchor="middle" fontSize="8" fill="#D4A017">Micro — Combine Friendly</text>
+      {/* x10 label */}
+      <text x="240" y="100" textAnchor="middle" fontSize="13" fill="#555" fontWeight="800">×10</text>
+      {/* Bottom note */}
+      <text x="20" y="185" fontSize="9" fill="#555">1 ES = 10 MES in value.</text>
+      <text x="20" y="198" fontSize="9" fill="#D4A017">Beginners: Start with 1-3 MES contracts to stay within DLL budget.</text>
+    </svg>
+  ),
+
+  "combine-mistakes": (
+    <svg viewBox="0 0 480 210" className="w-full" style={{ maxHeight: 210 }}>
+      <rect width="480" height="210" fill="#0d0d0d" rx="8" />
+      <text x="20" y="22" fontSize="11" fill="#D4A017" fontWeight="700">Top Combine Failure Patterns</text>
+      {[
+        { y: 40, label: "Revenge Trading", pct: 38, desc: "Increasing size after a loss to recover" },
+        { y: 75, label: "Overtrading near target", pct: 24, desc: "FOMO + greed at the finish line" },
+        { y: 110, label: "News day accidents", pct: 19, desc: "FOMC / CPI / NFP volatile moves" },
+        { y: 145, label: "Rule ignorance", pct: 12, desc: "DLL/MLL rules not fully understood" },
+        { y: 180, label: "Hope trading (no stop)", pct: 7, desc: "Holding losers without exit plan" },
+      ].map(({ y, label, pct, desc }) => (
+        <g key={label}>
+          <text x="20" y={y + 2} fontSize="9" fill="#888">{label}</text>
+          <rect x="175" y={y - 10} width={Math.round(pct * 2.4)} height="14" fill={pct > 25 ? "#D4A017" : "#333"} rx="3" fillOpacity="0.8" />
+          <text x={180 + Math.round(pct * 2.4)} y={y + 2} fontSize="9" fill="#D4A017" fontWeight="700">{pct}%</text>
+          <text x="20" y={y + 13} fontSize="7" fill="#444">{desc}</text>
+        </g>
+      ))}
     </svg>
   ),
 };

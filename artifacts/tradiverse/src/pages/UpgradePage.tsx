@@ -30,7 +30,7 @@ export default function UpgradePage() {
           <Sparkles className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-2xl font-bold text-neutral-900 mb-2">You're already Premium!</h1>
-        <p className="text-neutral-500 text-sm mb-6">You have full access to all Tradiverse content.</p>
+        <p className="text-neutral-500 text-sm mb-6">You have full access to all Tradiverse.X content.</p>
         <Link href="/" className="inline-flex items-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
           Go to Lessons <ArrowRight className="w-4 h-4" />
         </Link>
@@ -43,7 +43,7 @@ export default function UpgradePage() {
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 bg-neutral-900 text-white rounded-full mb-4">
           <Sparkles className="w-3 h-3" />
-          Tradiverse Premium
+          Tradiverse.X Premium
         </div>
         <h1 className="text-3xl font-extrabold text-neutral-900 mb-3 leading-tight">
           Unlock everything.<br />Trade smarter.

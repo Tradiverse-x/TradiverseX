@@ -6,6 +6,7 @@ import { lessons } from "@/data/lessons";
 import { quizzes } from "@/data/quizzes";
 import type { QuizQuestion } from "@/data/lessons";
 import { cn } from "@/lib/utils";
+import { useProgress } from "@/context/ProgressContext";
 
 interface QuizEngineProps {
   title: string;
@@ -13,10 +14,13 @@ interface QuizEngineProps {
   onFinish: () => void;
   backHref: string;
   nextLessonId?: string;
+  lessonId?: string;
+  quizId?: string;
 }
 
-function QuizEngine({ title, questions, backHref, nextLessonId }: QuizEngineProps) {
+function QuizEngine({ title, questions, backHref, nextLessonId, lessonId, quizId }: QuizEngineProps) {
   const [, navigate] = useLocation();
+  const { markLessonComplete, markQuizComplete } = useProgress();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [answers, setAnswers] = useState<(number | null)[]>(Array(questions.length).fill(null));
@@ -40,6 +44,8 @@ function QuizEngine({ title, questions, backHref, nextLessonId }: QuizEngineProp
       setCurrentIndex(currentIndex + 1);
       setSelectedIndex(null);
     } else {
+      if (lessonId) markLessonComplete(lessonId);
+      if (quizId) markQuizComplete(quizId);
       setShowResult(true);
     }
   };
@@ -268,6 +274,7 @@ export function LessonQuizPage() {
         onFinish={() => {}}
         backHref="/"
         nextLessonId={nextLesson?.id}
+        lessonId={lesson.id}
       />
     </div>
   );
@@ -303,6 +310,7 @@ export function StandaloneQuizPage() {
         questions={quiz.questions}
         onFinish={() => {}}
         backHref="/quizzes"
+        quizId={quiz.id}
       />
     </div>
   );

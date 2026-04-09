@@ -122,7 +122,7 @@ export default function SignUpPage() {
         </p>
         <p className="text-center mt-3">
           <Link href="/" className="text-xs text-neutral-400 hover:text-neutral-700 transition-colors">
-            ← Back to Tradiverse
+            ← Back to Tradiverse.X
           </Link>
         </p>
       </div>

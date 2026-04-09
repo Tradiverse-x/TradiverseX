@@ -37,7 +37,7 @@ export default function LoginPage() {
             <TrendingUp className="w-6 h-6 text-white" strokeWidth={2.5} />
           </div>
           <h1 className="text-2xl font-bold text-neutral-900">Welcome back</h1>
-          <p className="text-neutral-500 text-sm mt-1">Sign in to your Tradiverse account</p>
+          <p className="text-neutral-500 text-sm mt-1">Sign in to your Tradiverse.X account</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6">
@@ -97,7 +97,7 @@ export default function LoginPage() {
         </p>
         <p className="text-center mt-3">
           <Link href="/" className="text-xs text-neutral-400 hover:text-neutral-700 transition-colors">
-            ← Back to Tradiverse
+            ← Back to Tradiverse.X
           </Link>
         </p>
       </div>
