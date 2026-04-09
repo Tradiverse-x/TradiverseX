@@ -1,4 +1,4 @@
-import { CheckCircle2, Sparkles, Zap, BookOpen, BarChart2, CalendarDays, Target, ArrowRight, Lock } from "lucide-react";
+import { CheckCircle2, Sparkles, Zap, BookOpen, BarChart2, CalendarDays, Target, ArrowRight, Lock, CreditCard } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 
@@ -86,22 +86,32 @@ export default function ProToolsPage() {
 
         {!user ? (
           <div className="space-y-2.5">
+            <p className="text-center text-xs text-neutral-500">One-time payment. Yours forever. No subscription.</p>
             <Link href="/signup" className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 transition-all"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
               Create Account First
             </Link>
             <p className="text-center text-xs text-neutral-600">Already have an account? <Link href="/login" className="underline" style={{ color: GOLD }}>Log in</Link></p>
+            <div className="flex items-center justify-center gap-2 pt-0.5 text-neutral-600 text-[11px]">
+              <Lock className="w-3 h-3" />
+              <span>Secure checkout powered by Stripe · No hidden fees.</span>
+            </div>
           </div>
         ) : (
           <div className="space-y-2.5">
+            <p className="text-center text-xs text-neutral-500">One-time payment. Yours forever. No subscription.</p>
             <a href={STRIPE_PRO_TOOLS_LINK} target="_blank" rel="noopener noreferrer"
               className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 transition-all"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
               Unlock Pro Tools — $49.99
             </a>
-            <p className="text-center text-xs text-neutral-600 flex items-center justify-center gap-1">
-              <Lock className="w-3 h-3" /> Secure payment via Stripe
-            </p>
+            <div className="flex items-center justify-center gap-2 text-neutral-600 text-[11px]">
+              <Lock className="w-3 h-3" />
+              <span>Secure checkout powered by Stripe</span>
+              <span>·</span>
+              <CreditCard className="w-3 h-3" />
+              <span>No hidden fees.</span>
+            </div>
           </div>
         )}
       </div>

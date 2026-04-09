@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { X, Check } from "lucide-react";
+import { X, Check, Lock, CreditCard } from "lucide-react";
 import { useLocation } from "wouter";
 
 const FEATURES = [
@@ -114,6 +114,11 @@ export default function PremiumUpgradeModal({ onClose }: PremiumUpgradeModalProp
             <span className="text-[14px] text-neutral-400 font-medium ml-1">/ month</span>
           </div>
 
+          {/* Microcopy above CTA */}
+          <p className="text-[12px] text-neutral-500 text-center -mb-1">
+            Start your structured trading journey today.
+          </p>
+
           {/* Upgrade button */}
           <button
             onClick={handleUpgrade}
@@ -122,6 +127,22 @@ export default function PremiumUpgradeModal({ onClose }: PremiumUpgradeModalProp
             Upgrade Now
           </button>
 
+          {/* Trust block */}
+          <div className="flex flex-col items-center gap-1.5 -mt-1">
+            <div className="flex items-center gap-3 text-neutral-400">
+              <span className="flex items-center gap-1">
+                <Lock className="w-3 h-3" />
+                <span className="text-[11px]">Secure checkout powered by Stripe</span>
+              </span>
+              <span className="text-neutral-200">·</span>
+              <span className="flex items-center gap-1">
+                <CreditCard className="w-3 h-3" />
+                <span className="text-[11px]">Cancel anytime</span>
+              </span>
+            </div>
+            <p className="text-[10px] text-neutral-300">No hidden fees.</p>
+          </div>
+
           {/* Secondary */}
           <button
             onClick={onClose}
@@ -129,11 +150,6 @@ export default function PremiumUpgradeModal({ onClose }: PremiumUpgradeModalProp
           >
             Continue with Free Version
           </button>
-
-          {/* Support */}
-          <a href="mailto:tradiverse.x@gmail.com" className="text-[11px] text-neutral-300 hover:text-neutral-500 transition-colors">
-            Need help? tradiverse.x@gmail.com
-          </a>
         </div>
       </div>
     </div>

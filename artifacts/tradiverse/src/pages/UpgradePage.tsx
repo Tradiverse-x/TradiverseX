@@ -1,4 +1,4 @@
-import { CheckCircle2, Sparkles, Lock, ArrowRight } from "lucide-react";
+import { CheckCircle2, Sparkles, Lock, CreditCard, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 
@@ -81,18 +81,30 @@ export default function UpgradePage() {
 
         {!user ? (
           <div className="space-y-2.5">
+            <p className="text-center text-xs text-neutral-400">Start your structured trading journey today.</p>
             <Link href="/signup" className="block w-full bg-white text-neutral-900 font-bold text-sm text-center rounded-2xl py-3.5 hover:bg-neutral-100 transition-colors shadow-sm">
               Create Account to Subscribe
             </Link>
             <p className="text-center text-xs text-neutral-500">Already have an account? <Link href="/login" className="underline text-neutral-300">Log in</Link></p>
+            <div className="flex items-center justify-center gap-2 pt-1 text-neutral-500 text-[11px]">
+              <Lock className="w-3 h-3" />
+              <span>Secure checkout powered by Stripe · Cancel anytime. No hidden fees.</span>
+            </div>
           </div>
         ) : (
           <div className="space-y-2.5">
+            <p className="text-center text-xs text-neutral-400">Start your structured trading journey today.</p>
             <a href={STRIPE_SUBSCRIPTION_LINK} target="_blank" rel="noopener noreferrer"
               className="block w-full bg-white text-neutral-900 font-bold text-sm text-center rounded-2xl py-3.5 hover:bg-neutral-100 transition-colors shadow-sm">
               Subscribe for $29.99/month
             </a>
-            <p className="text-center text-xs text-neutral-500">Secure payment via Stripe · Cancel anytime</p>
+            <div className="flex items-center justify-center gap-2 text-neutral-500 text-[11px]">
+              <Lock className="w-3 h-3" />
+              <span>Secure checkout powered by Stripe</span>
+              <span>·</span>
+              <CreditCard className="w-3 h-3" />
+              <span>Cancel anytime. No hidden fees.</span>
+            </div>
           </div>
         )}
       </div>

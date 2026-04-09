@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { X, Zap, BookMarked, CalendarDays, BarChart2, Target } from "lucide-react";
+import { X, Zap, BookMarked, CalendarDays, BarChart2, Target, Lock, CreditCard } from "lucide-react";
 import { useEffect } from "react";
 
 const GOLD = "#D4A017";
@@ -75,6 +75,11 @@ export default function ProToolsModal({ isOpen, onClose }: Props) {
             ))}
           </div>
 
+          {/* Microcopy above CTA */}
+          <p className="text-[11px] text-center mb-1" style={{ color: "#666" }}>
+            One-time payment. Yours forever. No subscription.
+          </p>
+
           {/* CTA */}
           <Link
             href="/pro-tools"
@@ -84,7 +89,18 @@ export default function ProToolsModal({ isOpen, onClose }: Props) {
           >
             Unlock for $49.99 — Lifetime Access
           </Link>
-          <p className="text-center text-[10px] text-neutral-700">Early access pricing · Normally $99.99</p>
+
+          {/* Trust block */}
+          <div className="flex flex-col items-center gap-1">
+            <div className="flex items-center gap-2" style={{ color: "#555" }}>
+              <Lock className="w-2.5 h-2.5" />
+              <span className="text-[10px]">Secure checkout powered by Stripe</span>
+              <span style={{ color: "#333" }}>·</span>
+              <CreditCard className="w-2.5 h-2.5" />
+              <span className="text-[10px]">No hidden fees</span>
+            </div>
+            <p className="text-[9px]" style={{ color: "#444" }}>Early access pricing · Normally $99.99</p>
+          </div>
         </div>
       </div>
     </div>
