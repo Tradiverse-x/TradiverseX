@@ -215,7 +215,7 @@ export default function TodayPage() {
 
           {/* Continue Your Path link */}
           <div className="border-t border-neutral-200 mx-0">
-            <Link href={`/lessons/${nextInLevel.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-white/50 transition-colors">
+            <Link href="/start-here" className="flex items-center justify-between px-5 py-3 hover:bg-white/50 transition-colors">
               <div className="flex items-center gap-2">
                 <Play className="w-3.5 h-3.5 text-neutral-400" />
                 <span className="text-[13px] font-semibold text-neutral-700">{currentLevel} Path</span>
@@ -384,13 +384,13 @@ export default function TodayPage() {
           </div>
 
           {/* Continue Learning button */}
-          <button
-            onClick={() => navigate(`/lessons/${nextInLevel.id}`)}
-            className="w-full text-[12px] font-bold rounded-xl py-2.5 transition-all"
+          <Link
+            href="/start-here"
+            className="block w-full text-center text-[12px] font-bold rounded-xl py-2.5 transition-all"
             style={{ background: GOLD, color: "#fff", boxShadow: "0 2px 8px rgba(196,145,42,0.25)" }}
           >
             Continue Learning →
-          </button>
+          </Link>
 
           {levelPct === 100 && (
             <p className="text-[11px] text-green-600 font-semibold text-center mt-2">{currentLevel} complete! 🎉</p>
