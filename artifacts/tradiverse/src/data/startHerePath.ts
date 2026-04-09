@@ -12,7 +12,7 @@ export const startHerePath: StartHereStep[] = [
     step: 1,
     title: "Foundations",
     description: "Learn the language of the market — charts, candles, and price levels.",
-    lessonIds: ["basic-chart-analysis", "support-and-resistance", "volume-analysis"],
+    lessonIds: ["basic-chart-analysis", "rsi-indicator", "support-and-resistance", "volume-analysis"],
   },
   {
     step: 2,
@@ -30,7 +30,7 @@ export const startHerePath: StartHereStep[] = [
     step: 4,
     title: "Technical Tools",
     description: "Add powerful indicators to your analysis toolkit.",
-    lessonIds: ["moving-averages", "rsi-indicator", "macd"],
+    lessonIds: ["moving-averages", "macd"],
   },
   {
     step: 5,
