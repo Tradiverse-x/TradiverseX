@@ -137,7 +137,7 @@ export default function AnalyticsDashboardPage() {
       </div>
 
       <ProToolsGate enabled={hasProTools} featureName="analytics">
-        <AnalyticsContent trades={hasProTools ? trades : SAMPLE_TRADES} />
+        <AnalyticsContent trades={trades} />
       </ProToolsGate>
     </div>
   );
