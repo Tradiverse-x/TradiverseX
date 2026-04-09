@@ -52,7 +52,7 @@ export default function LandingPage() {
         <img
           src={LOGO_URL}
           alt="Tradiverse.X"
-          className="w-72 sm:w-80 mb-6 select-none"
+          className="w-[340px] sm:w-[400px] mb-5 select-none"
           draggable={false}
         />
 
@@ -69,16 +69,26 @@ export default function LandingPage() {
         {/* Buttons */}
         {!mode && (
           <div className="w-full flex flex-col gap-3">
+            {/* Create Account — gradient gold with depth */}
             <button
               onClick={() => openMode("signup")}
-              className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] hover:shadow-lg"
-              style={{ background: GOLD, boxShadow: "0 2px 12px rgba(196,145,42,0.25)" }}
+              className="w-full py-4 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
+              style={{
+                background: "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)",
+                boxShadow: "0 4px 0 #7a5210, 0 6px 20px rgba(196,145,42,0.35), inset 0 1px 0 rgba(255,255,255,0.25)",
+              }}
             >
               Create Account <ArrowRight className="w-4 h-4" />
             </button>
+
+            {/* Log In — dark with depth */}
             <button
               onClick={() => openMode("login")}
-              className="w-full py-3.5 rounded-xl text-[15px] font-semibold text-neutral-800 border border-neutral-200 bg-white hover:bg-neutral-50 transition-all"
+              className="w-full py-4 rounded-xl text-[15px] font-semibold text-white flex items-center justify-center transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
+              style={{
+                background: "linear-gradient(135deg, #2a2a2a 0%, #111111 100%)",
+                boxShadow: "0 4px 0 #000000, 0 6px 18px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.08)",
+              }}
             >
               Log In
             </button>
