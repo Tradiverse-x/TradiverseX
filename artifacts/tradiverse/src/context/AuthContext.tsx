@@ -15,6 +15,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ error?: string }>;
   signup: (email: string, password: string, name: string) => Promise<{ error?: string }>;
   loginWithGoogle: (googleUser: { email: string; name: string; picture?: string; googleId: string }) => Promise<void>;
+  quickLogin: () => void;
   logout: () => void;
   activatePremium: () => void;
   activateProTools: () => void;
@@ -127,6 +128,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveUser(updated);
   };
 
+  const quickLogin = () => {
+    const accounts = getAccounts();
+    const key = "demo@tradiverse.x";
+    if (!accounts[key]) {
+      accounts[key] = { name: "Trader", isPremium: false, hasProTools: false };
+      saveAccounts(accounts);
+    }
+    const acc = accounts[key];
+    const loggedInUser: User = { email: key, name: acc.name, isPremium: acc.isPremium, hasProTools: acc.hasProTools ?? false };
+    setUser(loggedInUser);
+    saveUser(loggedInUser);
+  };
+
   const loginWithGoogle = async (gUser: { email: string; name: string; picture?: string; googleId: string }) => {
     const accounts = getAccounts();
     const key = gUser.email.toLowerCase().trim();
@@ -153,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, logout, activatePremium, activateProTools }}>
+    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, quickLogin, logout, activatePremium, activateProTools }}>
       {children}
     </AuthContext.Provider>
   );

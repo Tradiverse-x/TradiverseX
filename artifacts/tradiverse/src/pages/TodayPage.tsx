@@ -10,25 +10,13 @@ import { useProToolsModal } from "@/context/ProToolsContext";
 import { lessons } from "@/data/lessons";
 import { startHerePath } from "@/data/startHerePath";
 import { cn } from "@/lib/utils";
+import TourModal, { shouldShowTour } from "@/components/TourModal";
 
 // ─── Mini calendar data ────────────────────────────────────────────────────────
 type CalDay = { pnl: number; trades: number };
 type CalData = Record<string, CalDay>;
 
-const CAL_SAMPLE: CalData = {
-  "2026-04-01": { pnl: 312.50, trades: 2 },
-  "2026-04-02": { pnl: -187.50, trades: 3 },
-  "2026-04-03": { pnl: 525.00, trades: 2 },
-  "2026-04-04": { pnl: 187.50, trades: 1 },
-  "2026-04-07": { pnl: 953.75, trades: 2 },
-  "2026-04-08": { pnl: 187.50, trades: 2 },
-  "2026-04-09": { pnl: 687.50, trades: 1 },
-  "2026-04-10": { pnl: -250.00, trades: 2 },
-  "2026-04-11": { pnl: 375.00, trades: 3 },
-  "2026-04-14": { pnl: -125.00, trades: 1 },
-  "2026-04-15": { pnl: 437.50, trades: 2 },
-  "2026-04-16": { pnl: 812.50, trades: 3 },
-};
+
 const CAL_DAYS = ["S","M","T","W","T","F","S"];
 const CAL_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -166,8 +154,9 @@ export default function TodayPage() {
   const { completedLessons } = useProgress();
   const { openModal } = useProToolsModal();
   const [, navigate] = useLocation();
+  const [showTour, setShowTour] = useState(() => shouldShowTour());
   const [streak, setStreak] = useState(0);
-  const [calData, setCalData] = useState<CalData>(CAL_SAMPLE);
+  const [calData, setCalData] = useState<CalData>({});
   const [stats, setStats] = useState({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null as string | null });
   const [selectedFocus, setSelectedFocus] = useState<string>(
     () => localStorage.getItem(FOCUS_KEY) ?? defaultFocus
@@ -228,6 +217,8 @@ export default function TodayPage() {
   const nextInLevel = levelLessons.find(l => !completedLessons.includes(l.id)) ?? nextLesson;
 
   return (
+    <>
+    {showTour && <TourModal onClose={() => setShowTour(false)} />}
     <div className="grid grid-cols-1 lg:grid-cols-[3fr_minmax(0,290px)] gap-3 items-start">
 
       {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
@@ -446,11 +437,8 @@ export default function TodayPage() {
                 </>
               ) : (
                 <>
-                  <div className="flex items-start justify-between">
-                    <p className="text-xl font-extrabold text-neutral-900 leading-none">$1,830</p>
-                    <Sparkline up color={GOLD} />
-                  </div>
-                  <p className="text-[10px] text-neutral-400 mt-1">Last week's P&L</p>
+                  <p className="text-xl font-extrabold text-neutral-400 leading-none">—</p>
+                  <p className="text-[10px] text-neutral-400 mt-1">Log trades to track</p>
                 </>
               )}
             </div>
@@ -465,10 +453,7 @@ export default function TodayPage() {
                 </>
               ) : (
                 <>
-                  <div className="flex items-start justify-between">
-                    <p className="text-xl font-extrabold text-neutral-900 leading-none">67%</p>
-                    <Sparkline up={false} color="#aaa" />
-                  </div>
+                  <p className="text-xl font-extrabold text-neutral-400 leading-none">—</p>
                   <p className="text-[10px] text-neutral-400 mt-1">Win rate</p>
                 </>
               )}
@@ -608,5 +593,6 @@ export default function TodayPage() {
 
       </div>
     </div>
+    </>
   );
 }

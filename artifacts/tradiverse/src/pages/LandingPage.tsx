@@ -12,7 +12,7 @@ type Mode = "login" | "signup" | null;
 const GOOGLE_ENABLED = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export default function LandingPage() {
-  const { login, signup, loginWithGoogle } = useAuth();
+  const { login, signup, loginWithGoogle, quickLogin } = useAuth();
   const [, navigate] = useLocation();
   const [mode, setMode] = useState<Mode>(null);
   const [email, setEmail] = useState("");
@@ -135,9 +135,9 @@ export default function LandingPage() {
               Create Account <ArrowRight className="w-4 h-4" />
             </button>
 
-            {/* Log In — dark with depth */}
+            {/* Log In — quick access for now */}
             <button
-              onClick={() => openMode("login")}
+              onClick={() => { quickLogin(); navigate("/"); }}
               className="w-full py-4 rounded-xl text-[15px] font-semibold text-white flex items-center justify-center transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
               style={{
                 background: "linear-gradient(135deg, #2a2a2a 0%, #111111 100%)",
