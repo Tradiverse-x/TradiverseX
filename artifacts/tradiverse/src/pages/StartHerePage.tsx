@@ -37,7 +37,7 @@ export default function StartHerePage() {
           <Map className="w-4 h-4" />
           <span>Learning Path</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">Start Here</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">Beginner Path</h1>
         <p className="text-neutral-500 text-sm sm:text-base max-w-lg">
           Your guided trading education journey — structured in the exact order designed to build mastery progressively.
         </p>

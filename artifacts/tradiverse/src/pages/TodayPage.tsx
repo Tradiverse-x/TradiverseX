@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Flame, TrendingUp, BookOpen, CalendarDays, ArrowRight, Zap,
-  Target, CheckCircle2, Play, Sparkles, ChevronRight, Monitor, Sun, CloudSun
+  Target, CheckCircle2, Play, ChevronRight, Monitor
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -101,13 +101,23 @@ function Sparkline({ color = GOLD, up = true }: { color?: string; up?: boolean }
 const PATH_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 type Level = typeof PATH_LEVELS[number];
 
+const VISITED_KEY = "tradiverse_visited";
+
 export default function TodayPage() {
   const { user } = useAuth();
   const { completedLessons } = useProgress();
   const [, navigate] = useLocation();
   const [streak, setStreak] = useState(0);
   const [stats, setStats] = useState({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null as string | null });
-  const [pathTab, setPathTab] = useState<Level>("Beginner");
+
+  // First-time user: send to Beginner Path, then mark as visited
+  useEffect(() => {
+    if (!localStorage.getItem(VISITED_KEY)) {
+      localStorage.setItem(VISITED_KEY, "1");
+      navigate("/start-here");
+      return;
+    }
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -116,11 +126,18 @@ export default function TodayPage() {
   }, [user?.email]);
 
   const nextLesson = lessons.find(l => !completedLessons.includes(l.id)) ?? lessons[0];
-  const levelLessons = lessons.filter(l => l.difficulty === pathTab);
+  const overallPct = lessons.length ? Math.round((completedLessons.length / lessons.length) * 100) : 0;
+
+  // Auto-detect current level
+  const beginnerLessons = lessons.filter(l => l.difficulty === "Beginner");
+  const intermediateLessons = lessons.filter(l => l.difficulty === "Intermediate");
+  const beginnerDone = beginnerLessons.every(l => completedLessons.includes(l.id));
+  const intermediateDone = intermediateLessons.every(l => completedLessons.includes(l.id));
+  const currentLevel: Level = !beginnerDone ? "Beginner" : !intermediateDone ? "Intermediate" : "Advanced";
+  const levelLessons = lessons.filter(l => l.difficulty === currentLevel);
   const levelCompleted = levelLessons.filter(l => completedLessons.includes(l.id)).length;
   const levelPct = levelLessons.length ? Math.round((levelCompleted / levelLessons.length) * 100) : 0;
-  const nextInLevel = levelLessons.find(l => !completedLessons.includes(l.id));
-  const overallPct = lessons.length ? Math.round((completedLessons.length / lessons.length) * 100) : 0;
+  const nextInLevel = levelLessons.find(l => !completedLessons.includes(l.id)) ?? nextLesson;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 items-start">
@@ -196,13 +213,13 @@ export default function TodayPage() {
             </button>
           </div>
 
-          {/* Start Here link */}
+          {/* Continue Your Path link */}
           <div className="border-t border-neutral-200 mx-0">
-            <Link href="/start-here" className="flex items-center justify-between px-5 py-3 hover:bg-white/50 transition-colors">
+            <Link href={`/lessons/${nextInLevel.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-white/50 transition-colors">
               <div className="flex items-center gap-2">
                 <Play className="w-3.5 h-3.5 text-neutral-400" />
-                <span className="text-[13px] font-semibold text-neutral-700">Start Here</span>
-                <span className="text-[11px] text-neutral-400">· Beginner Level</span>
+                <span className="text-[13px] font-semibold text-neutral-700">{currentLevel} Path</span>
+                <span className="text-[11px] text-neutral-400">· {levelPct}% complete</span>
               </div>
               <ChevronRight className="w-4 h-4 text-neutral-300" />
             </Link>
@@ -338,42 +355,45 @@ export default function TodayPage() {
           </div>
         </div>
 
-        {/* Your Trading Path */}
+        {/* Continue Your Path */}
         <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-4">
-          <p className="text-sm font-bold text-neutral-800 mb-3">Your Trading Path</p>
+          <p className="text-sm font-bold text-neutral-800 mb-3">Continue Your Path</p>
 
-          {/* Tabs */}
-          <div className="flex gap-1 mb-4 p-1 rounded-xl" style={{ background: "#f3ede3" }}>
-            {PATH_LEVELS.map(level => (
-              <button
-                key={level}
-                onClick={() => setPathTab(level)}
-                className="flex-1 text-[11px] font-bold rounded-lg py-1.5 transition-all"
-                style={pathTab === level
-                  ? { background: GOLD, color: "#fff", boxShadow: "0 1px 4px rgba(196,145,42,0.3)" }
-                  : { color: "#999" }
-                }
-              >
-                {level}
-              </button>
-            ))}
+          {/* Level badge + progress */}
+          <div className="flex items-center justify-between mb-2">
+            <span
+              className="text-[10px] font-bold px-2 py-1 rounded-full"
+              style={{ background: GOLD_BG, color: GOLD }}
+            >
+              {currentLevel} Level
+            </span>
+            <span className="text-[11px] font-semibold text-neutral-500">{levelCompleted}/{levelLessons.length} complete</span>
           </div>
 
-          {/* Progress */}
-          <p className="text-2xl font-extrabold text-neutral-900 leading-none mb-0.5">{levelPct}%</p>
-          <p className="text-[11px] text-neutral-400 mb-2">Complete</p>
           <div className="h-2 rounded-full overflow-hidden mb-3" style={{ background: "#ede8e0" }}>
             <div className="h-2 rounded-full transition-all duration-500" style={{ width: `${levelPct}%`, background: GOLD }} />
           </div>
 
-          {/* Next */}
-          {nextInLevel && (
-            <p className="text-[11px] text-neutral-500">
-              Next: <span className="font-semibold text-neutral-700">{nextInLevel.title}</span>
-            </p>
-          )}
+          <p className="text-2xl font-extrabold text-neutral-900 leading-none mb-0.5">{levelPct}%</p>
+          <p className="text-[11px] text-neutral-400 mb-3">Complete</p>
+
+          {/* Next lesson */}
+          <div className="rounded-xl border border-neutral-100 bg-neutral-50 px-3 py-2.5 mb-3">
+            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Next</p>
+            <p className="text-[13px] font-semibold text-neutral-800 leading-tight truncate">{nextInLevel.title}</p>
+          </div>
+
+          {/* Continue Learning button */}
+          <button
+            onClick={() => navigate(`/lessons/${nextInLevel.id}`)}
+            className="w-full text-[12px] font-bold rounded-xl py-2.5 transition-all"
+            style={{ background: GOLD, color: "#fff", boxShadow: "0 2px 8px rgba(196,145,42,0.25)" }}
+          >
+            Continue Learning →
+          </button>
+
           {levelPct === 100 && (
-            <p className="text-[11px] text-green-600 font-semibold">{pathTab} complete! 🎉</p>
+            <p className="text-[11px] text-green-600 font-semibold text-center mt-2">{currentLevel} complete! 🎉</p>
           )}
         </div>
       </div>

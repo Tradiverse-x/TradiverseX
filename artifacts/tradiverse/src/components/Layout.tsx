@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Map, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard } from "lucide-react";
+import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -34,7 +34,6 @@ export default function Layout({ children }: LayoutProps) {
   const pathPct = Math.min(100, Math.round((pathCompleted / totalPath) * 100));
 
   const isToday = location === "/";
-  const isStartHere = location === "/start-here";
   const isPrograms = location.startsWith("/programs");
   const hasProTools = user?.hasProTools ?? false;
 
@@ -56,32 +55,6 @@ export default function Layout({ children }: LayoutProps) {
           <span>Today</span>
           {isToday && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
         </Link>
-      </div>
-
-      {/* Start Here */}
-      <div className="mb-1">
-        <Link
-          href="/start-here"
-          onClick={onLinkClick}
-          className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150 group relative",
-            isStartHere
-              ? "bg-neutral-900 text-white"
-              : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 border border-neutral-200 bg-neutral-50"
-          )}
-        >
-          <Map className={cn("w-4 h-4 flex-shrink-0", isStartHere ? "text-white" : "text-neutral-500")} strokeWidth={1.8} />
-          <span>Start Here</span>
-          {pathPct > 0 && !isStartHere && (
-            <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-neutral-200 text-neutral-600">{pathPct}%</span>
-          )}
-          {isStartHere && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
-        </Link>
-        {pathPct > 0 && (
-          <div className="mx-3 mt-1.5 h-1 bg-neutral-100 rounded-full overflow-hidden">
-            <div className="h-1 bg-neutral-900 rounded-full transition-all duration-500" style={{ width: `${pathPct}%` }} />
-          </div>
-        )}
       </div>
 
       {/* Learn */}
@@ -213,7 +186,7 @@ export default function Layout({ children }: LayoutProps) {
           ) : (
             <div className="bg-neutral-50 rounded-xl p-3.5 border border-neutral-200">
               <p className="text-xs font-semibold text-neutral-800 mb-1">Start your path</p>
-              <p className="text-[11px] text-neutral-500 leading-relaxed">Click <strong>Start Here</strong> for a guided journey from beginner to advanced.</p>
+              <p className="text-[11px] text-neutral-500 leading-relaxed">Open <strong>Today</strong> for your daily guided trading plan.</p>
             </div>
           )}
         </div>
