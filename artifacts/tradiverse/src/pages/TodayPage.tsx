@@ -43,6 +43,31 @@ const defaultFocus = FOCUSES[dayIdx % FOCUSES.length];
 const todayRule = RULES[dayIdx % RULES.length];
 
 const FOCUS_KEY = "tradiverse_focus";
+const today = new Date().toISOString().split("T")[0];
+const MISSIONS_KEY = `tradiverse_missions_${today}`;
+
+const DAILY_TASKS = [
+  "Review your risk rules before trading",
+  "Write down 3 trading goals for today",
+  "Review yesterday's trades for patterns",
+  "Set your max loss limit for today",
+  "Check your trade plan against your rules",
+  "Visualize a perfect trade execution",
+  "Read one market insight before trading",
+];
+const dailyTask = DAILY_TASKS[dayIdx % DAILY_TASKS.length];
+
+function getMotivationalMsg(streak: number, weekTrades: number, lessonsCompleted: number): string {
+  if (lessonsCompleted === 0 && streak <= 1)
+    return "You're on Day 1 of your trading journey. Let's build consistency.";
+  if (weekTrades === 0)
+    return "You haven't logged trades yet this week. Start tracking to improve.";
+  if (streak >= 7)
+    return `Day ${streak} — consistency is your biggest edge. Keep showing up.`;
+  if (lessonsCompleted > 0)
+    return `You've completed ${lessonsCompleted} lesson${lessonsCompleted > 1 ? "s" : ""}. Keep the momentum going.`;
+  return "Today is another chance to sharpen your edge. Let's get to work.";
+}
 
 function greetEmoji() {
   const h = new Date().getHours();
@@ -111,6 +136,16 @@ export default function TodayPage() {
     () => localStorage.getItem(FOCUS_KEY) ?? defaultFocus
   );
   const [focusOpen, setFocusOpen] = useState(false);
+  const [missions, setMissionsState] = useState<{ learn: boolean; focus: boolean; task: boolean }>(() => {
+    try { return JSON.parse(localStorage.getItem(MISSIONS_KEY) ?? "{}") as { learn: boolean; focus: boolean; task: boolean }; }
+    catch { return { learn: false, focus: false, task: false }; }
+  });
+
+  function setMission(key: "learn" | "focus" | "task") {
+    const next = { ...missions, [key]: true };
+    setMissionsState(next);
+    localStorage.setItem(MISSIONS_KEY, JSON.stringify(next));
+  }
 
   // First-time user: send to Beginner Path, then mark as visited
   useEffect(() => {
@@ -131,7 +166,10 @@ export default function TodayPage() {
     setSelectedFocus(f);
     localStorage.setItem(FOCUS_KEY, f);
     setFocusOpen(false);
+    setMission("focus");
   }
+
+  const missionsDone = [missions.learn, missions.focus, missions.task].filter(Boolean).length;
 
   // Follow Beginner Path order, not raw lessons array order
   const nextLesson = pathLessons.find(l => !completedLessons.includes(l.id)) ?? pathLessons[0];
@@ -154,48 +192,80 @@ export default function TodayPage() {
       {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3">
 
-        {/* Today's Plan card */}
-        <div className="rounded-2xl border border-neutral-200" style={{ background: "#faf8f4" }}>
-          {/* Greeting row */}
+        {/* Today's Mission card */}
+        <div
+          className="rounded-2xl border border-neutral-200 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
+          style={{ background: "#faf8f4" }}
+        >
+          {/* Greeting + motivational row */}
           <div className="px-5 pt-5 pb-3">
-            <p className="text-base font-semibold text-neutral-800">
+            <p className="text-base font-semibold text-neutral-800 mb-1">
               {greetEmoji()} {greetWord(user?.name)}
+            </p>
+            <p className="text-[12px] text-neutral-500 leading-snug">
+              {getMotivationalMsg(streak, stats.totalTrades, completedLessons.length)}
             </p>
           </div>
 
           {/* Divider */}
           <div className="h-px bg-neutral-200 mx-5" />
 
-          {/* Plan label */}
-          <div className="px-5 pt-4 pb-2">
-            <p className="text-sm font-bold text-neutral-700">Today's Plan</p>
+          {/* Mission header */}
+          <div className="px-5 pt-4 pb-2 flex items-center justify-between">
+            <p className="text-sm font-bold text-neutral-700">Today's Mission</p>
+            <span className={cn(
+              "text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors",
+              missionsDone === 3
+                ? "text-green-700 bg-green-50 border border-green-200"
+                : "text-neutral-500 bg-neutral-100"
+            )}>
+              {missionsDone === 3 ? "✓ Complete!" : `${missionsDone}/3 done`}
+            </span>
           </div>
 
-          {/* Lesson row */}
-          <div className="mx-3 mb-1 rounded-xl bg-white border border-neutral-200 px-4 py-3 flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-              <BookOpen className="w-4 h-4 text-neutral-600" />
+          {/* ── Checklist ── */}
+          {/* 1. Learn */}
+          <div
+            className={cn(
+              "mx-3 mb-1 rounded-xl border px-4 py-3 flex items-center gap-3 transition-colors",
+              missions.learn ? "bg-green-50 border-green-200" : "bg-white border-neutral-200"
+            )}
+          >
+            <div className={cn(
+              "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
+              missions.learn ? "border-green-500 bg-green-500" : "border-neutral-300"
+            )}>
+              {missions.learn && <Check className="w-3 h-3 text-white" />}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide">Today's Lesson</span>
-                <span className="text-[10px] text-neutral-300">·</span>
-                <span className="text-[10px] text-neutral-400">{nextLesson.duration}</span>
-              </div>
-              <p className="text-[13px] font-bold text-neutral-900 leading-tight truncate">{nextLesson.title}</p>
+              <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.learn ? "text-green-600" : "text-neutral-400")}>
+                Learn · {nextLesson.duration}
+              </p>
+              <p className={cn("text-[13px] font-bold leading-tight truncate", missions.learn ? "text-green-700 line-through opacity-60" : "text-neutral-900")}>
+                {nextLesson.title}
+              </p>
             </div>
+            <BookOpen className={cn("w-4 h-4 flex-shrink-0", missions.learn ? "text-green-400" : "text-neutral-400")} />
           </div>
 
-          {/* Focus row — interactive dropdown */}
-          <div className="mx-3 mb-3 relative">
+          {/* 2. Focus — interactive dropdown */}
+          <div className="mx-3 mb-1 relative">
             <button
               onClick={() => setFocusOpen(o => !o)}
-              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/60 transition-colors text-left"
+              className={cn(
+                "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors",
+                missions.focus ? "bg-green-50 border-green-200" : "bg-white border-neutral-200 hover:bg-neutral-50"
+              )}
             >
-              <Target className="w-4 h-4 text-neutral-400 flex-shrink-0" />
+              <div className={cn(
+                "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
+                missions.focus ? "border-green-500 bg-green-500" : "border-neutral-300"
+              )}>
+                {missions.focus && <Check className="w-3 h-3 text-white" />}
+              </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Today's Focus</p>
-                <p className="text-[13px] font-semibold text-neutral-800 truncate">{selectedFocus}</p>
+                <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.focus ? "text-green-600" : "text-neutral-400")}>Focus</p>
+                <p className={cn("text-[13px] font-semibold truncate", missions.focus ? "text-green-700 opacity-70" : "text-neutral-800")}>{selectedFocus}</p>
               </div>
               <ChevronRight className={cn("w-4 h-4 text-neutral-300 flex-shrink-0 transition-transform", focusOpen && "rotate-90")} />
             </button>
@@ -216,18 +286,45 @@ export default function TodayPage() {
             )}
           </div>
 
-          {/* Start button */}
-          <div className="px-5 pb-4">
+          {/* 3. Daily task */}
+          <div className="mx-3 mb-3">
             <button
-              onClick={() => navigate(`/lessons/${nextLesson.id}`)}
-              className="flex items-center justify-center gap-2 text-sm font-bold rounded-xl px-6 py-2.5 transition-all mx-auto"
+              onClick={() => setMission("task")}
+              disabled={missions.task}
+              className={cn(
+                "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors",
+                missions.task ? "bg-green-50 border-green-200 cursor-default" : "bg-white border-neutral-200 hover:bg-neutral-50"
+              )}
+            >
+              <div className={cn(
+                "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
+                missions.task ? "border-green-500 bg-green-500" : "border-neutral-300"
+              )}>
+                {missions.task && <Check className="w-3 h-3 text-white" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.task ? "text-green-600" : "text-neutral-400")}>Task</p>
+                <p className={cn("text-[13px] font-semibold truncate", missions.task ? "text-green-700 opacity-70" : "text-neutral-800")}>{dailyTask}</p>
+              </div>
+              <Target className={cn("w-4 h-4 flex-shrink-0", missions.task ? "text-green-400" : "text-neutral-400")} />
+            </button>
+          </div>
+
+          {/* Start Today button */}
+          <div className="px-5 pb-5">
+            <button
+              onClick={() => { setMission("learn"); navigate(`/lessons/${nextLesson.id}`); }}
+              className="group flex items-center justify-center gap-2 w-full text-sm font-bold rounded-xl px-6 py-3 transition-all duration-200"
               style={{
                 background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`,
                 color: "#1a0f00",
                 boxShadow: `0 2px 12px rgba(196,145,42,0.25)`,
               }}
+              onMouseEnter={e => (e.currentTarget.style.boxShadow = "0 4px 20px rgba(196,145,42,0.45)")}
+              onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 2px 12px rgba(196,145,42,0.25)")}
             >
-              Start Today <ChevronRight className="w-4 h-4" />
+              {missions.learn ? "Continue Lesson" : "Start Today"}
+              <ChevronRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
           </div>
 
