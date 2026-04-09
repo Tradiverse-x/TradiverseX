@@ -65,6 +65,7 @@ export default function ProToolsPage() {
             <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: GOLD }}>Pro Tools — Early Access</p>
             <div className="flex items-baseline gap-2">
               <span className="text-4xl font-extrabold text-white">$49.99</span>
+              <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#D4A017" }}>USD</span>
               <span className="text-neutral-600 text-sm line-through">$99.99</span>
             </div>
             <p className="text-xs text-neutral-600 mt-0.5">One-time payment · Lifetime access · No subscription</p>

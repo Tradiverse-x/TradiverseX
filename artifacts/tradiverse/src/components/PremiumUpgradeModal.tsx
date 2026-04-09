@@ -110,7 +110,8 @@ export default function PremiumUpgradeModal({ onClose }: PremiumUpgradeModalProp
           {/* Price */}
           <div className="text-center">
             <span className="text-[32px] font-black text-neutral-900 leading-none">$29.99</span>
-            <span className="text-[14px] text-neutral-400 font-medium ml-1.5">/ month</span>
+            <span className="text-[10px] font-bold tracking-widest uppercase text-neutral-400 ml-1.5">USD</span>
+            <span className="text-[14px] text-neutral-400 font-medium ml-1">/ month</span>
           </div>
 
           {/* Upgrade button */}

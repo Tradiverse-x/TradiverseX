@@ -58,8 +58,9 @@ export default function UpgradePage() {
         <div className="flex items-baseline justify-between mb-6">
           <div>
             <p className="text-xs font-semibold text-neutral-400 uppercase tracking-widest mb-1">Monthly Subscription</p>
-            <div className="flex items-baseline gap-1">
+            <div className="flex items-baseline gap-1.5">
               <span className="text-4xl font-extrabold">$29.99</span>
+              <span className="text-[10px] font-bold tracking-widest uppercase text-neutral-300">USD</span>
               <span className="text-neutral-400 text-sm">/ month</span>
             </div>
             <p className="text-xs text-neutral-400 mt-0.5">Cancel anytime · Full access from day one</p>
