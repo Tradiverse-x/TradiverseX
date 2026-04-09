@@ -62,13 +62,30 @@ export default function ProToolsPage() {
 
         <div className="flex items-start justify-between mb-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: GOLD }}>Pro Tools — Early Access</p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold text-white">$49.99</span>
-              <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#D4A017" }}>USD</span>
-              <span className="text-neutral-600 text-sm line-through">$99.99</span>
-            </div>
-            <p className="text-xs text-neutral-600 mt-0.5">One-time payment · Lifetime access · No subscription</p>
+            {user?.isPremium ? (
+              <>
+                <div className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-2" style={{ background: "rgba(212,160,23,0.15)", color: GOLD, border: `1px solid rgba(212,160,23,0.3)` }}>
+                  <Sparkles className="w-2.5 h-2.5" /> Premium Subscriber Rate
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-extrabold text-white">$39.99</span>
+                  <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: GOLD }}>USD</span>
+                  <span className="text-neutral-600 text-sm line-through">$49.99</span>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.15)", color: GOLD }}>$10 off</span>
+                </div>
+                <p className="text-xs text-neutral-500 mt-0.5">Your exclusive member discount · One-time · Lifetime access</p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: GOLD }}>Pro Tools — Early Access</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-extrabold text-white">$49.99</span>
+                  <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: "#D4A017" }}>USD</span>
+                  <span className="text-neutral-600 text-sm line-through">$99.99</span>
+                </div>
+                <p className="text-xs text-neutral-600 mt-0.5">One-time payment · Lifetime access · No subscription</p>
+              </>
+            )}
           </div>
           <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(212,160,23,0.1)", border: `1px solid rgba(212,160,23,0.25)` }}>
             <Zap className="w-6 h-6" style={{ color: GOLD }} />
@@ -99,11 +116,15 @@ export default function ProToolsPage() {
           </div>
         ) : (
           <div className="space-y-2.5">
-            <p className="text-center text-xs text-neutral-500">One-time payment. Yours forever. No subscription.</p>
+            {user?.isPremium ? (
+              <p className="text-center text-xs text-neutral-400">Your $10 subscriber discount has been applied.</p>
+            ) : (
+              <p className="text-center text-xs text-neutral-500">One-time payment. Yours forever. No subscription.</p>
+            )}
             <a href={STRIPE_PRO_TOOLS_LINK} target="_blank" rel="noopener noreferrer"
               className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 transition-all"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
-              Unlock Pro Tools — $49.99
+              {user?.isPremium ? "Unlock Pro Tools — $39.99 (Member Rate)" : "Unlock Pro Tools — $49.99"}
             </a>
             <div className="flex items-center justify-center gap-2 text-neutral-600 text-[11px]">
               <Lock className="w-3 h-3" />

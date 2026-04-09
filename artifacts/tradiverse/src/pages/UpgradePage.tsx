@@ -133,14 +133,39 @@ export default function UpgradePage() {
         </div>
       </div>
 
-      {/* Pro Tools upsell */}
-      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5 text-center">
-        <p className="text-xs font-semibold text-neutral-500 mb-1">Want the full trading toolkit too?</p>
-        <p className="text-sm font-bold text-neutral-900 mb-1">Tradiverse.X Pro Tools</p>
-        <p className="text-xs text-neutral-500 mb-3">Journal · Calendar · Analytics · Combine Program — one-time $49.99</p>
-        <Link href="/pro-tools" className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-900 border border-neutral-200 rounded-xl px-4 py-2 hover:bg-neutral-50 transition-colors">
-          Learn About Pro Tools <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+      {/* Bundle offer */}
+      <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "rgba(196,145,42,0.35)", background: "linear-gradient(135deg, #fdfaf4 0%, #fff9ed 100%)" }}>
+        {/* Top accent */}
+        <div className="h-0.5" style={{ background: "linear-gradient(90deg, #C4912A, #e8b84b, #C4912A)" }} />
+        <div className="p-5">
+          <div className="flex items-start justify-between mb-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-2" style={{ background: "rgba(196,145,42,0.12)", color: "#C4912A", border: "1px solid rgba(196,145,42,0.25)" }}>
+                <Sparkles className="w-2.5 h-2.5" /> Subscriber Exclusive
+              </div>
+              <h3 className="text-sm font-extrabold text-neutral-900 mb-0.5">Complete your trading system — save $10</h3>
+              <p className="text-[12px] text-neutral-500 leading-relaxed">
+                As a Premium subscriber, add Pro Tools at your exclusive member rate. Journal, Calendar, Analytics, and the full Combine program — one payment, lifetime access.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-baseline gap-2 mb-4">
+            <span className="text-2xl font-extrabold text-neutral-900">$39.99</span>
+            <span className="text-sm text-neutral-400 line-through">$49.99</span>
+            <span className="text-[11px] font-semibold text-neutral-400">one-time</span>
+            <span className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(196,145,42,0.12)", color: "#C4912A" }}>$10 off</span>
+          </div>
+
+          <Link
+            href="/pro-tools"
+            className="flex items-center justify-center gap-1.5 w-full text-center text-[13px] font-bold py-3 rounded-xl transition-all hover:opacity-90"
+            style={{ background: "linear-gradient(135deg, #C4912A 0%, #e8b84b 100%)", color: "#0a0a0a" }}
+          >
+            Claim Subscriber Rate — $39.99 <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <p className="text-center text-[10px] text-neutral-400 mt-2">Discount applied automatically at checkout · Normally $49.99</p>
+        </div>
       </div>
 
       {!user && (
