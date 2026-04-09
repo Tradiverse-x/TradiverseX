@@ -147,7 +147,7 @@ export default function TodayPage() {
       <div className="flex flex-col gap-3">
 
         {/* Today's Plan card */}
-        <div className="rounded-2xl border border-neutral-200 overflow-hidden" style={{ background: "#faf8f4" }}>
+        <div className="rounded-2xl border border-neutral-200" style={{ background: "#faf8f4" }}>
           {/* Greeting row */}
           <div className="px-5 pt-5 pb-3">
             <p className="text-base font-semibold text-neutral-800">
