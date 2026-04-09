@@ -5,6 +5,8 @@ export interface User {
   name: string;
   isPremium: boolean;
   hasProTools: boolean;
+  picture?: string;
+  googleId?: string;
 }
 
 interface AuthContextType {
@@ -12,6 +14,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ error?: string }>;
   signup: (email: string, password: string, name: string) => Promise<{ error?: string }>;
+  loginWithGoogle: (googleUser: { email: string; name: string; picture?: string; googleId: string }) => Promise<void>;
   logout: () => void;
   activatePremium: () => void;
   activateProTools: () => void;
@@ -21,7 +24,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 const STORAGE_KEY = "tradiverse_user";
 
-type AccountRecord = { password: string; name: string; isPremium: boolean; hasProTools: boolean };
+type AccountRecord = { password?: string; name: string; isPremium: boolean; hasProTools: boolean; picture?: string; googleId?: string };
 
 function loadUser(): User | null {
   try {
@@ -124,8 +127,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveUser(updated);
   };
 
+  const loginWithGoogle = async (gUser: { email: string; name: string; picture?: string; googleId: string }) => {
+    const accounts = getAccounts();
+    const key = gUser.email.toLowerCase().trim();
+    // Create account if first time, otherwise carry over existing plan status
+    if (!accounts[key]) {
+      accounts[key] = { name: gUser.name, isPremium: false, hasProTools: false, picture: gUser.picture, googleId: gUser.googleId };
+    } else {
+      // Update profile info from Google
+      accounts[key].name = gUser.name;
+      accounts[key].picture = gUser.picture;
+      accounts[key].googleId = gUser.googleId;
+    }
+    saveAccounts(accounts);
+    const loggedInUser: User = {
+      email: key,
+      name: accounts[key].name,
+      isPremium: accounts[key].isPremium,
+      hasProTools: accounts[key].hasProTools,
+      picture: gUser.picture,
+      googleId: gUser.googleId,
+    };
+    setUser(loggedInUser);
+    saveUser(loggedInUser);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, logout, activatePremium, activateProTools }}>
+    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, logout, activatePremium, activateProTools }}>
       {children}
     </AuthContext.Provider>
   );

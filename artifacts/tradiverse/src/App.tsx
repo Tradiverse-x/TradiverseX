@@ -1,10 +1,12 @@
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ProgressProvider } from "@/context/ProgressContext";
 import { ProToolsProvider, useProToolsModal } from "@/context/ProToolsContext";
+
 import ProToolsModal from "@/components/ProToolsModal";
 import Layout from "@/components/Layout";
 import LandingPage from "@/pages/LandingPage";
@@ -28,6 +30,7 @@ import TradingCalendarPage from "@/pages/TradingCalendarPage";
 import AnalyticsDashboardPage from "@/pages/AnalyticsDashboardPage";
 import TodayPage from "@/pages/TodayPage";
 
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "pending";
 const queryClient = new QueryClient();
 
 function GlobalModal() {
@@ -106,21 +109,23 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AuthProvider>
-          <ProgressProvider>
-            <ProToolsProvider>
-              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-                <Router />
-              </WouterRouter>
-              <GlobalModal />
-              <Toaster />
-            </ProToolsProvider>
-          </ProgressProvider>
-        </AuthProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <AuthProvider>
+            <ProgressProvider>
+              <ProToolsProvider>
+                <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                  <Router />
+                </WouterRouter>
+                <GlobalModal />
+                <Toaster />
+              </ProToolsProvider>
+            </ProgressProvider>
+          </AuthProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </GoogleOAuthProvider>
   );
 }
 
