@@ -1,16 +1,20 @@
 import { useState } from "react";
-import { Link } from "wouter";
-import { Clock, ArrowRight, BookOpen, Search, X } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { Clock, ArrowRight, BookOpen, Search, X, Lock, Sparkles } from "lucide-react";
 import { lessons } from "@/data/lessons";
+import { isLessonFree } from "@/data/access";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import type { Difficulty } from "@/data/lessons";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
 export default function LessonsPage() {
   const [query, setQuery] = useState("");
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | null>(null);
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
 
   const filtered = lessons.filter((lesson) => {
     const matchesDifficulty = !activeDifficulty || lesson.difficulty === activeDifficulty;
@@ -27,6 +31,17 @@ export default function LessonsPage() {
   };
 
   const hasFilters = !!query || !!activeDifficulty;
+
+  const handleLessonClick = (lessonId: string) => {
+    const isFree = isLessonFree(lessonId);
+    if (isFree || user?.isPremium) {
+      navigate(`/lessons/${lessonId}`);
+    } else if (!user) {
+      navigate("/signup");
+    } else {
+      navigate("/upgrade");
+    }
+  };
 
   return (
     <div>
@@ -94,39 +109,84 @@ export default function LessonsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtered.map((lesson) => (
-            <div
-              key={lesson.id}
-              className="bg-white rounded-2xl border border-neutral-200 shadow-sm hover:shadow-md hover:border-neutral-300 transition-all duration-200 flex flex-col group overflow-hidden"
-            >
-              <div className="p-5 flex-1 flex flex-col">
-                <div className="flex items-center gap-2 mb-3">
-                  <DifficultyBadge difficulty={lesson.difficulty} />
-                  <span className="text-[11px] text-neutral-400 font-medium flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {lesson.duration}
-                  </span>
+          {filtered.map((lesson) => {
+            const isFree = isLessonFree(lesson.id);
+            const isAccessible = isFree || user?.isPremium;
+            return (
+              <div
+                key={lesson.id}
+                className={cn(
+                  "bg-white rounded-2xl border shadow-sm hover:shadow-md transition-all duration-200 flex flex-col group overflow-hidden relative",
+                  isAccessible ? "border-neutral-200 hover:border-neutral-300" : "border-neutral-200"
+                )}
+              >
+                {/* Premium badge */}
+                {!isFree && (
+                  <div className="absolute top-3 right-3 flex items-center gap-1 bg-neutral-900 text-white text-[9px] font-bold px-2 py-1 rounded-full z-10">
+                    <Lock className="w-2.5 h-2.5" />
+                    Premium
+                  </div>
+                )}
+
+                <div className="p-5 flex-1 flex flex-col">
+                  <div className="flex items-center gap-2 mb-3 pr-16">
+                    <DifficultyBadge difficulty={lesson.difficulty} />
+                    <span className="text-[11px] text-neutral-400 font-medium flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {lesson.duration}
+                    </span>
+                  </div>
+
+                  <h2 className={cn("text-base font-semibold mb-2 leading-snug transition-colors", isAccessible ? "text-neutral-900 group-hover:text-neutral-600" : "text-neutral-700")}>
+                    {lesson.title}
+                  </h2>
+                  <p className="text-sm text-neutral-500 leading-relaxed flex-1 line-clamp-3">
+                    {lesson.description}
+                  </p>
                 </div>
 
-                <h2 className="text-base font-semibold text-neutral-900 mb-2 leading-snug group-hover:text-neutral-600 transition-colors">
-                  {lesson.title}
-                </h2>
-                <p className="text-sm text-neutral-500 leading-relaxed flex-1 line-clamp-3">
-                  {lesson.description}
-                </p>
+                <div className="px-5 pb-5">
+                  {isAccessible ? (
+                    <button
+                      onClick={() => handleLessonClick(lesson.id)}
+                      className="flex items-center justify-center gap-2 w-full bg-neutral-900 hover:bg-neutral-700 text-white text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors duration-150"
+                    >
+                      Start Lesson
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleLessonClick(lesson.id)}
+                      className="flex items-center justify-center gap-2 w-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors duration-150 border border-neutral-200"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Unlock Premium
+                    </button>
+                  )}
+                </div>
               </div>
+            );
+          })}
+        </div>
+      )}
 
-              <div className="px-5 pb-5">
-                <Link
-                  href={`/lessons/${lesson.id}`}
-                  className="flex items-center justify-center gap-2 w-full bg-neutral-900 hover:bg-neutral-700 text-white text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors duration-150"
-                >
-                  Start Lesson
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
+      {/* Premium upsell banner */}
+      {!user?.isPremium && (
+        <div className="mt-8 bg-neutral-900 rounded-2xl p-6 text-white flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Sparkles className="w-4 h-4 text-neutral-300" />
+              <p className="font-bold text-sm">Unlock all 12 lessons with Premium</p>
             </div>
-          ))}
+            <p className="text-neutral-400 text-xs">Get full access to every lesson, quiz, and resource — one-time payment.</p>
+          </div>
+          <Link
+            href="/upgrade"
+            className="flex-shrink-0 flex items-center gap-2 bg-white text-neutral-900 font-bold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-100 transition-colors"
+          >
+            View Plans
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       )}
     </div>

@@ -1,0 +1,454 @@
+
+Upgrade my Tradiverse web app with a simple authentication and premium access system.
+
+I want this to stay clean, modern, and easy to use.
+
+## Core goal
+Add:
+- basic sign up / login
+- locked premium lessons
+- Stripe payment link access
+- clean upgrade flow
+
+Do not overcomplicate this. Keep it simple and production-looking.
+
+---
+
+## 1. AUTHENTICATION
+
+Add a simple authentication system with:
+- Sign Up page
+- Login page
+- Logout button
+- Protected user state
+
+Use a simple local auth system or a lightweight mock auth if needed for now, but structure it so real auth can be added later.
+
+Fields:
+- email
+- password
+
+Behavior:
+- user can sign up
+- user can log in
+- logged in state persists
+- navbar should show Login / Sign Up when logged out
+- navbar should show Account / Logout when logged in
+
+---
+
+## 2. FREE VS PREMIUM ACCESS
+
+Create a free and premium access structure.
+
+### Free content
+Users should be able to access:
+- a few beginner lessons
+- a few glossary terms
+- 1 or 2 quizzes
+- some resources
+
+### Premium content
+Lock:
+- advanced lessons
+- premium quizzes
+- deeper resources
+- anything marked premium
+
+Premium lessons should still be visible in the lessons list, but clearly marked with:
+- Locked
+- Premium
+- Unlock Access
+
+When a user clicks locked content:
+- if not logged in → send them to Login / Sign Up
+- if logged in but not premium → send them to Upgrade page
+- if premium → allow access normally
+
+---
+
+## 3. STRIPE PAYMENT LINK FLOW
+
+Do not build a full Stripe backend subscription system yet.
+
+Instead, create a simple Upgrade page with:
+- headline
+- short benefits list
+- pricing card
+- button that says Unlock Premium
+
+That button should use a placeholder Stripe payment link for now, like:
+https://buy.stripe.com/test_placeholder
+
+Make this link easy to replace later with my real Stripe payment link.
+
+After payment, there should be a placeholder success flow:
+- either route to a success page
+- or show a message that says payment completed and premium access can be activated
+
+Structure the code cleanly so real premium activation can be connected later.
+
+---
+
+## 4. PREMIUM UI
+
+Add visual badges for premium content:
+- Premium badge
+- Locked icon
+- Upgrade prompt
+
+Examples:
+- Premium Lesson
+- Premium Quiz
+- Members Only
+- Unlock Full Access
+
+Make the locked UI feel polished and motivating, not ugly.
+
+---
+
+## 5. ROUTING / PAGES
+
+Add these routes if they do not already exist:
+- /login
+- /signup
+- /account
+- /upgrade
+- /payment-success
+
+Keep the current structure for:
+- Lessons
+- Glossary
+- Quizzes
+- Resources
+
+Do not break the existing app.
+
+---
+
+## 6. LESSON LOCKING LOGIC
+
+For lessons:
+- free lessons open normally
+- premium lessons check auth + premium status
+
+Each lesson should have fields like:
+- title
+- description
+- difficulty
+- estimated time
+- isPremium
+
+If isPremium is true:
+- show lock badge
+- block access unless premium user
+
+Do the same idea for quizzes and selected resources.
+
+---
+
+## 7. ACCOUNT STATE
+
+In the user account section, show:
+- logged in email
+- current plan: Free or Premium
+
+If Free:
+- show Upgrade button
+
+If Premium:
+- show Premium Active badge
+
+For now, if needed, use a simple mock premium flag in code so I can test the premium experience.
+
+---
+
+## 8. DESIGN
+
+Keep the whole UI:
+- black and white / minimal / premium
+- clean modern cards
+- rounded corners
+- simple sidebar
+- app-like layout
+- no clutter
+
+The auth pages and upgrade page should match the Tradiverse brand.
+
+---
+
+## 9. IMPORTANT DEVELOPMENT RULES
+
+- Keep this simple and clean
+- Do not add unnecessary backend complexity
+- Use placeholder data where needed
+- Make it easy for me to replace the Stripe payment link later
+- Do not remove my existing lesson, glossary, quiz, and resource structure
+- Build this as a working interactive web app, not a static page
+
+---
+
+## 10. TESTING
+
+Make sure I can test these flows immediately inside the app:
+
+1. Logged out user clicks a locked premium lesson
+- User should be redirected to the Login or Sign Up page
+
+2. Logged in free user clicks a locked premium lesson
+- User should be redirected to the Upgrade page
+
+3. Premium test user clicks a locked premium lesson
+- User should be allowed to open the lesson normally
+
+4. Logged out user clicks a locked premium quiz or premium resource
+- User should be redirected to Login or Sign Up
+
+5. Logged in free user clicks a locked premium quiz or premium resource
+- User should be redirected to Upgrade
+
+6. User clicks Unlock Premium on the Upgrade page
+- User should be taken to the placeholder Stripe payment link
+
+7. Payment success route works
+- After payment, user can land on a payment success page
+- Show a message like:
+  "Payment completed successfully"
+  "Your premium access can now be activated"
+
+8. Account page works
+- Logged in user should see:
+  - email
+  - current plan (Free or Premium)
+- Free user should see Upgrade button
+- Premium test user should see Premium Active badge
+
+9. Navbar auth state works
+- Logged out: show Login and Sign Up
+- Logged in: show Account and Logout
+
+10. Premium test mode is easy to use
+- Include an easy way in code or sample data to mark a test user as premium so I can test premium access without needing a real Stripe integration yet
+
+Build the app so all these flows are testable right away without needing a full production backend.
+
+## 11. RESOURCES / REFERENCES SECTION
+
+In the Resources section, I want external educational references, including YouTube links, but I do not want this to feel messy or like users are leaving the platform randomly.
+
+Build the Resources section so it feels curated and intentional.
+
+Each resource should include:
+- title
+- type (YouTube / Blog / PDF / Podcast)
+- short description
+- topic tag
+- external link button
+
+Example resource types:
+- YouTube lesson
+- Blog article
+- PDF guide
+- Podcast episode
+
+---
+
+## 12. YOUTUBE INTEGRATION
+
+I want the platform structured so I can use YouTube as an external teaching funnel.
+
+Add support for YouTube resource cards that:
+- show thumbnail area or video-style card
+- title
+- short summary
+- button: Watch on YouTube
+
+Make this section feel curated, not like random links.
+
+Example:
+- "Support and Resistance Explained" — YouTube
+- "How to Read Market Structure" — YouTube
+- "Risk Management for Beginners" — YouTube
+
+---
+
+## 13. RESOURCE STRATEGY
+
+The Resources section should support two types of content:
+
+### Free external resources
+These can link out to YouTube or other educational material.
+
+### Premium internal resources
+These should be marked as premium and require login / premium access if needed.
+
+For premium resource cards:
+- show Premium badge
+- show locked state for free users
+- if clicked while logged out → redirect to login
+- if clicked while logged in as free user → redirect to upgrade page
+- if premium user → allow access
+
+---
+
+## 14. YOUTUBE CREATOR POSITIONING
+
+Make the platform structure work well if I later create my own YouTube channel.
+
+That means:
+- a Resources layout that can feature my own YouTube videos
+- cards that can be updated later with my own links
+- a section that feels like curated education, not spammy promotion
+
+Use placeholder content for now, but structure it so I can easily replace the links with my own YouTube content later.
+
+---
+
+## 15. UX RULE FOR EXTERNAL LINKS
+
+For any YouTube or external resource:
+- clearly label it as external
+- open in a new tab
+- keep the Tradiverse experience clean and premium
+
+Do not make the site feel like a list of random outbound links.
+Make the Resources section feel like a carefully selected learning library.
+
+---
+
+## 16. OPTIONAL FEATURE
+
+Add a small featured resources section on the dashboard or homepage:
+- Featured Video
+- Featured Lesson
+- Featured Quiz
+
+This should help guide users toward the most useful content first.
+
+Keep it clean and minimal.
+
+## 17. VISUAL LEARNING (CRITICAL FEATURE)
+
+Upgrade all lessons to include visual examples, charts, and diagrams.
+
+The lessons should NOT be text-heavy.
+
+Each lesson must include:
+
+### STRUCTURE
+
+1. Title
+2. Difficulty badge
+3. Estimated time
+4. Short explanation (very concise)
+5. Visual examples (MOST IMPORTANT)
+6. Key takeaway summary
+7. Review & Test button
+
+---
+
+## 18. VISUAL EXAMPLES INSIDE LESSONS
+
+Each lesson should include multiple visual sections.
+
+For each concept:
+- show a chart-style visual
+- include a short explanation below the image
+
+---
+
+### Example (Support & Resistance lesson)
+
+Visual 1:
+- Chart showing price bouncing off support
+- Caption: "Price reacts upward from support level"
+
+Visual 2:
+- Chart showing resistance rejection
+- Caption: "Price rejects from resistance zone"
+
+Visual 3:
+- Clean diagram showing support vs resistance zones
+
+---
+
+## 19. IMAGE / DIAGRAM SUPPORT
+
+Each lesson should support:
+- image blocks
+- chart-style visuals
+- simple diagrams
+
+Use placeholder images for now, but structure the app so I can easily replace them later.
+
+Example placeholder types:
+- candlestick chart images
+- annotated chart diagrams
+- simple trading illustrations
+
+---
+
+## 20. IMAGE LAYOUT
+
+Images should:
+- be large and clear
+- centered in the lesson
+- have rounded corners
+- include short captions
+- not be cluttered
+
+Each image should reinforce the concept visually.
+
+---
+
+## 21. TEXT RULES
+
+Keep text minimal:
+
+- short explanations only
+- no long paragraphs
+- no walls of text
+
+Each section should feel like:
+👉 quick understanding + visual proof
+
+---
+
+## 22. LEARNING STYLE
+
+Lessons should feel like:
+
+- visual-first learning
+- simple explanations
+- easy to understand
+- beginner-friendly but still valuable
+
+Avoid:
+- overcomplicated language
+- long theory explanations
+
+---
+
+## 23. FUTURE FLEXIBILITY
+
+Structure lessons so I can later:
+- upload my own charts
+- replace placeholder images
+- add real market examples
+
+---
+
+## 24. GOAL
+
+Each lesson should allow the user to:
+
+1. See the concept
+2. Understand it visually
+3. Read a short explanation
+4. Immediately recognize it in real charts
+
+The lesson should feel like:
+👉 “I finally understand this”
+
+Not:
+👉 “I just read about this”

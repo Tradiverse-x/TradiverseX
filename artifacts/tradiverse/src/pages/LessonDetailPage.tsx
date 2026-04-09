@@ -1,12 +1,58 @@
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, Clock, Lightbulb, BookOpen, ChevronRight, Brain } from "lucide-react";
+import { ArrowLeft, Clock, Lightbulb, BookOpen, ChevronRight, Brain, Lock } from "lucide-react";
 import { Link } from "wouter";
 import { lessons } from "@/data/lessons";
+import { isLessonFree } from "@/data/access";
 import DifficultyBadge from "@/components/DifficultyBadge";
+import TradingVisual from "@/components/TradingVisual";
+import { useAuth } from "@/context/AuthContext";
+
+const LESSON_VISUALS: Record<string, { type: string; caption: string }[]> = {
+  "basic-chart-analysis": [
+    { type: "candlestick-basics", caption: "Anatomy of a candlestick — the body shows open vs. close, wicks show the session extremes." },
+    { type: "trend-structure", caption: "An uptrend creates higher highs (HH) and higher lows (HL) — the fundamental structure of any bullish market." },
+  ],
+  "support-and-resistance": [
+    { type: "support-resistance", caption: "Price bounces off support and rejects resistance — these levels are the backbone of technical analysis." },
+  ],
+  "moving-averages": [
+    { type: "moving-average", caption: "The moving average smooths out noisy price data, making the underlying trend far easier to see." },
+    { type: "golden-cross", caption: "A Golden Cross: the 50 MA crosses above the 200 MA — one of the most watched bullish trend signals." },
+  ],
+  "market-structure": [
+    { type: "trend-structure", caption: "Market structure in an uptrend — a series of higher highs and higher lows." },
+    { type: "market-structure-break", caption: "A structure break: when an uptrend fails to make a new high and breaks the last swing low — early reversal warning." },
+  ],
+  "risk-management": [
+    { type: "risk-reward", caption: "A 1:2 risk-to-reward trade — risking $1 to target $2. You only need to win 34% of the time to be profitable." },
+  ],
+  "rsi-indicator": [
+    { type: "rsi-chart", caption: "RSI oscillating between 0–100. Above 70 = overbought, below 30 = oversold." },
+    { type: "rsi-divergence", caption: "Bearish RSI divergence: price makes a higher high but RSI makes a lower high — momentum is fading." },
+  ],
+  "macd": [
+    { type: "macd-chart", caption: "MACD line, signal line, and histogram. When MACD crosses above the signal line, momentum is turning bullish." },
+  ],
+  "bollinger-bands": [
+    { type: "bollinger-bands", caption: "Bollinger Bands: upper and lower bands expand in volatile markets and contract in quiet ones." },
+    { type: "bollinger-squeeze", caption: "The Bollinger Squeeze: bands narrow to their tightest — compressed volatility signals a big move is coming." },
+  ],
+  "fibonacci-retracement": [
+    { type: "fibonacci-levels", caption: "Fibonacci retracement levels: 23.6%, 38.2%, 50%, 61.8% (golden ratio), and 78.6% plotted on a price move." },
+  ],
+  "volume-analysis": [
+    { type: "volume-trend", caption: "Healthy uptrend: high volume on up-days (dark bars), low volume on pullbacks (light bars)." },
+  ],
+  "price-action-trading": [
+    { type: "pin-bar", caption: "A bullish pin bar at support: price rejected lower prices with a long wick, closing near the open — buyers in control." },
+    { type: "inside-bar", caption: "An inside bar: compressed volatility at support signals a coiled setup. The breakout direction continues the trend." },
+  ],
+};
 
 export default function LessonDetailPage() {
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const lesson = lessons.find((l) => l.id === params.id);
 
   if (!lesson) {
@@ -19,6 +65,45 @@ export default function LessonDetailPage() {
       </div>
     );
   }
+
+  const isFree = isLessonFree(lesson.id);
+  const isAccessible = isFree || user?.isPremium;
+
+  if (!isAccessible) {
+    return (
+      <div className="max-w-lg mx-auto text-center py-16">
+        <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center mx-auto mb-5">
+          <Lock className="w-8 h-8 text-white" />
+        </div>
+        <div className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 bg-neutral-900 text-white rounded-full mb-4">
+          Premium Lesson
+        </div>
+        <h1 className="text-2xl font-bold text-neutral-900 mb-2">{lesson.title}</h1>
+        <p className="text-neutral-500 text-sm mb-6">{lesson.description}</p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          {!user ? (
+            <>
+              <Link href="/login" className="inline-flex items-center justify-center gap-2 border border-neutral-200 text-neutral-700 font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-50 transition-colors">
+                Log In
+              </Link>
+              <Link href="/upgrade" className="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-700 transition-colors">
+                Unlock Premium
+              </Link>
+            </>
+          ) : (
+            <Link href="/upgrade" className="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
+              Unlock Premium Access
+            </Link>
+          )}
+        </div>
+        <p className="mt-5">
+          <Link href="/" className="text-xs text-neutral-400 hover:text-neutral-700 transition-colors">← Back to Lessons</Link>
+        </p>
+      </div>
+    );
+  }
+
+  const visuals = LESSON_VISUALS[lesson.id] || [];
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -51,6 +136,9 @@ export default function LessonDetailPage() {
         <p className="text-neutral-600 text-sm sm:text-[15px] leading-relaxed">{lesson.explanation}</p>
       </section>
 
+      {/* First visual */}
+      {visuals[0] && <TradingVisual type={visuals[0].type} caption={visuals[0].caption} />}
+
       {/* Concepts */}
       <section className="mb-5">
         <h2 className="text-xs font-semibold text-neutral-500 uppercase tracking-widest mb-3 flex items-center gap-2">
@@ -73,6 +161,9 @@ export default function LessonDetailPage() {
           ))}
         </div>
       </section>
+
+      {/* Second visual */}
+      {visuals[1] && <TradingVisual type={visuals[1].type} caption={visuals[1].caption} />}
 
       {/* Example */}
       <section className="mb-8">

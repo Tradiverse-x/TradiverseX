@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, FileText, Menu, X, TrendingUp, ChevronRight } from "lucide-react";
+import { BookOpen, GraduationCap, Search, FileText, Menu, X, TrendingUp, ChevronRight, User, LogIn, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 const navItems = [
   { href: "/", label: "Lessons", icon: BookOpen },
@@ -17,6 +18,7 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] flex">
@@ -29,7 +31,7 @@ export default function Layout({ children }: LayoutProps) {
           <span className="text-[17px] font-bold text-neutral-900 tracking-tight">Tradiverse</span>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-0.5">
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2 pt-1">Learn</p>
           {navItems.map(({ href, label, icon: Icon }) => {
             const isActive = location === href || (href !== "/" && location.startsWith(href));
@@ -44,22 +46,74 @@ export default function Layout({ children }: LayoutProps) {
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
                 )}
               >
-                <Icon
-                  className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")}
-                  strokeWidth={1.8}
-                />
+                <Icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
                 {label}
                 {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
               </Link>
             );
           })}
+
+          <div className="pt-3">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2">Account</p>
+            {user ? (
+              <>
+                <Link
+                  href="/account"
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group",
+                    location === "/account"
+                      ? "bg-neutral-900 text-white"
+                      : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                  )}
+                >
+                  <User className={cn("w-4 h-4", location === "/account" ? "text-white" : "text-neutral-400")} strokeWidth={1.8} />
+                  Account
+                  {location === "/account" && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
+                </Link>
+                <button
+                  onClick={logout}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 w-full transition-all"
+                >
+                  <LogIn className="w-4 h-4 text-neutral-400" strokeWidth={1.8} />
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-all">
+                  <LogIn className="w-4 h-4 text-neutral-400" strokeWidth={1.8} />
+                  Log In
+                </Link>
+                <Link href="/signup" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-all">
+                  <User className="w-4 h-4 text-neutral-400" strokeWidth={1.8} />
+                  Sign Up
+                </Link>
+              </>
+            )}
+          </div>
         </nav>
 
         <div className="px-4 pb-5">
-          <div className="bg-neutral-50 rounded-xl p-4 border border-neutral-200">
-            <p className="text-xs font-semibold text-neutral-800 mb-1">Pro Tip</p>
-            <p className="text-[11px] text-neutral-500 leading-relaxed">Complete a lesson, then review & test to reinforce your understanding.</p>
-          </div>
+          {user ? (
+            <div className="bg-neutral-50 rounded-xl p-3 border border-neutral-200">
+              <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-widest mb-1">Signed in as</p>
+              <p className="text-xs font-bold text-neutral-800 truncate">{user.name}</p>
+              {user.isPremium ? (
+                <span className="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 bg-neutral-900 text-white rounded-full mt-1">
+                  <Sparkles className="w-2 h-2" /> Premium
+                </span>
+              ) : (
+                <Link href="/upgrade" className="inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 bg-neutral-200 text-neutral-600 rounded-full mt-1 hover:bg-neutral-300 transition-colors">
+                  <Sparkles className="w-2 h-2" /> Upgrade
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="bg-neutral-50 rounded-xl p-4 border border-neutral-200">
+              <p className="text-xs font-semibold text-neutral-800 mb-1">Pro Tip</p>
+              <p className="text-[11px] text-neutral-500 leading-relaxed">Complete a lesson, then review & test to reinforce your understanding.</p>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -72,12 +126,19 @@ export default function Layout({ children }: LayoutProps) {
             </div>
             <span className="text-base font-bold text-neutral-900 tracking-tight">Tradiverse</span>
           </div>
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="w-9 h-9 flex items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 transition-colors"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="flex items-center gap-2">
+            {!user && (
+              <Link href="/login" className="text-xs font-semibold px-3 py-1.5 border border-neutral-200 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors">
+                Login
+              </Link>
+            )}
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="w-9 h-9 flex items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 transition-colors"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
@@ -91,9 +152,7 @@ export default function Layout({ children }: LayoutProps) {
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
-                    isActive
-                      ? "bg-neutral-900 text-white"
-                      : "text-neutral-600 hover:bg-neutral-100"
+                    isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100"
                   )}
                 >
                   <Icon className={cn("w-4 h-4", isActive ? "text-white" : "text-neutral-400")} strokeWidth={1.8} />
@@ -101,6 +160,25 @@ export default function Layout({ children }: LayoutProps) {
                 </Link>
               );
             })}
+            {user ? (
+              <>
+                <Link href="/account" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-all">
+                  <User className="w-4 h-4 text-neutral-400" /> Account
+                </Link>
+                <button onClick={() => { logout(); setMobileOpen(false); }} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 w-full">
+                  <LogIn className="w-4 h-4 text-neutral-400" /> Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100">
+                  <LogIn className="w-4 h-4 text-neutral-400" /> Log In
+                </Link>
+                <Link href="/signup" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100">
+                  <User className="w-4 h-4 text-neutral-400" /> Sign Up
+                </Link>
+              </>
+            )}
           </nav>
         )}
       </header>

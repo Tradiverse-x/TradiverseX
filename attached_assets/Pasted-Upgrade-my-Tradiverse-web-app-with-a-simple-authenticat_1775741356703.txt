@@ -1,0 +1,194 @@
+Upgrade my Tradiverse web app with a simple authentication and premium access system.
+
+I want this to stay clean, modern, and easy to use.
+
+## Core goal
+Add:
+- basic sign up / login
+- locked premium lessons
+- Stripe payment link access
+- clean upgrade flow
+
+Do not overcomplicate this. Keep it simple and production-looking.
+
+---
+
+## 1. AUTHENTICATION
+
+Add a simple authentication system with:
+- Sign Up page
+- Login page
+- Logout button
+- Protected user state
+
+Use a simple local auth system or a lightweight mock auth if needed for now, but structure it so real auth can be added later.
+
+Fields:
+- email
+- password
+
+Behavior:
+- user can sign up
+- user can log in
+- logged in state persists
+- navbar should show Login / Sign Up when logged out
+- navbar should show Account / Logout when logged in
+
+---
+
+## 2. FREE VS PREMIUM ACCESS
+
+Create a free and premium access structure.
+
+### Free content
+Users should be able to access:
+- a few beginner lessons
+- a few glossary terms
+- 1 or 2 quizzes
+- some resources
+
+### Premium content
+Lock:
+- advanced lessons
+- premium quizzes
+- deeper resources
+- anything marked premium
+
+Premium lessons should still be visible in the lessons list, but clearly marked with:
+- Locked
+- Premium
+- Unlock Access
+
+When a user clicks locked content:
+- if not logged in → send them to Login / Sign Up
+- if logged in but not premium → send them to Upgrade page
+- if premium → allow access normally
+
+---
+
+## 3. STRIPE PAYMENT LINK FLOW
+
+Do not build a full Stripe backend subscription system yet.
+
+Instead, create a simple Upgrade page with:
+- headline
+- short benefits list
+- pricing card
+- button that says Unlock Premium
+
+That button should use a placeholder Stripe payment link for now, like:
+https://buy.stripe.com/test_placeholder
+
+Make this link easy to replace later with my real Stripe payment link.
+
+After payment, there should be a placeholder success flow:
+- either route to a success page
+- or show a message that says payment completed and premium access can be activated
+
+Structure the code cleanly so real premium activation can be connected later.
+
+---
+
+## 4. PREMIUM UI
+
+Add visual badges for premium content:
+- Premium badge
+- Locked icon
+- Upgrade prompt
+
+Examples:
+- Premium Lesson
+- Premium Quiz
+- Members Only
+- Unlock Full Access
+
+Make the locked UI feel polished and motivating, not ugly.
+
+---
+
+## 5. ROUTING / PAGES
+
+Add these routes if they do not already exist:
+- /login
+- /signup
+- /account
+- /upgrade
+- /payment-success
+
+Keep the current structure for:
+- Lessons
+- Glossary
+- Quizzes
+- Resources
+
+Do not break the existing app.
+
+---
+
+## 6. LESSON LOCKING LOGIC
+
+For lessons:
+- free lessons open normally
+- premium lessons check auth + premium status
+
+Each lesson should have fields like:
+- title
+- description
+- difficulty
+- estimated time
+- isPremium
+
+If isPremium is true:
+- show lock badge
+- block access unless premium user
+
+Do the same idea for quizzes and selected resources.
+
+---
+
+## 7. ACCOUNT STATE
+
+In the user account section, show:
+- logged in email
+- current plan: Free or Premium
+
+If Free:
+- show Upgrade button
+
+If Premium:
+- show Premium Active badge
+
+For now, if needed, use a simple mock premium flag in code so I can test the premium experience.
+
+---
+
+## 8. DESIGN
+
+Keep the whole UI:
+- black and white / minimal / premium
+- clean modern cards
+- rounded corners
+- simple sidebar
+- app-like layout
+- no clutter
+
+The auth pages and upgrade page should match the Tradiverse brand.
+
+---
+
+## 9. IMPORTANT DEVELOPMENT RULES
+
+- Keep this simple and clean
+- Do not add unnecessary backend complexity
+- Use placeholder data where needed
+- Make it easy for me to replace the Stripe payment link later
+- Do not remove my existing lesson, glossary, quiz, and resource structure
+- Build this as a working interactive web app, not a static page
+
+---
+
+## 10. TESTING
+
+Make sure I can test these flows:
+1. logged out user clicking locked lesson
+2. logged in free user clicking locked
