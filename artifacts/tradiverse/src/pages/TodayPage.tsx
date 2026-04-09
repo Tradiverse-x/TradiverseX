@@ -7,7 +7,14 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
 import { lessons } from "@/data/lessons";
+import { startHerePath } from "@/data/startHerePath";
 import { cn } from "@/lib/utils";
+
+// Flat ordered lesson list matching the Beginner Path sequence
+const pathLessonIds = startHerePath.flatMap(s => s.lessonIds);
+const pathLessons = pathLessonIds
+  .map(id => lessons.find(l => l.id === id))
+  .filter(Boolean) as typeof lessons;
 
 const GOLD   = "#C4912A";
 const GOLD_BG = "rgba(196,145,42,0.10)";
@@ -126,7 +133,8 @@ export default function TodayPage() {
     setFocusOpen(false);
   }
 
-  const nextLesson = lessons.find(l => !completedLessons.includes(l.id)) ?? lessons[0];
+  // Follow Beginner Path order, not raw lessons array order
+  const nextLesson = pathLessons.find(l => !completedLessons.includes(l.id)) ?? pathLessons[0];
   const overallPct = lessons.length ? Math.round((completedLessons.length / lessons.length) * 100) : 0;
 
   // Auto-detect current level
