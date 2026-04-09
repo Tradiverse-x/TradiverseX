@@ -44,7 +44,7 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-0 px-4 py-10">
 
       {/* Logo — lives outside the narrow column so it can be wide */}
       <img
@@ -174,7 +174,7 @@ export default function LandingPage() {
       </div>
 
       {/* Footer */}
-      <p className="absolute bottom-5 text-[11px] text-neutral-300 tracking-wide">
+      <p className="mt-10 text-[11px] text-neutral-300 tracking-wide">
         © {new Date().getFullYear()} Tradiverse.X — All rights reserved
       </p>
     </div>
