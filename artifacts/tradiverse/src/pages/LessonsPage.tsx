@@ -7,15 +7,15 @@ import DifficultyBadge from "@/components/DifficultyBadge";
 import type { Difficulty } from "@/data/lessons";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import { useProToolsModal } from "@/context/ProToolsContext";
+import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
 export default function LessonsPage() {
   const [query, setQuery] = useState("");
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | null>(null);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
   const { user } = useAuth();
-  const { openModal } = useProToolsModal();
   const [, navigate] = useLocation();
 
   const filtered = lessons.filter((lesson) => {
@@ -41,7 +41,7 @@ export default function LessonsPage() {
     } else if (!user) {
       navigate("/signup");
     } else {
-      openModal();
+      setShowPremiumModal(true);
     }
   };
 
@@ -182,14 +182,18 @@ export default function LessonsPage() {
             </div>
             <p className="text-neutral-400 text-xs">Get full access to every lesson, quiz, and resource — one-time payment.</p>
           </div>
-          <Link
-            href="/upgrade"
+          <button
+            onClick={() => setShowPremiumModal(true)}
             className="flex-shrink-0 flex items-center gap-2 bg-white text-neutral-900 font-bold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-100 transition-colors"
           >
             View Plans
             <ArrowRight className="w-4 h-4" />
-          </Link>
+          </button>
         </div>
+      )}
+
+      {showPremiumModal && (
+        <PremiumUpgradeModal onClose={() => setShowPremiumModal(false)} />
       )}
     </div>
   );
