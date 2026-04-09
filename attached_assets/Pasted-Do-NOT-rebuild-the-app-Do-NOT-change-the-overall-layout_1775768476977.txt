@@ -1,0 +1,195 @@
+Do NOT rebuild the app.
+
+Do NOT change the overall layout, structure, or design system.
+
+This is a refinement pass to improve UX, clarity, and premium feel while keeping everything visually consistent.
+
+---
+
+## GLOBAL IMPROVEMENTS
+
+- Keep white background, black text, gold accents
+- Maintain current layout and spacing system
+- Slightly increase spacing between major sections (more breathing room)
+- Add subtle hover effects to cards (small lift + shadow)
+- Improve hierarchy by making key sections slightly more prominent
+
+---
+
+## TODAY PAGE REFINEMENTS
+
+### REMOVE DUPLICATION
+- Remove the middle "Quick Actions" section
+- Keep ONLY the Quick Actions on the right side
+
+---
+
+### ENHANCE "TODAY’S PLAN"
+- Slightly increase padding inside the card
+- Make the title more prominent (larger or bolder)
+- Add subtle gold accent (border or highlight)
+- This should feel like the main focus of the page
+
+---
+
+### IMPROVE "BEGINNER PATH"
+Convert it into a proper card with:
+
+- progress bar
+- % complete
+- next lesson
+- CTA button: "Continue Learning"
+
+Make it visually similar to other cards, not a small row
+
+---
+
+### CLEAN RIGHT COLUMN
+- Increase vertical spacing between cards
+- Reduce visual crowding
+- Merge "Today’s Rule" into Today’s Plan OR keep it but give more spacing
+
+---
+
+## LESSONS PAGE REFINEMENTS
+
+### ADD CARD INTERACTION
+- Add hover effect (slight lift + shadow)
+- Add subtle gold highlight on hover or selection
+
+---
+
+### IMPROVE PREMIUM CTA
+Change:
+"Unlock Premium"
+
+To:
+"Unlock Full Access"
+
+---
+
+### ADD CONTEXT
+Show small text:
+- "12 lessons available"
+- or "Progress unlocks more lessons"
+
+---
+
+## JOURNAL PAGE REFINEMENTS
+
+### REDUCE HEADER DOMINANCE
+- Make "Market Closed" bar slightly smaller in height
+- Reduce its visual weight slightly
+
+---
+
+### IMPROVE LOCKED ACTIONS
+- When clicking "Log Trade", trigger upgrade modal
+- Make it clear it’s interactive but locked
+
+---
+
+### UPGRADE BAR IMPROVEMENT
+Keep existing bar but add subtext:
+
+"Unlock your full trading system"
+
+---
+
+## CALENDAR PAGE REFINEMENTS
+
+### ADD INTERACTION FEEL
+- Add hover effect on each day
+- Clicking a day triggers upgrade modal
+
+---
+
+### ADD MICRO TEXT
+Add small helper text:
+
+"Click a day to view details"
+
+---
+
+## ANALYTICS PAGE REFINEMENTS
+
+### IMPROVE CHART VISUAL
+- Add light grid lines
+- Add subtle animation on load
+- Slight gold accent for premium feel
+
+---
+
+### ADD INSIGHT TEXT
+Above or below charts, add:
+
+"Your strongest edge: Avg Win > Avg Loss"
+"Focus: Improve consistency"
+
+(dynamic later if needed)
+
+---
+
+## PROGRAMS PAGE REFINEMENTS
+
+### KEEP DARK THEME
+Do NOT change color scheme
+
+---
+
+### REDUCE EMPTY SPACE
+- Reduce vertical spacing above main card
+- Bring content slightly higher
+
+---
+
+### INCREASE MAIN PROGRAM DOMINANCE
+- Make "Pass Your Combine" card slightly larger
+- Increase padding and visual weight
+
+---
+
+### ADD URGENCY TEXT
+Add small text:
+
+"Most traders fail this stage — here’s how to pass"
+
+---
+
+## GLOBAL UPGRADE SYSTEM
+
+### ADD INTERACTION-BASED MODAL
+
+When user clicks:
+- locked lesson
+- log trade
+- calendar day
+- analytics interaction
+
+Trigger modal:
+
+---
+
+TITLE:
+Unlock Tradiverse.X Pro Tools
+
+TEXT:
+Access your trading journal, analytics, calendar, and combine system.
+
+PRICE:
+$39.99 — Lifetime
+
+BUTTON:
+Unlock Now
+
+---
+
+## GOAL
+
+Refine the product to feel:
+- more premium
+- more interactive
+- more guided
+- more valuable
+
+WITHOUT changing the existing structure or design system.

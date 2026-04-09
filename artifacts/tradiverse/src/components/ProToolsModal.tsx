@@ -62,7 +62,7 @@ export default function ProToolsModal({ isOpen, onClose }: Props) {
 
           <h2 className="text-xl font-extrabold text-white mb-1">Unlock Tradiverse.X Pro Tools</h2>
           <p className="text-sm text-neutral-500 mb-5 leading-relaxed">
-            Access your trading journal, analytics, and combine system.
+            Access your trading journal, analytics, calendar, and combine system.
           </p>
 
           {/* Feature list */}

@@ -41,7 +41,8 @@ export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
-            <p className="text-[11px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
+            <p className="text-[11px] leading-tight mt-0.5" style={{ color: GOLD }}>Unlock your full trading system</p>
+            <p className="text-[10px] text-neutral-600 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
           </div>
           <Link
             href="/pro-tools"

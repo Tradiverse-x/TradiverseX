@@ -7,6 +7,7 @@ import DifficultyBadge from "@/components/DifficultyBadge";
 import type { Difficulty } from "@/data/lessons";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { useProToolsModal } from "@/context/ProToolsContext";
 
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
@@ -14,6 +15,7 @@ export default function LessonsPage() {
   const [query, setQuery] = useState("");
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | null>(null);
   const { user } = useAuth();
+  const { openModal } = useProToolsModal();
   const [, navigate] = useLocation();
 
   const filtered = lessons.filter((lesson) => {
@@ -39,7 +41,7 @@ export default function LessonsPage() {
     } else if (!user) {
       navigate("/signup");
     } else {
-      navigate("/upgrade");
+      openModal();
     }
   };
 
@@ -116,8 +118,8 @@ export default function LessonsPage() {
               <div
                 key={lesson.id}
                 className={cn(
-                  "bg-white rounded-2xl border shadow-sm hover:shadow-md transition-all duration-200 flex flex-col group overflow-hidden relative",
-                  isAccessible ? "border-neutral-200 hover:border-neutral-300" : "border-neutral-200"
+                  "bg-white rounded-2xl border shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col group overflow-hidden relative",
+                  isAccessible ? "border-neutral-200 hover:border-neutral-300" : "border-neutral-200 hover:border-yellow-200"
                 )}
               >
                 {/* Premium badge */}
@@ -160,7 +162,7 @@ export default function LessonsPage() {
                       className="flex items-center justify-center gap-2 w-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors duration-150 border border-neutral-200"
                     >
                       <Sparkles className="w-4 h-4" />
-                      Unlock Premium
+                      Unlock Full Access
                     </button>
                   )}
                 </div>

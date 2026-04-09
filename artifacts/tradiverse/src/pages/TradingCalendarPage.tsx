@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import ProToolsGate from "@/components/ProToolsGate";
+import { useProToolsModal } from "@/context/ProToolsContext";
 import { cn } from "@/lib/utils";
 
 interface DayData {
@@ -46,7 +47,7 @@ function buildCalendarFromJournal(email: string): CalendarData {
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function CalendarContent({ calData }: { calData: CalendarData }) {
+function CalendarContent({ calData, onDayClick }: { calData: CalendarData; onDayClick: () => void }) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -96,6 +97,8 @@ function CalendarContent({ calData }: { calData: CalendarData }) {
           ))}
         </div>
 
+        <p className="text-[10px] text-neutral-400 text-center mb-2">Click a day to view details</p>
+
         <div className="grid grid-cols-7 gap-1">
           {cells.map((day, i) => {
             if (!day) return <div key={i} />;
@@ -103,11 +106,17 @@ function CalendarContent({ calData }: { calData: CalendarData }) {
             const dayData = calData[dateStr];
             const isToday = dateStr === now.toISOString().split("T")[0];
             return (
-              <div key={i} className={cn(
-                "rounded-xl p-1.5 min-h-[52px] flex flex-col items-center justify-start relative transition-colors",
-                dayData ? (dayData.pnl >= 0 ? "bg-neutral-900" : "bg-neutral-100") : "bg-neutral-50 hover:bg-neutral-100",
-                isToday && !dayData && "border-2 border-neutral-300"
-              )}>
+              <button
+                key={i}
+                onClick={onDayClick}
+                className={cn(
+                  "rounded-xl p-1.5 min-h-[52px] w-full flex flex-col items-center justify-start relative transition-all duration-150 cursor-pointer",
+                  dayData
+                    ? (dayData.pnl >= 0 ? "bg-neutral-900 hover:bg-neutral-700 hover:scale-105 hover:shadow-md" : "bg-neutral-100 hover:bg-neutral-200 hover:scale-105")
+                    : "bg-neutral-50 hover:bg-neutral-100 hover:scale-105",
+                  isToday && !dayData && "border-2 border-neutral-300"
+                )}
+              >
                 <span className={cn("text-[10px] font-bold", dayData ? (dayData.pnl >= 0 ? "text-neutral-300" : "text-neutral-500") : "text-neutral-400")}>{day}</span>
                 {dayData && (
                   <>
@@ -117,7 +126,7 @@ function CalendarContent({ calData }: { calData: CalendarData }) {
                     <span className={cn("text-[8px] font-medium", dayData.pnl >= 0 ? "text-neutral-500" : "text-neutral-400")}>{dayData.trades}T</span>
                   </>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>
@@ -134,6 +143,7 @@ function CalendarContent({ calData }: { calData: CalendarData }) {
 
 export default function TradingCalendarPage() {
   const { user } = useAuth();
+  const { openModal } = useProToolsModal();
   const hasProTools = user?.hasProTools ?? false;
   const [calData, setCalData] = useState<CalendarData>({});
 
@@ -154,7 +164,7 @@ export default function TradingCalendarPage() {
       </div>
 
       <ProToolsGate enabled={hasProTools} featureName="trading calendar">
-        <CalendarContent calData={hasProTools ? calData : SAMPLE_DATA} />
+        <CalendarContent calData={hasProTools ? calData : SAMPLE_DATA} onDayClick={hasProTools ? () => {} : openModal} />
       </ProToolsGate>
     </div>
   );

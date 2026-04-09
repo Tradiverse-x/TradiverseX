@@ -72,6 +72,17 @@ function AnalyticsContent({ trades }: { trades: Trade[] }) {
         ))}
       </div>
 
+      {/* Insight strip */}
+      <div className="rounded-2xl px-4 py-3 mb-4 flex items-center gap-3" style={{ background: "rgba(196,145,42,0.06)", border: "1px solid rgba(196,145,42,0.18)" }}>
+        <span className="text-base">💡</span>
+        <div className="text-[12px] text-neutral-700 leading-tight">
+          <span className="font-bold" style={{ color: "#C4912A" }}>Your edge: </span>
+          {avgWin > Math.abs(avgLoss) ? "Avg Win > Avg Loss — your R:R is working." : "Focus: grow avg win relative to avg loss."}
+          <span className="mx-2 text-neutral-300">·</span>
+          <span className="text-neutral-500">Focus: improve consistency</span>
+        </div>
+      </div>
+
       {/* P&L Bar Chart */}
       <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5 mb-4">
         <h3 className="text-sm font-bold text-neutral-800 mb-4">Recent Trade P&L</h3>

@@ -231,43 +231,40 @@ export default function TodayPage() {
             </button>
           </div>
 
-          {/* Continue Your Path link */}
-          <div className="border-t border-neutral-200 mx-0">
-            <Link href="/start-here" className="flex items-center justify-between px-5 py-3 hover:bg-white/50 transition-colors">
-              <div className="flex items-center gap-2">
-                <Play className="w-3.5 h-3.5 text-neutral-400" />
-                <span className="text-[13px] font-semibold text-neutral-700">{currentLevel} Path</span>
-                <span className="text-[11px] text-neutral-400">· {levelPct}% complete</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-neutral-300" />
-            </Link>
-          </div>
         </div>
 
-        {/* Quick Actions card */}
-        <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-4">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-bold text-neutral-700">Quick Actions</p>
-            <div className="flex gap-1">
-              {[0,1,2].map(i => <div key={i} className="w-1 h-1 rounded-full bg-neutral-300" />)}
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Link href="/journal" className="flex-1 flex flex-col items-center gap-1.5 border border-neutral-200 rounded-xl py-3 hover:bg-neutral-50 transition-colors">
-              <CalendarDays className="w-4 h-4 text-neutral-500" />
-              <div className="flex items-center gap-1">
-                <span className="text-[11px] font-semibold text-neutral-700">Log Trades</span>
-                <ChevronRight className="w-3 h-3 text-neutral-400" />
+        {/* Beginner Path card */}
+        <div className="rounded-2xl border bg-white overflow-hidden" style={{ borderColor: "rgba(196,145,42,0.25)" }}>
+          <div className="px-5 pt-4 pb-3">
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-2">
+                <Play className="w-3.5 h-3.5" style={{ color: GOLD }} />
+                <p className="text-sm font-bold text-neutral-800">Beginner Path</p>
               </div>
+              <span className="text-[11px] font-bold" style={{ color: GOLD }}>{levelPct}% complete</span>
+            </div>
+            {/* Progress bar */}
+            <div className="h-1.5 w-full bg-neutral-100 rounded-full overflow-hidden mb-3">
+              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${levelPct}%`, background: `linear-gradient(90deg, ${GOLD}, #E8B44A)` }} />
+            </div>
+            {/* Next lesson */}
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-7 h-7 rounded-lg bg-neutral-50 border border-neutral-100 flex items-center justify-center flex-shrink-0">
+                <BookOpen className="w-3.5 h-3.5 text-neutral-500" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wide">Next Up</p>
+                <p className="text-[13px] font-bold text-neutral-800 truncate">{nextInLevel.title}</p>
+              </div>
+            </div>
+            {/* CTA */}
+            <Link
+              href="/start-here"
+              className="flex items-center justify-center gap-2 w-full text-sm font-bold rounded-xl py-2.5 transition-all"
+              style={{ background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`, color: "#1a0f00", boxShadow: `0 2px 10px rgba(196,145,42,0.2)` }}
+            >
+              Continue Learning <ChevronRight className="w-4 h-4" />
             </Link>
-            <Link href="/calendar" className="flex-1 flex flex-col items-center gap-1.5 border border-neutral-200 rounded-xl py-3 hover:bg-neutral-50 transition-colors">
-              <TrendingUp className="w-4 h-4 text-neutral-500" />
-              <span className="text-[11px] font-semibold text-neutral-700">Review Yesterday</span>
-            </Link>
-            <button onClick={() => navigate(`/lessons/${nextLesson.id}`)} className="flex-1 flex flex-col items-center gap-1.5 border border-neutral-200 rounded-xl py-3 hover:bg-neutral-50 transition-colors">
-              <Monitor className="w-4 h-4 text-neutral-500" />
-              <span className="text-[11px] font-semibold text-neutral-700">Continue Lesson</span>
-            </button>
           </div>
         </div>
       </div>

@@ -112,13 +112,13 @@ function SessionBanner({ session }: { session: SessionInfo }) {
   }
 
   return (
-    <div className="flex items-center gap-3 bg-neutral-900 rounded-2xl px-4 py-3.5 mb-5 text-white">
-      <Clock className="w-4 h-4 text-neutral-400 flex-shrink-0" />
+    <div className="flex items-center gap-3 bg-neutral-900 rounded-xl px-4 py-2.5 mb-5 text-white">
+      <Clock className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" />
       <div className="flex-1">
-        <span className="text-xs font-bold">Market Closed</span>
+        <span className="text-xs font-semibold">Market Closed</span>
         <span className="text-[10px] text-neutral-500 ml-2">{live.timeLabel}</span>
       </div>
-      <span className="text-[10px] font-semibold px-2 py-0.5 bg-neutral-800 text-neutral-400 rounded-full">Next open 4:00 AM</span>
+      <span className="text-[10px] font-medium px-2 py-0.5 bg-neutral-800 text-neutral-500 rounded-full">Next open 4:00 AM</span>
     </div>
   );
 }
