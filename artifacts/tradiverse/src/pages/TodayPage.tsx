@@ -187,7 +187,7 @@ export default function TodayPage() {
   const nextInLevel = levelLessons.find(l => !completedLessons.includes(l.id)) ?? nextLesson;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[3fr_minmax(0,290px)] gap-3 items-start">
 
       {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3">
@@ -198,21 +198,21 @@ export default function TodayPage() {
           style={{ background: "#faf8f4" }}
         >
           {/* Greeting + motivational row */}
-          <div className="px-5 pt-5 pb-3">
-            <p className="text-base font-semibold text-neutral-800 mb-1">
+          <div className="px-6 pt-6 pb-3">
+            <p className="text-lg font-semibold text-neutral-800 mb-1">
               {greetEmoji()} {greetWord(user?.name)}
             </p>
-            <p className="text-[12px] text-neutral-500 leading-snug">
+            <p className="text-[13px] text-neutral-500 leading-snug">
               {getMotivationalMsg(streak, stats.totalTrades, completedLessons.length)}
             </p>
           </div>
 
           {/* Divider */}
-          <div className="h-px bg-neutral-200 mx-5" />
+          <div className="h-px bg-neutral-200 mx-6" />
 
           {/* Mission header */}
-          <div className="px-5 pt-4 pb-2 flex items-center justify-between">
-            <p className="text-sm font-bold text-neutral-700">Today's Mission</p>
+          <div className="px-6 pt-4 pb-2 flex items-center justify-between">
+            <p className="text-base font-bold text-neutral-700">Today's Mission</p>
             <span className={cn(
               "text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors",
               missionsDone === 3
@@ -227,7 +227,7 @@ export default function TodayPage() {
           {/* 1. Learn */}
           <div
             className={cn(
-              "mx-3 mb-1 rounded-xl border px-4 py-3 flex items-center gap-3 transition-colors",
+              "mx-4 mb-1.5 rounded-xl border px-4 py-3.5 flex items-center gap-3 transition-colors",
               missions.learn ? "bg-green-50 border-green-200" : "bg-white border-neutral-200"
             )}
           >
@@ -249,11 +249,11 @@ export default function TodayPage() {
           </div>
 
           {/* 2. Focus — interactive dropdown */}
-          <div className="mx-3 mb-1 relative">
+          <div className="mx-4 mb-1.5 relative">
             <button
               onClick={() => setFocusOpen(o => !o)}
               className={cn(
-                "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors",
+                "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border text-left transition-colors",
                 missions.focus ? "bg-green-50 border-green-200" : "bg-white border-neutral-200 hover:bg-neutral-50"
               )}
             >
@@ -287,12 +287,12 @@ export default function TodayPage() {
           </div>
 
           {/* 3. Daily task */}
-          <div className="mx-3 mb-3">
+          <div className="mx-4 mb-4">
             <button
               onClick={() => setMission("task")}
               disabled={missions.task}
               className={cn(
-                "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors",
+                "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border text-left transition-colors",
                 missions.task ? "bg-green-50 border-green-200 cursor-default" : "bg-white border-neutral-200 hover:bg-neutral-50"
               )}
             >
@@ -311,10 +311,10 @@ export default function TodayPage() {
           </div>
 
           {/* Start Today button */}
-          <div className="px-5 pb-5">
+          <div className="px-6 pb-6">
             <button
               onClick={() => { setMission("learn"); navigate(`/lessons/${nextLesson.id}`); }}
-              className="group flex items-center justify-center gap-2 w-full text-sm font-bold rounded-xl px-6 py-3 transition-all duration-200"
+              className="group flex items-center justify-center gap-2 w-full text-[15px] font-bold rounded-xl px-6 py-3.5 transition-all duration-200"
               style={{
                 background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`,
                 color: "#1a0f00",
@@ -332,12 +332,12 @@ export default function TodayPage() {
 
         {/* Beginner Path card */}
         <div className="rounded-2xl border bg-white overflow-hidden" style={{ borderColor: "rgba(196,145,42,0.3)", boxShadow: "0 2px 16px rgba(196,145,42,0.08)" }}>
-          <div className="px-5 pt-5 pb-5">
+          <div className="px-6 pt-6 pb-6">
             {/* Header row */}
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Play className="w-3.5 h-3.5" style={{ color: GOLD }} />
-                <p className="text-sm font-bold text-neutral-800">Your Learning Path</p>
+                <p className="text-base font-bold text-neutral-800">Your Learning Path</p>
               </div>
               <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(196,145,42,0.1)", color: GOLD }}>{levelPct}% complete</span>
             </div>
@@ -358,7 +358,7 @@ export default function TodayPage() {
             {/* CTA */}
             <Link
               href="/start-here"
-              className="flex items-center justify-center gap-2 w-full text-sm font-bold rounded-xl py-3.5 transition-all"
+              className="flex items-center justify-center gap-2 w-full text-[15px] font-bold rounded-xl py-4 transition-all"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`, color: "#1a0f00", boxShadow: `0 4px 14px rgba(196,145,42,0.3)` }}
             >
               Continue Your Path <ChevronRight className="w-4 h-4" />
@@ -374,9 +374,9 @@ export default function TodayPage() {
       <div className="flex flex-col gap-3">
 
         {/* Your Progress */}
-        <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-4">
+        <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-5">
           <div className="flex items-center gap-1.5 mb-3">
-            <p className="text-sm font-bold text-neutral-800">Your Progress</p>
+            <p className="text-[15px] font-bold text-neutral-800">Your Progress</p>
             <div className="w-4 h-4 rounded-full bg-neutral-100 flex items-center justify-center cursor-default">
               <span className="text-[9px] text-neutral-400">i</span>
             </div>
@@ -443,7 +443,7 @@ export default function TodayPage() {
         </div>
 
         {/* Today's Rule */}
-        <div className="rounded-2xl border px-4 py-3.5" style={{ background: "rgba(196,145,42,0.06)", borderColor: "rgba(196,145,42,0.2)" }}>
+        <div className="rounded-2xl border px-5 py-4" style={{ background: "rgba(196,145,42,0.06)", borderColor: "rgba(196,145,42,0.2)" }}>
           <div className="flex items-center gap-2">
             <span className="text-base">💡</span>
             <p className="text-[13px] font-semibold text-neutral-800">
@@ -453,8 +453,8 @@ export default function TodayPage() {
         </div>
 
         {/* Quick Actions (right) */}
-        <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-4">
-          <p className="text-sm font-bold text-neutral-800 mb-3">Quick Actions</p>
+        <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-5">
+          <p className="text-[15px] font-bold text-neutral-800 mb-3">Quick Actions</p>
           <div className="flex gap-2">
             <Link href="/journal" className="flex-1 flex flex-col items-center gap-1.5 border border-neutral-200 rounded-xl py-3 hover:bg-neutral-50 transition-colors">
               <CalendarDays className="w-4 h-4 text-neutral-500" />
