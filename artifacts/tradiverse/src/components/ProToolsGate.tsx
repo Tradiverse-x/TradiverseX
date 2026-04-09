@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Lock, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import type { ReactNode } from "react";
 
 const GOLD = "#D4A017";
@@ -8,6 +8,7 @@ const GOLD_LIGHT = "#F0C040";
 interface ProToolsGateProps {
   children: ReactNode;
   enabled: boolean;
+  featureName?: string;
 }
 
 export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
@@ -15,32 +16,32 @@ export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
 
   return (
     <div className="relative">
-      {/* Full content visible, interaction disabled */}
-      <div className="select-none pointer-events-none opacity-60">
+      {/* Full content visible, no dimming */}
+      <div className="select-none pointer-events-none">
         {children}
       </div>
 
-      {/* Subtle sticky overlay at bottom */}
+      {/* Sticky upgrade bar */}
       <div
         className="sticky bottom-4 left-0 right-0 mx-auto mt-4 z-20 rounded-2xl overflow-hidden"
         style={{
-          maxWidth: 480,
+          maxWidth: 520,
           background: "linear-gradient(135deg, #111 0%, #1a1a1a 100%)",
           border: `1px solid rgba(212,160,23,0.35)`,
-          boxShadow: `0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,160,23,0.1)`,
+          boxShadow: `0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px rgba(212,160,23,0.08)`,
         }}
       >
         <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
         <div className="flex items-center gap-4 px-5 py-4">
           <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: "rgba(212,160,23,0.1)", border: `1px solid rgba(212,160,23,0.25)` }}
+            className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+            style={{ background: "rgba(212,160,23,0.12)", border: `1px solid rgba(212,160,23,0.25)` }}
           >
-            <Lock className="w-5 h-5" style={{ color: GOLD }} />
+            <Zap className="w-4 h-4" style={{ color: GOLD }} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
-            <p className="text-[11px] text-neutral-500 mt-0.5 leading-tight">Trading journal, analytics, calendar & combine system</p>
+            <p className="text-[11px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
           </div>
           <Link
             href="/pro-tools"

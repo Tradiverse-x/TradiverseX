@@ -31,7 +31,7 @@ export default function UpgradePage() {
         </div>
         <h1 className="text-2xl font-bold text-neutral-900 mb-2">Subscription Active</h1>
         <p className="text-neutral-500 text-sm mb-6">You have full access to all Tradiverse.X learning content.</p>
-        <Link href="/" className="inline-flex items-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
+        <Link href="/lessons" className="inline-flex items-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
           Go to Lessons <ArrowRight className="w-4 h-4" />
         </Link>
       </div>

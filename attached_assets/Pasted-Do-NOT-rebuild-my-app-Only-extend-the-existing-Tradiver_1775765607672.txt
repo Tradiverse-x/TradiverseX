@@ -1,0 +1,185 @@
+Do NOT rebuild my app.
+
+Only extend the existing Tradiverse.X system.
+
+Add a new main page called:
+
+Today
+
+This must be the DEFAULT page users land on after login.
+
+---
+
+## PURPOSE
+
+This page should act as a daily operating system for traders.
+
+Users should open this page and immediately know:
+- what to do today
+- how they’re performing
+- what to improve
+
+This page is the core retention engine.
+
+---
+
+## LAYOUT
+
+Use a clean 2-column dashboard layout:
+
+LEFT SIDE = Today’s Plan  
+RIGHT SIDE = Progress + Insights  
+
+White background, black text, subtle gold accents.
+
+---
+
+## SECTION 1 — GREETING
+
+Top of page:
+
+"Good morning, [User Name]"
+
+(optional dynamic greeting)
+
+---
+
+## SECTION 2 — TODAY’S PLAN (MAIN FOCUS)
+
+Create a large card titled:
+
+"Today’s Plan"
+
+Inside include:
+
+### 1. Today’s Lesson
+- Title of lesson
+- Estimated time (ex: 5 min)
+Example:
+"Breaking out of a losing streak — 5 min"
+
+### 2. Today’s Focus
+Example:
+"Patience and risk management"
+
+### 3. Today’s Task
+Example:
+"Log yesterday’s trades"
+
+---
+
+Add primary button:
+
+"Start Today"
+
+This should guide user into action.
+
+---
+
+## SECTION 3 — USER PROGRESS (RIGHT SIDE CARD)
+
+Title:
+
+"Your Progress"
+
+Display:
+
+- 🔥 Streak (ex: 3 days)
+- Weekly P&L (ex: $1,830)
+- Win rate (ex: 67%)
+
+Optional:
+- small chart line for visual feel
+
+---
+
+## SECTION 4 — TODAY’S RULE
+
+Small card:
+
+"Today’s Rule: Avoid overtrading"
+
+Keep this simple and impactful.
+
+---
+
+## SECTION 5 — QUICK ACTIONS
+
+Buttons:
+
+- Log Trades → opens Journal
+- Review Yesterday
+- Continue Lesson
+
+Keep clean and minimal.
+
+---
+
+## SECTION 6 — LEARNING PATH
+
+Title:
+
+"Your Trading Path"
+
+Display tabs:
+
+- Beginner
+- Intermediate
+- Advanced
+
+Show progress:
+
+"70% complete"
+
+Show next step:
+"Next: Reading Level 2 Time and Sales"
+
+---
+
+## SECTION 7 — STREAK SYSTEM
+
+Implement:
+
+- track daily activity
+- increment streak when user completes action
+- display streak with fire icon (🔥)
+
+---
+
+## BEHAVIOR
+
+- page should guide user step-by-step
+- remove decision fatigue
+- always suggest next action
+- no clutter
+
+---
+
+## DESIGN STYLE
+
+- premium SaaS feel
+- clean spacing
+- soft shadows
+- rounded cards
+- gold accent buttons
+- modern dashboard look
+
+---
+
+## IMPORTANT
+
+- do NOT break existing app
+- do NOT remove current pages
+- integrate smoothly with Journal and Lessons
+
+---
+
+## GOAL
+
+Users should:
+- open Tradiverse.X daily
+- immediately engage
+- build consistency
+- feel progress
+
+This page should become the main reason users return every day.

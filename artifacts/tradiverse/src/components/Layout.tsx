@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, FileText, Menu, X, ChevronRight, User, LogIn, Sparkles, Map, Zap, BookMarked, CalendarDays, BarChart2, Lock } from "lucide-react";
+import { BookOpen, GraduationCap, Search, FileText, Menu, X, ChevronRight, User, LogIn, Sparkles, Map, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -9,7 +9,7 @@ const LOGO_URL = `${import.meta.env.BASE_URL}logo.jpeg`;
 const GOLD = "#D4A017";
 
 const navItems = [
-  { href: "/", label: "Lessons", icon: BookOpen },
+  { href: "/lessons", label: "Lessons", icon: BookOpen },
   { href: "/glossary", label: "Glossary", icon: Search },
   { href: "/quizzes", label: "Quizzes", icon: GraduationCap },
   { href: "/resources", label: "Resources", icon: FileText },
@@ -34,12 +34,31 @@ export default function Layout({ children }: LayoutProps) {
   const pathCompleted = completedLessons.length;
   const pathPct = Math.min(100, Math.round((pathCompleted / totalPath) * 100));
 
+  const isToday = location === "/";
   const isStartHere = location === "/start-here";
   const isPrograms = location.startsWith("/programs");
   const hasProTools = user?.hasProTools ?? false;
 
   const SidebarNav = ({ onLinkClick }: { onLinkClick?: () => void }) => (
     <>
+      {/* Today */}
+      <div className="mb-2">
+        <Link
+          href="/"
+          onClick={onLinkClick}
+          className={cn(
+            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150",
+            isToday
+              ? "bg-neutral-900 text-white"
+              : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
+          )}
+        >
+          <LayoutDashboard className={cn("w-4 h-4 flex-shrink-0", isToday ? "text-white" : "text-neutral-500")} strokeWidth={1.8} />
+          <span>Today</span>
+          {isToday && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
+        </Link>
+      </div>
+
       {/* Start Here */}
       <div className="mb-1">
         <Link

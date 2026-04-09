@@ -26,6 +26,7 @@ import CombineLessonPage from "@/pages/CombineLessonPage";
 import TradingJournalPage from "@/pages/TradingJournalPage";
 import TradingCalendarPage from "@/pages/TradingCalendarPage";
 import AnalyticsDashboardPage from "@/pages/AnalyticsDashboardPage";
+import TodayPage from "@/pages/TodayPage";
 
 const queryClient = new QueryClient();
 
@@ -42,7 +43,8 @@ function Router() {
       <Route>
         <Layout>
           <Switch>
-            <Route path="/" component={LessonsPage} />
+            <Route path="/" component={TodayPage} />
+            <Route path="/lessons" component={LessonsPage} />
             <Route path="/start-here" component={StartHerePage} />
             <Route path="/lessons/:id/quiz" component={LessonQuizPage} />
             <Route path="/lessons/:id" component={LessonDetailPage} />
