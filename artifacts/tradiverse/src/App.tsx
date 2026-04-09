@@ -15,11 +15,15 @@ import LoginPage from "@/pages/LoginPage";
 import SignUpPage from "@/pages/SignUpPage";
 import AccountPage from "@/pages/AccountPage";
 import UpgradePage from "@/pages/UpgradePage";
+import ProToolsPage from "@/pages/ProToolsPage";
 import PaymentSuccessPage from "@/pages/PaymentSuccessPage";
 import StartHerePage from "@/pages/StartHerePage";
 import ProgramsPage from "@/pages/ProgramsPage";
 import CombineProgramPage from "@/pages/CombineProgramPage";
 import CombineLessonPage from "@/pages/CombineLessonPage";
+import TradingJournalPage from "@/pages/TradingJournalPage";
+import TradingCalendarPage from "@/pages/TradingCalendarPage";
+import AnalyticsDashboardPage from "@/pages/AnalyticsDashboardPage";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +46,10 @@ function Router() {
             <Route path="/programs/combine/:lessonId" component={CombineLessonPage} />
             <Route path="/programs/combine" component={CombineProgramPage} />
             <Route path="/programs" component={ProgramsPage} />
+            <Route path="/journal" component={TradingJournalPage} />
+            <Route path="/calendar" component={TradingCalendarPage} />
+            <Route path="/analytics" component={AnalyticsDashboardPage} />
+            <Route path="/pro-tools" component={ProToolsPage} />
             <Route path="/account" component={AccountPage} />
             <Route path="/upgrade" component={UpgradePage} />
             <Route path="/payment-success" component={PaymentSuccessPage} />

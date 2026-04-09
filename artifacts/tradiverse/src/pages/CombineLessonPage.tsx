@@ -134,7 +134,7 @@ export default function CombineLessonPage() {
     );
   }
 
-  const isAccessible = lesson.isFreePreview || user?.isPremium;
+  const isAccessible = lesson.isFreePreview || user?.hasProTools;
 
   if (!isAccessible) {
     return (
@@ -145,14 +145,15 @@ export default function CombineLessonPage() {
           </div>
           <h2 className="text-xl font-bold text-white mb-2">{lesson.title}</h2>
           <p className="text-sm text-neutral-500 mb-6">{lesson.description}</p>
+          <p className="text-xs text-neutral-600 mb-6">The Pass Your Combine program is part of Tradiverse.X Pro Tools — one-time $39.99</p>
           {!user ? (
             <div className="flex gap-3 justify-center">
               <Link href="/login" className="px-5 py-2.5 rounded-xl text-sm font-semibold" style={{ background: "rgba(255,255,255,0.06)", color: "#ccc", border: "1px solid rgba(255,255,255,0.1)" }}>Log In</Link>
-              <Link href="/upgrade" className="px-5 py-2.5 rounded-xl text-sm font-bold" style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>Unlock Premium</Link>
+              <Link href="/pro-tools" className="px-5 py-2.5 rounded-xl text-sm font-bold" style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>Unlock Pro Tools</Link>
             </div>
           ) : (
-            <Link href="/upgrade" className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold" style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
-              Unlock Premium Access
+            <Link href="/pro-tools" className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold" style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
+              Unlock Pro Tools — $39.99
             </Link>
           )}
         </div>
@@ -246,7 +247,7 @@ export default function CombineLessonPage() {
             </div>
             <CombineQuizEngine lessonId={lesson.id} questions={lesson.questions} onComplete={() => setQuizComplete(true)} />
 
-            {quizComplete && nextLesson && (user?.isPremium || nextLesson.isFreePreview) && (
+            {quizComplete && nextLesson && (user?.hasProTools || nextLesson.isFreePreview) && (
               <div className="mt-4">
                 <button onClick={() => navigate(`/programs/combine/${nextLesson.id}`)}
                   className="flex items-center justify-center gap-2 w-full text-sm font-bold rounded-2xl py-3 transition-all"

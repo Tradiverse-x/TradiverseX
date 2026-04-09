@@ -14,12 +14,12 @@ export default function CombineProgramPage() {
   const [, navigate] = useLocation();
 
   const handleLessonClick = (lessonId: string, isFreePreview: boolean) => {
-    if (isFreePreview || user?.isPremium) {
+    if (isFreePreview || user?.hasProTools) {
       navigate(`/programs/combine/${lessonId}`);
     } else if (!user) {
       navigate("/signup");
     } else {
-      navigate("/upgrade");
+      navigate("/pro-tools");
     }
   };
 
@@ -75,7 +75,7 @@ export default function CombineProgramPage() {
       <div className="max-w-xl space-y-2">
         {combineProgram.map((lesson, index) => {
           const isComplete = isCombineLessonComplete(lesson.id);
-          const isAccessible = lesson.isFreePreview || user?.isPremium;
+          const isAccessible = lesson.isFreePreview || user?.hasProTools;
 
           return (
             <div
@@ -126,8 +126,8 @@ export default function CombineProgramPage() {
         })}
       </div>
 
-      {/* Upgrade CTA if not premium */}
-      {!user?.isPremium && (
+      {/* Pro Tools upgrade CTA */}
+      {!user?.hasProTools && (
         <div className="max-w-xl mt-7 rounded-3xl p-6 relative overflow-hidden"
           style={{
             background: "linear-gradient(135deg, #111 0%, #1a1a1a 100%)",
@@ -137,11 +137,12 @@ export default function CombineProgramPage() {
           <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
           <Sparkles className="w-6 h-6 mb-3" style={{ color: GOLD }} />
           <h3 className="text-lg font-bold text-white mb-1">Unlock the Full Program</h3>
-          <p className="text-sm text-neutral-400 mb-4">Get full access to all 12 lessons, quizzes, and the complete Pass Your Combine system.</p>
-          <Link href="/upgrade" className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-2xl py-3.5 transition-all"
+          <p className="text-sm text-neutral-400 mb-4">Get full access to all 12 lessons, quizzes, and the complete Pass Your Combine system with Pro Tools.</p>
+          <p className="text-xs text-neutral-600 mb-4">Early access — $39.99 one-time (normally $89.99)</p>
+          <Link href="/pro-tools" className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-2xl py-3.5 transition-all"
             style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
             <Sparkles className="w-4 h-4" />
-            Unlock Premium — $29
+            Unlock Pro Tools — $39.99
           </Link>
         </div>
       )}

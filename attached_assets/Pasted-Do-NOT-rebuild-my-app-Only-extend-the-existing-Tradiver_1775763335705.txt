@@ -1,0 +1,218 @@
+Do NOT rebuild my app.
+
+Only extend the existing Tradiverse.X system.
+
+Preserve all current features, navigation, branding, login system, and learning structure.
+
+---
+
+## 1. PRICING MODEL (IMPORTANT)
+
+Implement a dual pricing system:
+
+### CORE PRODUCT (Subscription)
+
+Price: $29.99/month
+
+This is required to access:
+- Lessons
+- Glossary
+- Quizzes
+- Start Here flow
+- Core learning experience
+
+Users must have an active subscription to use the main learning platform.
+
+---
+
+### PREMIUM ADD-ON (ONE-TIME)
+
+Create a separate upgrade called:
+
+Tradiverse.X Pro Tools
+
+Pricing:
+- Early access: $39.99 one-time
+- Future price reference: $89.99
+
+This is NOT a subscription.
+
+Users who purchase this keep access forever.
+
+---
+
+## 2. PREMIUM FEATURES (ADD-ON)
+
+Tradiverse.X Pro Tools unlocks:
+
+- Trading Journal (full access)
+- Trading Calendar
+- Analytics Dashboard
+- Combine Prep Program
+
+These features should be locked unless the user has purchased the add-on.
+
+---
+
+## 3. ACCESS LOGIC
+
+Users must have:
+
+### Subscription active:
+→ to access the main app (learning system)
+
+### AND/OR Pro Tools:
+→ to access advanced tools
+
+---
+
+## 4. FREE / NON-SUBSCRIBED USERS
+
+If user is not subscribed:
+- show limited preview of platform
+- restrict lessons and content
+- show paywall:
+
+"Start your trading journey"
+
+CTA:
+"Subscribe for $29.99/month"
+
+---
+
+## 5. PRO TOOLS LOCK SYSTEM
+
+Even if user is subscribed:
+
+If they DO NOT have Pro Tools:
+- allow them to SEE Journal, Calendar, Combine pages
+- but:
+  - blur charts
+  - disable interaction
+  - show locked overlays
+
+Overlay text:
+
+"Unlock Tradiverse.X Pro Tools"
+
+Subtext:
+"Access your trading journal, analytics, and combine system."
+
+CTA button:
+
+"Unlock for $39.99 — Lifetime Access"
+
+---
+
+## 6. PAYMENT SYSTEM
+
+### Subscription:
+- monthly Stripe subscription ($29.99/month)
+
+### Add-on:
+- one-time Stripe payment ($39.99)
+
+Structure code so I can replace Stripe links easily.
+
+---
+
+## 7. USER STATE
+
+Track:
+
+- subscription status (active / inactive)
+- pro tools status (true / false)
+
+Persist this in user account so:
+- logging out does NOT remove access
+- premium stays unlocked permanently
+
+---
+
+## 8. UI / ACCOUNT PAGE
+
+Show:
+
+- Plan: Free / Active Subscription
+- Pro Tools: Locked / Unlocked
+
+If locked:
+→ show upgrade button
+
+If unlocked:
+→ show "Pro Tools Active" badge
+
+---
+
+## 9. PRICING DISPLAY (IMPORTANT)
+
+Where relevant, show:
+
+"Pro Tools — $39.99 (early access, normally $89.99)"
+
+And:
+
+"Most traders pay $30–$100/month for tools like this."
+
+---
+
+## 10. JOURNAL + TOOLS BEHAVIOR
+
+Free or subscription-only users:
+- preview only
+- blurred analytics
+- disabled trade input
+
+Pro Tools users:
+- full functionality
+- trade entry
+- calendar tracking
+- analytics fully active
+
+---
+
+## 11. COMBINE PROGRAM
+
+Make Combine Prep part of Pro Tools.
+
+Free/subscription users:
+- preview only
+
+Pro Tools users:
+- full access to all modules
+
+---
+
+## 12. DESIGN FEEL
+
+Pro Tools sections should feel:
+
+- more advanced
+- more serious
+- more “trader-grade”
+- premium
+
+Use:
+- clean dashboards
+- subtle gold accents
+- professional layout
+
+---
+
+## 13. IMPORTANT RULES
+
+- do NOT rebuild app
+- do NOT break existing features
+- do NOT remove current pages
+- only extend safely
+
+---
+
+## GOAL
+
+Create a system where:
+
+- users subscribe for education
+- then upgrade for tools
+
+The Pro Tools upgrade should feel like a powerful add-on worth unlocking.

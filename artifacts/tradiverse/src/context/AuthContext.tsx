@@ -4,6 +4,7 @@ export interface User {
   email: string;
   name: string;
   isPremium: boolean;
+  hasProTools: boolean;
 }
 
 interface AuthContextType {
@@ -13,17 +14,21 @@ interface AuthContextType {
   signup: (email: string, password: string, name: string) => Promise<{ error?: string }>;
   logout: () => void;
   activatePremium: () => void;
+  activateProTools: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
 const STORAGE_KEY = "tradiverse_user";
 
+type AccountRecord = { password: string; name: string; isPremium: boolean; hasProTools: boolean };
+
 function loadUser(): User | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as User;
+    const parsed = JSON.parse(raw) as User;
+    return { ...parsed, hasProTools: parsed.hasProTools ?? false };
   } catch {
     return null;
   }
@@ -37,7 +42,7 @@ function saveUser(user: User | null) {
   }
 }
 
-function getAccounts(): Record<string, { password: string; name: string; isPremium: boolean }> {
+function getAccounts(): Record<string, AccountRecord> {
   try {
     const raw = localStorage.getItem("tradiverse_accounts");
     if (!raw) return {};
@@ -47,7 +52,7 @@ function getAccounts(): Record<string, { password: string; name: string; isPremi
   }
 }
 
-function saveAccounts(accounts: Record<string, { password: string; name: string; isPremium: boolean }>) {
+function saveAccounts(accounts: Record<string, AccountRecord>) {
   localStorage.setItem("tradiverse_accounts", JSON.stringify(accounts));
 }
 
@@ -64,12 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signup = async (email: string, password: string, name: string): Promise<{ error?: string }> => {
     const accounts = getAccounts();
     const key = email.toLowerCase().trim();
-    if (accounts[key]) {
-      return { error: "An account with this email already exists." };
-    }
-    accounts[key] = { password, name, isPremium: false };
+    if (accounts[key]) return { error: "An account with this email already exists." };
+    accounts[key] = { password, name, isPremium: false, hasProTools: false };
     saveAccounts(accounts);
-    const newUser: User = { email: key, name, isPremium: false };
+    const newUser: User = { email: key, name, isPremium: false, hasProTools: false };
     setUser(newUser);
     saveUser(newUser);
     return {};
@@ -79,13 +82,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const accounts = getAccounts();
     const key = email.toLowerCase().trim();
     const account = accounts[key];
-    if (!account) {
-      return { error: "No account found with that email." };
-    }
-    if (account.password !== password) {
-      return { error: "Incorrect password." };
-    }
-    const loggedInUser: User = { email: key, name: account.name, isPremium: account.isPremium };
+    if (!account) return { error: "No account found with that email." };
+    if (account.password !== password) return { error: "Incorrect password." };
+    const loggedInUser: User = {
+      email: key,
+      name: account.name,
+      isPremium: account.isPremium,
+      hasProTools: account.hasProTools ?? false,
+    };
     setUser(loggedInUser);
     saveUser(loggedInUser);
     return {};
@@ -99,9 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const activatePremium = () => {
     if (!user) return;
     const accounts = getAccounts();
-    const key = user.email;
-    if (accounts[key]) {
-      accounts[key].isPremium = true;
+    if (accounts[user.email]) {
+      accounts[user.email].isPremium = true;
       saveAccounts(accounts);
     }
     const updated: User = { ...user, isPremium: true };
@@ -109,8 +112,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveUser(updated);
   };
 
+  const activateProTools = () => {
+    if (!user) return;
+    const accounts = getAccounts();
+    if (accounts[user.email]) {
+      accounts[user.email].hasProTools = true;
+      saveAccounts(accounts);
+    }
+    const updated: User = { ...user, hasProTools: true };
+    setUser(updated);
+    saveUser(updated);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, logout, activatePremium }}>
+    <AuthContext.Provider value={{ user, isLoading, login, signup, logout, activatePremium, activateProTools }}>
       {children}
     </AuthContext.Provider>
   );
