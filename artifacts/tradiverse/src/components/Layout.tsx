@@ -36,7 +36,7 @@ export default function Layout({ children }: LayoutProps) {
       <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-neutral-200 fixed top-0 left-0 h-full z-30 shadow-sm">
         {/* Logo */}
         <div className="flex items-center gap-2.5 px-6 py-5 border-b border-neutral-100">
-          <img src={LOGO_URL} alt="Tradiverse.X" className="w-8 h-8 rounded-lg object-cover shadow-sm" />
+          <img src={LOGO_URL} alt="Tradiverse.X" className="w-8 h-8 rounded-lg object-contain shadow-sm" />
           <div>
             <span className="text-[16px] font-extrabold text-neutral-900 tracking-tight leading-none">Tradiverse</span>
             <span className="text-[16px] font-extrabold leading-none" style={{ color: "#D4A017" }}>.X</span>
@@ -181,7 +181,7 @@ export default function Layout({ children }: LayoutProps) {
       <header className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-neutral-200 shadow-sm">
         <div className="flex items-center justify-between px-4 h-14">
           <div className="flex items-center gap-2">
-            <img src={LOGO_URL} alt="Tradiverse.X" className="w-7 h-7 rounded-lg object-cover shadow-sm" />
+            <img src={LOGO_URL} alt="Tradiverse.X" className="w-7 h-7 rounded-lg object-contain shadow-sm" />
             <div className="flex items-baseline">
               <span className="text-base font-extrabold text-neutral-900 tracking-tight leading-none">Tradiverse</span>
               <span className="text-base font-extrabold leading-none" style={{ color: "#D4A017" }}>.X</span>
