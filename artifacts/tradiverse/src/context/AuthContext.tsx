@@ -143,12 +143,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const quickLogin = () => {
     const accounts = getAccounts();
     const key = "demo@tradiverse.x";
-    if (!accounts[key]) {
-      accounts[key] = { name: "Trader", isPremium: false, hasProTools: false };
-      saveAccounts(accounts);
-    }
-    const acc = accounts[key];
-    const loggedInUser: User = { email: key, name: acc.name, isPremium: acc.isPremium, hasProTools: acc.hasProTools ?? false };
+    // Always reset demo account to non-premium for testing
+    accounts[key] = { name: "Trader", isPremium: false, hasProTools: false };
+    saveAccounts(accounts);
+    const loggedInUser: User = { email: key, name: "Trader", isPremium: false, hasProTools: false };
     setUser(loggedInUser);
     saveUser(loggedInUser);
   };
