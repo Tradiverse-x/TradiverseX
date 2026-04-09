@@ -1,7 +1,6 @@
 export const FREE_LESSON_IDS = new Set([
   "basic-chart-analysis",
-  "support-and-resistance",
-  "volume-analysis",
+  "rsi-indicator",
 ]);
 
 export const FREE_QUIZ_IDS = new Set([
