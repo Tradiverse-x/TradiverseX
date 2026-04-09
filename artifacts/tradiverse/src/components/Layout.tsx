@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard } from "lucide-react";
+import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
+import AppFooter from "@/components/AppFooter";
 
 const LOGO_URL = `${import.meta.env.BASE_URL}logo.jpeg`;
 const GOLD = "#D4A017";
@@ -123,6 +124,12 @@ export default function Layout({ children }: LayoutProps) {
               Account
               {location === "/account" && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
             </Link>
+            <Link href="/settings" onClick={onLinkClick}
+              className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150", location === "/settings" ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
+              <Settings className={cn("w-4 h-4", location === "/settings" ? "text-white" : "text-neutral-400")} strokeWidth={1.8} />
+              Settings
+              {location === "/settings" && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
+            </Link>
             <button onClick={() => { logout(); onLinkClick?.(); }} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 w-full transition-all">
               <LogIn className="w-4 h-4 text-neutral-400" strokeWidth={1.8} />
               Sign Out
@@ -223,10 +230,11 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 min-h-screen">
-        <div className="max-w-6xl mx-auto px-4 sm:px-5 lg:px-6 py-6">
+      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 min-h-screen flex flex-col">
+        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 lg:px-6 py-6">
           {children}
         </div>
+        <AppFooter />
       </main>
     </div>
   );

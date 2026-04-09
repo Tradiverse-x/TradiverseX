@@ -129,6 +129,11 @@ export default function PremiumUpgradeModal({ onClose }: PremiumUpgradeModalProp
           >
             Continue with Free Version
           </button>
+
+          {/* Support */}
+          <a href="mailto:tradiverse.x@gmail.com" className="text-[11px] text-neutral-300 hover:text-neutral-500 transition-colors">
+            Need help? tradiverse.x@gmail.com
+          </a>
         </div>
       </div>
     </div>

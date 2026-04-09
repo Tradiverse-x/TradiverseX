@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
+import AppFooter from "@/components/AppFooter";
 
 const LOGO_URL = `${import.meta.env.BASE_URL}logo-full.png`;
 const GOLD = "#C4912A";
@@ -226,10 +227,7 @@ export default function LandingPage() {
         )}
       </div>
 
-      {/* Footer */}
-      <p className="mt-10 text-[11px] text-neutral-300 tracking-wide">
-        © {new Date().getFullYear()} Tradiverse.X — All rights reserved
-      </p>
+      <AppFooter dark />
     </div>
   );
 }

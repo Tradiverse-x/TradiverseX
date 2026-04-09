@@ -29,6 +29,10 @@ import TradingJournalPage from "@/pages/TradingJournalPage";
 import TradingCalendarPage from "@/pages/TradingCalendarPage";
 import AnalyticsDashboardPage from "@/pages/AnalyticsDashboardPage";
 import TodayPage from "@/pages/TodayPage";
+import SettingsPage from "@/pages/SettingsPage";
+import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
+import TermsOfServicePage from "@/pages/TermsOfServicePage";
+import RefundPolicyPage from "@/pages/RefundPolicyPage";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "pending";
 const queryClient = new QueryClient();
@@ -70,6 +74,17 @@ function Router() {
         {user ? <Redirect to="/" /> : <SignUpPage />}
       </Route>
 
+      {/* Public legal pages — accessible to everyone */}
+      <Route path="/privacy-policy">
+        {user ? <Layout><PrivacyPolicyPage /></Layout> : <PrivacyPolicyPage />}
+      </Route>
+      <Route path="/terms-of-service">
+        {user ? <Layout><TermsOfServicePage /></Layout> : <TermsOfServicePage />}
+      </Route>
+      <Route path="/refund-policy">
+        {user ? <Layout><RefundPolicyPage /></Layout> : <RefundPolicyPage />}
+      </Route>
+
       {/* All other routes require auth */}
       <Route>
         {user ? (
@@ -90,6 +105,7 @@ function Router() {
               <Route path="/analytics" component={AnalyticsDashboardPage} />
               <Route path="/pro-tools" component={ProToolsPage} />
               <Route path="/account" component={AccountPage} />
+              <Route path="/settings" component={SettingsPage} />
               <Route path="/upgrade" component={UpgradePage} />
               <Route path="/payment-success" component={PaymentSuccessPage} />
               <Route>

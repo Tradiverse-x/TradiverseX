@@ -1,0 +1,215 @@
+Do NOT redesign the app.
+
+Add essential legal pages, user settings, and contact support for Tradiverse.X while maintaining the clean, premium design.
+
+---
+
+## GLOBAL REQUIREMENTS
+
+- keep styling minimal (white background, black text, subtle gray accents)
+- match existing UI spacing and typography
+- no clutter
+- clean and readable layout
+
+---
+
+# 1. CREATE LEGAL PAGES
+
+Create the following pages:
+
+---
+
+## /privacy-policy
+
+### TITLE:
+Privacy Policy
+
+### CONTENT:
+
+Tradiverse.X Privacy Policy
+
+We respect your privacy. This policy explains how we collect and use your information.
+
+### Information We Collect:
+- Email address (for account creation)
+- Usage data (to improve the platform experience)
+
+### How We Use Information:
+- To provide access to the platform
+- To improve learning experience
+- To communicate important updates
+
+### Data Protection:
+We do not sell or share your personal data with third parties.
+
+### Payments:
+All payments are securely processed through Stripe. We do not store your payment details.
+
+### Contact:
+For any privacy concerns, contact:
+tradiverse.x@gmail.com
+
+---
+
+---
+
+## /terms-of-service
+
+### TITLE:
+Terms of Service
+
+### CONTENT:
+
+Tradiverse.X Terms of Service
+
+By using this platform, you agree to the following:
+
+### Usage:
+- This platform is for educational purposes only
+- Not financial advice
+- Users are responsible for their own trading decisions
+
+### Accounts:
+- You are responsible for maintaining your login credentials
+
+### Payments:
+- Subscription and one-time purchases are non-refundable unless required by law
+
+### Liability:
+Tradiverse.X is not responsible for any financial losses.
+
+### Contact:
+tradiverse.x@gmail.com
+
+---
+
+---
+
+## /refund-policy
+
+### TITLE:
+Refund Policy
+
+### CONTENT:
+
+All purchases are final unless required by law.
+
+Subscriptions can be canceled at any time, but no refunds will be issued for past billing periods.
+
+For issues, contact:
+tradiverse.x@gmail.com
+
+---
+
+---
+
+# 2. ADD FOOTER (GLOBAL)
+
+Add a simple footer across:
+
+- landing page
+- dashboard pages
+
+### FOOTER CONTENT:
+
+Links:
+- Privacy Policy
+- Terms of Service
+- Refund Policy
+
+Right side:
+tradiverse.x@gmail.com
+
+Style:
+- small text
+- light gray
+- clean spacing
+
+---
+
+# 3. ADD SETTINGS PAGE
+
+Create:
+
+/settings
+
+---
+
+## SETTINGS PAGE CONTENT
+
+### TITLE:
+Account Settings
+
+---
+
+### SECTIONS:
+
+#### Profile
+- Email (display only or editable)
+- Password (change password option)
+
+---
+
+#### Billing
+- View subscription status
+- Cancel subscription button (if applicable)
+
+---
+
+#### Support
+
+Text:
+
+Need help? Contact us anytime.
+
+tradiverse.x@gmail.com
+
+---
+
+# 4. ADD SIDEBAR ITEM
+
+In sidebar under ACCOUNT:
+
+Add:
+
+- Settings
+
+Keep style consistent
+
+---
+
+# 5. ADD SUPPORT ACCESS (SUBTLE)
+
+Add small support link in:
+
+- upgrade modal
+- footer
+- settings page
+
+Text:
+
+"Need help? tradiverse.x@gmail.com"
+
+---
+
+# 6. KEEP IT CLEAN
+
+IMPORTANT:
+
+- no heavy legal formatting
+- no long paragraphs
+- keep everything readable and modern
+- match Tradiverse.X premium feel
+
+---
+
+## RESULT
+
+Platform now includes:
+
+- legal protection
+- trust signals
+- support access
+- proper SaaS structure
+
+All without breaking design.
