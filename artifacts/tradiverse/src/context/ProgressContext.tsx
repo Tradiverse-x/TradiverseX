@@ -41,10 +41,10 @@ function saveProgress(email: string, state: ProgressState) {
 }
 
 const START_HERE_STEPS = [
-  { step: 1, lessonIds: ["basic-chart-analysis", "support-and-resistance", "volume-analysis"] },
+  { step: 1, lessonIds: ["basic-chart-analysis", "rsi-indicator", "support-and-resistance", "volume-analysis"] },
   { step: 2, lessonIds: ["market-structure", "trading-psychology"] },
   { step: 3, lessonIds: ["risk-management"] },
-  { step: 4, lessonIds: ["moving-averages", "rsi-indicator", "macd"] },
+  { step: 4, lessonIds: ["moving-averages", "macd"] },
   { step: 5, lessonIds: ["bollinger-bands", "fibonacci-retracement", "price-action-trading"] },
 ];
 

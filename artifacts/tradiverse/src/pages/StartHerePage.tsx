@@ -152,7 +152,7 @@ export default function StartHerePage() {
                       {/* Lesson info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className={cn("text-sm font-semibold", isComplete ? "text-neutral-500 line-through" : isLessonUnlocked ? "text-neutral-900" : "text-neutral-400")}>
+                          <p className={cn("text-sm font-semibold", isComplete ? "text-neutral-500" : isLessonUnlocked ? "text-neutral-900" : "text-neutral-400")}>
                             {lesson.title}
                           </p>
                           {!isFree && !isAccessible && (
