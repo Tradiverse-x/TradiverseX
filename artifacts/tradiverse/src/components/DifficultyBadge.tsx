@@ -9,15 +9,15 @@ interface DifficultyBadgeProps {
 const config: Record<Difficulty, { label: string; className: string }> = {
   Beginner: {
     label: "Beginner",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    className: "bg-neutral-100 text-neutral-600 border-neutral-200",
   },
   Intermediate: {
     label: "Intermediate",
-    className: "bg-amber-50 text-amber-700 border-amber-100",
+    className: "bg-neutral-800 text-neutral-100 border-neutral-700",
   },
   Advanced: {
     label: "Advanced",
-    className: "bg-rose-50 text-rose-700 border-rose-100",
+    className: "bg-neutral-900 text-white border-neutral-800",
   },
 };
 
@@ -26,8 +26,8 @@ export default function DifficultyBadge({ difficulty, size = "sm" }: DifficultyB
   return (
     <span
       className={cn(
-        "inline-flex items-center font-medium border rounded-full tracking-wide",
-        size === "sm" ? "text-[11px] px-2.5 py-0.5" : "text-xs px-3 py-1",
+        "inline-flex items-center font-semibold border rounded-full tracking-wide",
+        size === "sm" ? "text-[10px] px-2.5 py-0.5" : "text-xs px-3 py-1",
         className
       )}
     >

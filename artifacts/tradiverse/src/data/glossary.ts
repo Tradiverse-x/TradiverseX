@@ -105,4 +105,99 @@ export const glossaryTerms: GlossaryTerm[] = [
     definition: "The process of determining how many units of an asset to buy or sell based on your account size and risk tolerance. Proper position sizing ensures that no single trade can cause catastrophic damage to your account.",
     category: "Risk Management",
   },
+  {
+    term: "RSI (Relative Strength Index)",
+    definition: "A momentum oscillator that measures the speed and change of price movements on a scale of 0 to 100. Readings above 70 suggest overbought conditions; below 30 suggest oversold. Also used to spot bullish and bearish divergence.",
+    category: "Indicators",
+  },
+  {
+    term: "Overbought",
+    definition: "A market condition where an asset has risen too far, too fast, and may be due for a pullback or correction. RSI above 70 and price well outside Bollinger Bands are common overbought signals. Not a guaranteed reversal — price can stay overbought in strong trends.",
+    category: "Indicators",
+  },
+  {
+    term: "Oversold",
+    definition: "A market condition where an asset has fallen too far, too fast, and may be due for a bounce. RSI below 30 is a classic oversold reading. Like overbought, it's a warning signal rather than a guarantee of reversal.",
+    category: "Indicators",
+  },
+  {
+    term: "Divergence",
+    definition: "When price and a momentum indicator (like RSI or MACD) move in opposite directions. Bullish divergence: price makes a lower low but the indicator makes a higher low — hidden strength. Bearish divergence: price makes a higher high but the indicator makes a lower high — fading momentum. A leading reversal signal.",
+    category: "Indicators",
+  },
+  {
+    term: "MACD",
+    definition: "Moving Average Convergence Divergence — an indicator showing the difference between the 12-period and 26-period EMA, along with a 9-period signal line. Used to identify trend direction, momentum, signal line crossovers, and divergence patterns.",
+    category: "Indicators",
+  },
+  {
+    term: "Signal Line",
+    definition: "In MACD, the signal line is the 9-period EMA of the MACD line itself. When MACD crosses above the signal line it's bullish; crossing below is bearish. Signal line crossovers are one of the most common MACD trading signals.",
+    category: "Indicators",
+  },
+  {
+    term: "MACD Histogram",
+    definition: "A bar chart showing the difference between the MACD line and its signal line. Growing histogram bars = increasing momentum; shrinking bars = fading momentum. The histogram often changes direction before the MACD crossover itself.",
+    category: "Indicators",
+  },
+  {
+    term: "Bollinger Bands",
+    definition: "Three lines plotted around price: a 20-period SMA (middle), an upper band (2 standard deviations above), and a lower band (2 standard deviations below). Bands widen in volatile markets and contract in quiet markets. Used to identify breakouts, squeeze setups, and mean-reversion opportunities.",
+    category: "Indicators",
+  },
+  {
+    term: "Bollinger Band Squeeze",
+    definition: "Occurs when Bollinger Bands narrow to their tightest point, indicating compressed volatility. Often precedes a large directional move in either direction. Traders watch for price to break out of the bands to determine direction after a squeeze.",
+    category: "Indicators",
+  },
+  {
+    term: "Standard Deviation",
+    definition: "A statistical measure of how spread out values are from their average. In Bollinger Bands, the upper and lower bands are set 2 standard deviations from the middle band. Higher standard deviation = greater price volatility.",
+    category: "Market Concepts",
+  },
+  {
+    term: "Fibonacci Retracement",
+    definition: "A technical tool using key Fibonacci ratios (23.6%, 38.2%, 50%, 61.8%, 78.6%) to identify potential support and resistance levels within a price move. Drawn from swing low to swing high in an uptrend to find likely pullback reversal zones.",
+    category: "Technical Analysis",
+  },
+  {
+    term: "Golden Ratio",
+    definition: "The 61.8% Fibonacci level, derived from dividing a Fibonacci number by the next one in the sequence. Considered the most important Fibonacci retracement level in technical analysis — price frequently reverses at this level during healthy trend pullbacks.",
+    category: "Technical Analysis",
+  },
+  {
+    term: "Confluence",
+    definition: "The alignment of multiple technical signals or factors at the same price level, significantly increasing its importance. Example: a 61.8% Fibonacci level that also coincides with a prior support and the 200 EMA. More confluence = stronger trading zone.",
+    category: "Technical Analysis",
+  },
+  {
+    term: "Volume",
+    definition: "The total number of shares, contracts, or units traded in a given period. Volume confirms the conviction behind price moves. High volume on a breakout is bullish confirmation; low volume on a breakout raises doubts. One of the most fundamental data points in trading.",
+    category: "Market Concepts",
+  },
+  {
+    term: "Volume Climax",
+    definition: "An extreme spike in volume that typically marks a turning point. A buying climax: a surge to new highs on massive volume that then reverses. A selling climax (capitulation): a sharp decline on extreme volume followed by a bounce. Both signal emotional extremes and potential reversals.",
+    category: "Market Concepts",
+  },
+  {
+    term: "Price Action",
+    definition: "The study and interpretation of raw price movement on a chart without the use of lagging indicators. Price action traders read candlestick patterns, structure, and momentum directly. Methods include pin bars, inside bars, failure swings, and key level reactions.",
+    category: "Technical Analysis",
+  },
+  {
+    term: "Pin Bar",
+    definition: "A single candlestick with a small body and a long wick in one direction. The wick shows price rejection. A bullish pin bar (long lower wick) at support signals buyers rejected lower prices. A bearish pin bar (long upper wick) at resistance signals sellers rejected higher prices.",
+    category: "Technical Analysis",
+  },
+  {
+    term: "Inside Bar",
+    definition: "A candlestick whose entire range (high to low) is within the range of the previous candle. Represents compressed volatility and a pause in momentum. A breakout from an inside bar in the trend direction is a common price action entry signal.",
+    category: "Technical Analysis",
+  },
+  {
+    term: "Failure Swing",
+    definition: "A price action signal where price fails to make a new extreme (high or low in the trend direction) and then reverses through the last swing point. A bearish failure swing in an uptrend (fails to make new high, breaks last swing low) is an early trend reversal warning.",
+    category: "Technical Analysis",
+  },
 ];

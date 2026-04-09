@@ -1,57 +1,134 @@
+import { useState } from "react";
 import { Link } from "wouter";
-import { Clock, ArrowRight, BookOpen } from "lucide-react";
+import { Clock, ArrowRight, BookOpen, Search, X } from "lucide-react";
 import { lessons } from "@/data/lessons";
 import DifficultyBadge from "@/components/DifficultyBadge";
+import type { Difficulty } from "@/data/lessons";
+import { cn } from "@/lib/utils";
+
+const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
 export default function LessonsPage() {
+  const [query, setQuery] = useState("");
+  const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | null>(null);
+
+  const filtered = lessons.filter((lesson) => {
+    const matchesDifficulty = !activeDifficulty || lesson.difficulty === activeDifficulty;
+    const matchesQuery =
+      !query ||
+      lesson.title.toLowerCase().includes(query.toLowerCase()) ||
+      lesson.description.toLowerCase().includes(query.toLowerCase());
+    return matchesDifficulty && matchesQuery;
+  });
+
+  const clearFilters = () => {
+    setQuery("");
+    setActiveDifficulty(null);
+  };
+
+  const hasFilters = !!query || !!activeDifficulty;
+
   return (
     <div>
-      <div className="mb-8">
-        <div className="flex items-center gap-2 text-emerald-600 text-sm font-medium mb-2">
+      <div className="mb-7">
+        <div className="flex items-center gap-2 text-neutral-500 text-sm font-medium mb-2">
           <BookOpen className="w-4 h-4" />
           <span>Learning Library</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Lessons</h1>
-        <p className="text-slate-500 text-sm sm:text-base max-w-lg">
+        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">Lessons</h1>
+        <p className="text-neutral-500 text-sm sm:text-base max-w-lg">
           Start with a lesson to build your understanding, then use Review & Test to reinforce what you've learned.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        {lessons.map((lesson) => (
-          <div
-            key={lesson.id}
-            className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all duration-200 flex flex-col group overflow-hidden"
+      {/* Search */}
+      <div className="relative mb-3">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+        <input
+          type="search"
+          placeholder="Search lessons..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-full pl-11 pr-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:border-neutral-400 transition-shadow shadow-sm"
+        />
+      </div>
+
+      {/* Difficulty Filters */}
+      <div className="flex flex-wrap items-center gap-2 mb-6">
+        <span className="text-xs text-neutral-400 font-medium">Filter:</span>
+        {DIFFICULTIES.map((diff) => (
+          <button
+            key={diff}
+            onClick={() => setActiveDifficulty(activeDifficulty === diff ? null : diff)}
+            className={cn(
+              "text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all duration-150",
+              activeDifficulty === diff
+                ? "bg-neutral-900 text-white border-neutral-900"
+                : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400 hover:text-neutral-900"
+            )}
           >
-            <div className="p-5 flex-1 flex flex-col">
-              <div className="flex items-center gap-2 mb-3">
-                <DifficultyBadge difficulty={lesson.difficulty} />
-                <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  {lesson.duration}
-                </span>
+            {diff}
+          </button>
+        ))}
+        {hasFilters && (
+          <button
+            onClick={clearFilters}
+            className="flex items-center gap-1 text-xs text-neutral-400 hover:text-neutral-700 transition-colors ml-1"
+          >
+            <X className="w-3.5 h-3.5" />
+            Clear
+          </button>
+        )}
+        <span className="text-xs text-neutral-400 ml-auto">
+          {filtered.length} of {lessons.length} lessons
+        </span>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="text-center py-16 bg-white rounded-2xl border border-neutral-200">
+          <Search className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
+          <p className="text-neutral-500 font-medium">No lessons match your search</p>
+          <button onClick={clearFilters} className="mt-2 text-sm text-neutral-900 font-semibold hover:underline">
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filtered.map((lesson) => (
+            <div
+              key={lesson.id}
+              className="bg-white rounded-2xl border border-neutral-200 shadow-sm hover:shadow-md hover:border-neutral-300 transition-all duration-200 flex flex-col group overflow-hidden"
+            >
+              <div className="p-5 flex-1 flex flex-col">
+                <div className="flex items-center gap-2 mb-3">
+                  <DifficultyBadge difficulty={lesson.difficulty} />
+                  <span className="text-[11px] text-neutral-400 font-medium flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {lesson.duration}
+                  </span>
+                </div>
+
+                <h2 className="text-base font-semibold text-neutral-900 mb-2 leading-snug group-hover:text-neutral-600 transition-colors">
+                  {lesson.title}
+                </h2>
+                <p className="text-sm text-neutral-500 leading-relaxed flex-1 line-clamp-3">
+                  {lesson.description}
+                </p>
               </div>
 
-              <h2 className="text-base font-semibold text-slate-900 mb-2 leading-snug group-hover:text-emerald-700 transition-colors">
-                {lesson.title}
-              </h2>
-              <p className="text-sm text-slate-500 leading-relaxed flex-1 line-clamp-3">
-                {lesson.description}
-              </p>
+              <div className="px-5 pb-5">
+                <Link
+                  href={`/lessons/${lesson.id}`}
+                  className="flex items-center justify-center gap-2 w-full bg-neutral-900 hover:bg-neutral-700 text-white text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors duration-150"
+                >
+                  Start Lesson
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
-
-            <div className="px-5 pb-5">
-              <Link
-                href={`/lessons/${lesson.id}`}
-                className="flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl px-4 py-2.5 transition-colors duration-150"
-              >
-                Start Lesson
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
