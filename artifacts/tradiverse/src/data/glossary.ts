@@ -200,4 +200,14 @@ export const glossaryTerms: GlossaryTerm[] = [
     definition: "A price action signal where price fails to make a new extreme (high or low in the trend direction) and then reverses through the last swing point. A bearish failure swing in an uptrend (fails to make new high, breaks last swing low) is an early trend reversal warning.",
     category: "Technical Analysis",
   },
+  {
+    term: "Tick",
+    definition: "The smallest possible price movement a futures contract can make. Each futures instrument has a defined tick size and tick value. For example, the MES (Micro E-mini S&P 500) has a tick size of 0.25 points and each tick is worth $1.25. The ES has the same tick size but each tick is worth $12.50. Ticks are how traders measure precise entry and exit precision in futures markets.",
+    category: "Futures",
+  },
+  {
+    term: "Point",
+    definition: "A full unit of price movement in a futures contract, made up of multiple ticks. For the ES and MES, 1 point = 4 ticks. The ES is worth $50 per point; the MES is worth $5 per point. Traders use points to measure profit targets and stop losses — for example, 'I'm targeting 10 points' means a $500 gain on 1 ES contract or $50 on 1 MES contract.",
+    category: "Futures",
+  },
 ];
