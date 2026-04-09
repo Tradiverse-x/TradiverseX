@@ -4,6 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/context/AuthContext";
 import { ProgressProvider } from "@/context/ProgressContext";
+import { ProToolsProvider, useProToolsModal } from "@/context/ProToolsContext";
+import ProToolsModal from "@/components/ProToolsModal";
 import Layout from "@/components/Layout";
 import LessonsPage from "@/pages/LessonsPage";
 import LessonDetailPage from "@/pages/LessonDetailPage";
@@ -26,6 +28,11 @@ import TradingCalendarPage from "@/pages/TradingCalendarPage";
 import AnalyticsDashboardPage from "@/pages/AnalyticsDashboardPage";
 
 const queryClient = new QueryClient();
+
+function GlobalModal() {
+  const { isModalOpen, closeModal } = useProToolsModal();
+  return <ProToolsModal isOpen={isModalOpen} onClose={closeModal} />;
+}
 
 function Router() {
   return (
@@ -71,10 +78,13 @@ function App() {
       <TooltipProvider>
         <AuthProvider>
           <ProgressProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
-            </WouterRouter>
-            <Toaster />
+            <ProToolsProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                <Router />
+              </WouterRouter>
+              <GlobalModal />
+              <Toaster />
+            </ProToolsProvider>
           </ProgressProvider>
         </AuthProvider>
       </TooltipProvider>
