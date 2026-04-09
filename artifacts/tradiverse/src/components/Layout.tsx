@@ -9,9 +9,9 @@ const LOGO_URL = `${import.meta.env.BASE_URL}logo.jpeg`;
 const GOLD = "#D4A017";
 
 const navItems = [
-  { href: "/lessons", label: "Lessons", icon: BookOpen },
-  { href: "/glossary", label: "Glossary", icon: Search },
-  { href: "/quizzes", label: "Quizzes", icon: GraduationCap },
+  { href: "/lessons",  label: "Lessons",  icon: BookOpen,      dataTour: "tour-lessons"  },
+  { href: "/glossary", label: "Glossary", icon: Search,         dataTour: "tour-glossary" },
+  { href: "/quizzes",  label: "Quizzes",  icon: GraduationCap, dataTour: "tour-quizzes"  },
 ];
 
 const toolItems = [
@@ -44,6 +44,7 @@ export default function Layout({ children }: LayoutProps) {
         <Link
           href="/"
           onClick={onLinkClick}
+          data-tour="tour-today"
           className={cn(
             "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150",
             isToday
@@ -60,10 +61,10 @@ export default function Layout({ children }: LayoutProps) {
       {/* Learn */}
       <div className="pt-2">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2">Learn</p>
-        {navItems.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, label, icon: Icon, dataTour }) => {
           const isActive = location === href || (href !== "/" && location.startsWith(href));
           return (
-            <Link key={href} href={href} onClick={onLinkClick}
+            <Link key={href} href={href} onClick={onLinkClick} data-tour={dataTour}
               className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
               <Icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
               {label}
@@ -74,7 +75,7 @@ export default function Layout({ children }: LayoutProps) {
       </div>
 
       {/* Pro Tools */}
-      <div className="pt-3">
+      <div className="pt-3" data-tour="tour-protools">
         <div className="flex items-center justify-between px-3 pb-2">
           <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Pro Tools</p>
           {!hasProTools && (
@@ -100,7 +101,7 @@ export default function Layout({ children }: LayoutProps) {
       {/* Programs */}
       <div className="pt-3">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2">Programs</p>
-        <Link href="/programs" onClick={onLinkClick}
+        <Link href="/programs" onClick={onLinkClick} data-tour="tour-programs"
           className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-150 group", isPrograms ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900")}>
           <Zap className={cn("w-4 h-4 flex-shrink-0", isPrograms ? "text-white" : "text-neutral-500")} strokeWidth={1.8} />
           <span>Programs</span>
