@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Plus, Trash2, TrendingUp, TrendingDown, BookOpen, Zap, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import ProToolsGate from "@/components/ProToolsGate";
-import { cn } from "@/lib/utils";
+import { cn, fmtDollar, fmtPnl } from "@/lib/utils";
 
 interface Trade {
   id: string;
@@ -171,10 +171,10 @@ function JournalContent({ trades, onAdd, onDelete, session }: {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         {[
-          { label: "Session P&L", value: `${totalPnl >= 0 ? "+" : ""}$${totalPnl.toFixed(2)}`, pos: totalPnl >= 0 },
+          { label: "Session P&L", value: fmtPnl(totalPnl), pos: totalPnl >= 0 },
           { label: "Win Rate", value: sessionTrades.length ? `${winRate}%` : "—", pos: winRate >= 50 },
           { label: "Trades Today", value: sessionTrades.length.toString(), pos: true },
-          { label: "Avg Win", value: avgWin > 0 ? `$${avgWin.toFixed(2)}` : "—", pos: true },
+          { label: "Avg Win", value: avgWin > 0 ? `$${fmtDollar(avgWin)}` : "—", pos: true },
         ].map(s => (
           <div key={s.label} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4">
             <p className="text-[10px] font-semibold text-neutral-400 uppercase tracking-widest mb-1">{s.label}</p>
@@ -251,7 +251,7 @@ function JournalContent({ trades, onAdd, onDelete, session }: {
         </p>
         {!viewAll && sessionTrades.length > 0 && (
           <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded-full", totalPnl >= 0 ? "bg-neutral-900 text-white" : "bg-neutral-200 text-neutral-600")}>
-            {totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)}
+            {fmtPnl(totalPnl)}
           </span>
         )}
       </div>
@@ -290,7 +290,7 @@ function JournalContent({ trades, onAdd, onDelete, session }: {
               </div>
               <div className="text-right flex-shrink-0">
                 <p className={cn("text-sm font-extrabold", trade.pnl >= 0 ? "text-neutral-900" : "text-neutral-400")}>
-                  {trade.pnl >= 0 ? "+" : ""}${trade.pnl.toFixed(2)}
+                  {fmtPnl(trade.pnl)}
                 </p>
                 {trade.date === session.sessionDate && session.isActive && (
                   <button onClick={() => onDelete(trade.id)} className="text-[10px] text-neutral-300 hover:text-red-400 transition-colors mt-0.5">

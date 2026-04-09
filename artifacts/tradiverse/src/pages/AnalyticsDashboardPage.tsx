@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { TrendingUp, TrendingDown, Target, Zap, BarChart2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import ProToolsGate from "@/components/ProToolsGate";
-import { cn } from "@/lib/utils";
+import { cn, fmtDollar, fmtPnl } from "@/lib/utils";
 
 interface Trade { id: string; date: string; instrument: string; direction: string; pnl: number; }
 
@@ -57,12 +57,12 @@ function AnalyticsContent({ trades }: { trades: Trade[] }) {
       {/* KPI grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
         {[
-          { label: "Total P&L", value: `${totalPnl >= 0 ? "+" : ""}$${totalPnl.toFixed(2)}`, sub: `${trades.length} trades`, icon: TrendingUp, pos: totalPnl >= 0 },
+          { label: "Total P&L", value: fmtPnl(totalPnl), sub: `${trades.length} trades`, icon: TrendingUp, pos: totalPnl >= 0 },
           { label: "Win Rate", value: `${winRate}%`, sub: `${wins.length}W / ${losses.length}L`, icon: Target, pos: winRate >= 50 },
           { label: "Profit Factor", value: profitFactor ? profitFactor.toFixed(2) : "—", sub: "Avg win / avg loss", icon: BarChart2, pos: profitFactor >= 1 },
-          { label: "Avg Win", value: `$${avgWin.toFixed(2)}`, sub: `${wins.length} winning trades`, icon: TrendingUp, pos: true },
-          { label: "Avg Loss", value: `$${Math.abs(avgLoss).toFixed(2)}`, sub: `${losses.length} losing trades`, icon: TrendingDown, pos: false },
-          { label: "Best Trade", value: `+$${bestTrade.toFixed(2)}`, sub: "Single trade high", icon: TrendingUp, pos: true },
+          { label: "Avg Win", value: `$${fmtDollar(avgWin)}`, sub: `${wins.length} winning trades`, icon: TrendingUp, pos: true },
+          { label: "Avg Loss", value: `$${fmtDollar(Math.abs(avgLoss))}`, sub: `${losses.length} losing trades`, icon: TrendingDown, pos: false },
+          { label: "Best Trade", value: `+$${fmtDollar(bestTrade)}`, sub: "Single trade high", icon: TrendingUp, pos: true },
         ].map(({ label, value, sub, icon: Icon, pos }) => (
           <div key={label} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4">
             <div className="flex items-center justify-between mb-2">
@@ -98,7 +98,7 @@ function AnalyticsContent({ trades }: { trades: Trade[] }) {
               return (
                 <div key={i} className="flex-1 flex flex-col items-center justify-end group relative">
                   <div className="absolute bottom-full mb-1 hidden group-hover:block text-[9px] font-bold bg-neutral-900 text-white px-1.5 py-0.5 rounded whitespace-nowrap z-10">
-                    {t.pnl >= 0 ? "+" : ""}${t.pnl.toFixed(0)}
+                    {fmtPnl(t.pnl, 0)}
                   </div>
                   <div className={cn("w-full rounded-t transition-all", t.pnl >= 0 ? "bg-neutral-900" : "bg-neutral-300")} style={{ height }} />
                 </div>
@@ -120,7 +120,7 @@ function AnalyticsContent({ trades }: { trades: Trade[] }) {
                   <span className="text-xs text-neutral-400">{data.trades} trades</span>
                 </div>
                 <span className={cn("text-sm font-bold", data.pnl >= 0 ? "text-neutral-900" : "text-neutral-400")}>
-                  {data.pnl >= 0 ? "+" : ""}${data.pnl.toFixed(2)}
+                  {fmtPnl(data.pnl)}
                 </span>
               </div>
             ))}

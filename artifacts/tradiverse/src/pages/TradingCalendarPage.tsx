@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import ProToolsGate from "@/components/ProToolsGate";
 import { useProToolsModal } from "@/context/ProToolsContext";
-import { cn } from "@/lib/utils";
+import { cn, fmtPnl } from "@/lib/utils";
 
 interface DayData {
   pnl: number;
@@ -68,7 +68,7 @@ function CalendarContent({ calData, onDayClick }: { calData: CalendarData; onDay
       {/* Summary row */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         {[
-          { label: "Month P&L", value: `${totalPnl >= 0 ? "+" : ""}$${totalPnl.toFixed(2)}`, color: totalPnl >= 0 ? "text-neutral-900" : "text-neutral-500" },
+          { label: "Month P&L", value: fmtPnl(totalPnl), color: totalPnl >= 0 ? "text-neutral-900" : "text-neutral-500" },
           { label: "Green Days", value: winDays.toString(), color: "text-neutral-900" },
           { label: "Red Days", value: lossDays.toString(), color: "text-neutral-500" },
         ].map(s => (
