@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
-  Flame, TrendingUp, BookOpen, CalendarDays, ArrowRight, Zap,
-  Target, CheckCircle2, Play, ChevronRight, Monitor
+  Flame, TrendingUp, BookOpen, CalendarDays, Target,
+  Play, ChevronRight, Monitor, Check
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -31,20 +31,11 @@ const RULES = [
   "Risk only what you can afford to lose",
   "Consistency beats luck every time",
 ];
-const TASKS = [
-  "Log yesterday's trades",
-  "Review yesterday's trades and note what worked",
-  "Complete your next lesson and take the quiz",
-  "Set your daily risk limit before the session opens",
-  "Read a resource from the library",
-  "Identify your top 3 setups for today",
-  "Write down one thing you'll do differently today",
-];
-
 const dayIdx = Math.floor(Date.now() / 86400000);
-const todayFocus = FOCUSES[dayIdx % FOCUSES.length];
-const todayRule  = RULES[dayIdx % RULES.length];
-const todayTask  = TASKS[dayIdx % TASKS.length];
+const defaultFocus = FOCUSES[dayIdx % FOCUSES.length];
+const todayRule = RULES[dayIdx % RULES.length];
+
+const FOCUS_KEY = "tradiverse_focus";
 
 function greetEmoji() {
   const h = new Date().getHours();
@@ -109,6 +100,10 @@ export default function TodayPage() {
   const [, navigate] = useLocation();
   const [streak, setStreak] = useState(0);
   const [stats, setStats] = useState({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null as string | null });
+  const [selectedFocus, setSelectedFocus] = useState<string>(
+    () => localStorage.getItem(FOCUS_KEY) ?? defaultFocus
+  );
+  const [focusOpen, setFocusOpen] = useState(false);
 
   // First-time user: send to Beginner Path, then mark as visited
   useEffect(() => {
@@ -124,6 +119,12 @@ export default function TodayPage() {
     setStreak(updateStreak(user.email));
     if (user.hasProTools) setStats(loadJournalStats(user.email));
   }, [user?.email]);
+
+  function pickFocus(f: string) {
+    setSelectedFocus(f);
+    localStorage.setItem(FOCUS_KEY, f);
+    setFocusOpen(false);
+  }
 
   const nextLesson = lessons.find(l => !completedLessons.includes(l.id)) ?? lessons[0];
   const overallPct = lessons.length ? Math.round((completedLessons.length / lessons.length) * 100) : 0;
@@ -172,30 +173,39 @@ export default function TodayPage() {
                 <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide">Today's Lesson</span>
                 <span className="text-[10px] text-neutral-300">·</span>
                 <span className="text-[10px] text-neutral-400">{nextLesson.duration}</span>
-                <span className="ml-auto text-[10px] font-bold text-neutral-400" style={{ color: GOLD }}>-5min</span>
               </div>
               <p className="text-[13px] font-bold text-neutral-900 leading-tight truncate">{nextLesson.title}</p>
             </div>
           </div>
 
-          {/* Focus row */}
-          <div className="mx-3 mb-1 flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/60 transition-colors cursor-default">
-            <Target className="w-4 h-4 text-neutral-400 flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Today's Focus</p>
-              <p className="text-[13px] font-semibold text-neutral-800">{todayFocus}</p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-neutral-300 flex-shrink-0" />
-          </div>
+          {/* Focus row — interactive dropdown */}
+          <div className="mx-3 mb-3 relative">
+            <button
+              onClick={() => setFocusOpen(o => !o)}
+              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/60 transition-colors text-left"
+            >
+              <Target className="w-4 h-4 text-neutral-400 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Today's Focus</p>
+                <p className="text-[13px] font-semibold text-neutral-800 truncate">{selectedFocus}</p>
+              </div>
+              <ChevronRight className={cn("w-4 h-4 text-neutral-300 flex-shrink-0 transition-transform", focusOpen && "rotate-90")} />
+            </button>
 
-          {/* Task row */}
-          <div className="mx-3 mb-3 flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-white/60 transition-colors cursor-default">
-            <CheckCircle2 className="w-4 h-4 text-neutral-400 flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Today's Task</p>
-              <p className="text-[13px] font-semibold text-neutral-800">{todayTask}</p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-neutral-300 flex-shrink-0" />
+            {focusOpen && (
+              <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl border border-neutral-200 shadow-lg overflow-hidden">
+                {FOCUSES.map(f => (
+                  <button
+                    key={f}
+                    onClick={() => pickFocus(f)}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-neutral-50 transition-colors border-b border-neutral-100 last:border-0"
+                  >
+                    <span className="flex-1 text-[13px] font-medium text-neutral-800">{f}</span>
+                    {selectedFocus === f && <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: GOLD }} />}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Start button */}
