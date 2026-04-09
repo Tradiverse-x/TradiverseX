@@ -46,29 +46,29 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4">
       {/* Centered card */}
-      <div className="w-full max-w-sm flex flex-col items-center text-center">
+      <div className="w-full flex flex-col items-center text-center">
 
         {/* Logo */}
         <img
           src={LOGO_URL}
           alt="Tradiverse.X"
-          className="w-[340px] sm:w-[400px] mb-5 select-none"
+          className="w-[520px] sm:w-[640px] mb-4 select-none"
           draggable={false}
         />
 
         {/* Headline */}
-        <h1 className="text-[28px] sm:text-[34px] font-black text-neutral-950 tracking-tight leading-tight mb-3">
+        <h1 className="text-[28px] sm:text-[34px] font-black text-neutral-950 tracking-tight leading-tight mb-3 max-w-sm">
           Learn trading the right way—finally.
         </h1>
 
         {/* Subtext */}
-        <p className="text-[15px] text-neutral-400 mb-10 tracking-wide font-medium">
+        <p className="text-[15px] text-neutral-400 mb-10 tracking-wide font-medium max-w-xs">
           Structured. Visual. No confusion.
         </p>
 
         {/* Buttons */}
         {!mode && (
-          <div className="w-full flex flex-col gap-3">
+          <div className="w-full max-w-sm flex flex-col gap-3">
             {/* Create Account — gradient gold with depth */}
             <button
               onClick={() => openMode("signup")}
@@ -97,7 +97,7 @@ export default function LandingPage() {
 
         {/* Auth form */}
         {mode && (
-          <div className="w-full">
+          <div className="w-full max-w-sm">
             {/* Form header */}
             <div className="flex items-center justify-between mb-6">
               <p className="text-[13px] text-neutral-400 font-medium">
