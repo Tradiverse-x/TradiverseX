@@ -154,13 +154,13 @@ export default function LandingPage() {
         {mode && (
           <div className="w-full">
             {/* Form header */}
-            <div className="flex items-center justify-between mb-6">
-              <p className="text-[13px] text-neutral-400 font-medium">
+            <div className="relative flex items-center justify-center mb-6">
+              <p className="text-[13px] text-neutral-400 font-medium text-center">
                 {mode === "signup" ? "Start your structured trading journey." : "Welcome back."}
               </p>
               <button
                 onClick={() => setMode(null)}
-                className="w-7 h-7 rounded-full flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 transition-colors"
+                className="absolute right-0 w-7 h-7 rounded-full flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 transition-colors"
               >
                 <X className="w-3.5 h-3.5 text-neutral-500" />
               </button>
