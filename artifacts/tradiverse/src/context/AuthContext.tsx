@@ -19,6 +19,7 @@ interface AuthContextType {
   logout: () => void;
   activatePremium: () => void;
   activateProTools: () => void;
+  changePassword: (email: string, newPassword: string) => { error?: string };
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -128,6 +129,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveUser(updated);
   };
 
+  const changePassword = (email: string, newPassword: string): { error?: string } => {
+    if (!user) return { error: "Not logged in." };
+    if (email.toLowerCase().trim() !== user.email) return { error: "Email does not match your account." };
+    if (newPassword.length < 6) return { error: "Password must be at least 6 characters." };
+    const accounts = getAccounts();
+    if (!accounts[user.email]) return { error: "Account not found." };
+    accounts[user.email].password = newPassword;
+    saveAccounts(accounts);
+    return {};
+  };
+
   const quickLogin = () => {
     const accounts = getAccounts();
     const key = "demo@tradiverse.x";
@@ -167,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, quickLogin, logout, activatePremium, activateProTools }}>
+    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, quickLogin, logout, activatePremium, activateProTools, changePassword }}>
       {children}
     </AuthContext.Provider>
   );

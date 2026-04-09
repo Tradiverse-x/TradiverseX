@@ -1,12 +1,106 @@
+import { useState } from "react";
 import { Link } from "wouter";
-import { User, CreditCard, Mail, Settings } from "lucide-react";
+import { User, CreditCard, Mail, Settings, Eye, EyeOff, Check } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
+function ChangePasswordForm({ onSuccess }: { onSuccess: () => void }) {
+  const { changePassword } = useAuth();
+  const [email, setEmail] = useState("");
+  const [newPass, setNewPass] = useState("");
+  const [confirmPass, setConfirmPass] = useState("");
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (newPass !== confirmPass) { setError("Passwords do not match."); return; }
+    setLoading(true);
+    const result = changePassword(email, newPass);
+    setLoading(false);
+    if (result.error) { setError(result.error); return; }
+    onSuccess();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3 pt-1">
+      {/* Email verify */}
+      <div>
+        <label className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1 block">Verify your email</label>
+        <input
+          type="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder="Enter your account email"
+          required
+          className="w-full text-sm px-3 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 focus:outline-none focus:border-neutral-400 focus:bg-white transition-colors"
+        />
+      </div>
+
+      {/* New password */}
+      <div>
+        <label className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1 block">New password</label>
+        <div className="relative">
+          <input
+            type={showNew ? "text" : "password"}
+            value={newPass}
+            onChange={e => setNewPass(e.target.value)}
+            placeholder="Min. 6 characters"
+            required
+            className="w-full text-sm px-3 py-2.5 pr-10 rounded-xl border border-neutral-200 bg-neutral-50 focus:outline-none focus:border-neutral-400 focus:bg-white transition-colors"
+          />
+          <button type="button" onClick={() => setShowNew(!showNew)} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
+            {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Confirm password */}
+      <div>
+        <label className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1 block">Confirm new password</label>
+        <div className="relative">
+          <input
+            type={showConfirm ? "text" : "password"}
+            value={confirmPass}
+            onChange={e => setConfirmPass(e.target.value)}
+            placeholder="Re-enter new password"
+            required
+            className="w-full text-sm px-3 py-2.5 pr-10 rounded-xl border border-neutral-200 bg-neutral-50 focus:outline-none focus:border-neutral-400 focus:bg-white transition-colors"
+          />
+          <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
+            {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {error && <p className="text-[12px] text-red-500 font-medium">{error}</p>}
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full py-2.5 rounded-xl bg-neutral-900 text-white text-sm font-bold hover:bg-neutral-700 transition-colors disabled:opacity-50"
+      >
+        {loading ? "Saving…" : "Save New Password"}
+      </button>
+    </form>
+  );
+}
+
 export default function SettingsPage() {
   const { user, logout } = useAuth();
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
 
   if (!user) return null;
+
+  function handlePasswordSuccess() {
+    setChangingPassword(false);
+    setPasswordChanged(true);
+    setTimeout(() => setPasswordChanged(false), 4000);
+  }
 
   return (
     <div className="max-w-xl mx-auto py-4">
@@ -33,12 +127,43 @@ export default function SettingsPage() {
             <p className="text-sm font-semibold text-neutral-800">{user.email}</p>
           </div>
           <div className="h-px bg-neutral-100" />
+
+          {/* Password change */}
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1">Password</p>
-            <p className="text-[12px] text-neutral-500">Contact us to change your password.</p>
-            <a href="mailto:tradiverse.x@gmail.com?subject=Password Change Request" className="text-[12px] font-medium text-neutral-900 hover:underline">
-              tradiverse.x@gmail.com
-            </a>
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Password</p>
+              {!changingPassword && !passwordChanged && (
+                <button
+                  onClick={() => setChangingPassword(true)}
+                  className="text-[11px] font-bold text-neutral-900 hover:underline transition-colors"
+                >
+                  Change
+                </button>
+              )}
+            </div>
+
+            {passwordChanged && (
+              <div className="flex items-center gap-1.5 text-[12px] font-medium text-green-600">
+                <Check className="w-3.5 h-3.5" />
+                Password updated successfully
+              </div>
+            )}
+
+            {!changingPassword && !passwordChanged && (
+              <p className="text-[12px] text-neutral-400">••••••••</p>
+            )}
+
+            {changingPassword && (
+              <>
+                <ChangePasswordForm onSuccess={handlePasswordSuccess} />
+                <button
+                  onClick={() => setChangingPassword(false)}
+                  className="mt-2 text-[11px] text-neutral-400 hover:text-neutral-600 transition-colors"
+                >
+                  Cancel
+                </button>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -53,9 +178,7 @@ export default function SettingsPage() {
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">Subscription Status</p>
             {user.isPremium ? (
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center text-[11px] font-bold px-2 py-1 bg-neutral-900 text-white rounded-full">Active — $29.99 / month</span>
-              </div>
+              <span className="inline-flex items-center text-[11px] font-bold px-2 py-1 bg-neutral-900 text-white rounded-full">Active — $29.99 / month</span>
             ) : (
               <div className="flex items-center justify-between">
                 <span className="text-sm text-neutral-500">No active subscription</span>
