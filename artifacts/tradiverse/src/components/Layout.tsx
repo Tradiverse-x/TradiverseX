@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, FileText, Menu, X, TrendingUp, ChevronRight, User, LogIn, Sparkles, Map, Zap } from "lucide-react";
+import { BookOpen, GraduationCap, Search, FileText, Menu, X, ChevronRight, User, LogIn, Sparkles, Map, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
+
+const LOGO_URL = `${import.meta.env.BASE_URL}logo.jpeg`;
 
 const navItems = [
   { href: "/", label: "Lessons", icon: BookOpen },
@@ -34,9 +36,7 @@ export default function Layout({ children }: LayoutProps) {
       <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-neutral-200 fixed top-0 left-0 h-full z-30 shadow-sm">
         {/* Logo */}
         <div className="flex items-center gap-2.5 px-6 py-5 border-b border-neutral-100">
-          <div className="w-8 h-8 bg-neutral-900 rounded-lg flex items-center justify-center shadow-sm">
-            <TrendingUp className="w-4 h-4 text-white" strokeWidth={2.5} />
-          </div>
+          <img src={LOGO_URL} alt="Tradiverse.X" className="w-8 h-8 rounded-lg object-cover shadow-sm" />
           <div>
             <span className="text-[16px] font-extrabold text-neutral-900 tracking-tight leading-none">Tradiverse</span>
             <span className="text-[16px] font-extrabold leading-none" style={{ color: "#D4A017" }}>.X</span>
@@ -181,9 +181,7 @@ export default function Layout({ children }: LayoutProps) {
       <header className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-neutral-200 shadow-sm">
         <div className="flex items-center justify-between px-4 h-14">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-neutral-900 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-white" strokeWidth={2.5} />
-            </div>
+            <img src={LOGO_URL} alt="Tradiverse.X" className="w-7 h-7 rounded-lg object-cover shadow-sm" />
             <div className="flex items-baseline">
               <span className="text-base font-extrabold text-neutral-900 tracking-tight leading-none">Tradiverse</span>
               <span className="text-base font-extrabold leading-none" style={{ color: "#D4A017" }}>.X</span>
