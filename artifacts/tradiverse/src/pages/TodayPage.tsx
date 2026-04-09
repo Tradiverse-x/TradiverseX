@@ -2,13 +2,48 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Flame, TrendingUp, BookOpen, CalendarDays, Target,
-  Play, ChevronRight, Monitor, Check
+  Play, ChevronRight, Monitor, Check, Lock, Zap
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
+import { useProToolsModal } from "@/context/ProToolsContext";
 import { lessons } from "@/data/lessons";
 import { startHerePath } from "@/data/startHerePath";
 import { cn } from "@/lib/utils";
+
+// ─── Mini calendar data ────────────────────────────────────────────────────────
+type CalDay = { pnl: number; trades: number };
+type CalData = Record<string, CalDay>;
+
+const CAL_SAMPLE: CalData = {
+  "2026-04-01": { pnl: 312.50, trades: 2 },
+  "2026-04-02": { pnl: -187.50, trades: 3 },
+  "2026-04-03": { pnl: 525.00, trades: 2 },
+  "2026-04-04": { pnl: 187.50, trades: 1 },
+  "2026-04-07": { pnl: 953.75, trades: 2 },
+  "2026-04-08": { pnl: 187.50, trades: 2 },
+  "2026-04-09": { pnl: 687.50, trades: 1 },
+  "2026-04-10": { pnl: -250.00, trades: 2 },
+  "2026-04-11": { pnl: 375.00, trades: 3 },
+  "2026-04-14": { pnl: -125.00, trades: 1 },
+  "2026-04-15": { pnl: 437.50, trades: 2 },
+  "2026-04-16": { pnl: 812.50, trades: 3 },
+};
+const CAL_DAYS = ["S","M","T","W","T","F","S"];
+const CAL_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function buildCalFromJournal(email: string): CalData {
+  try {
+    const trades = JSON.parse(localStorage.getItem(`tradiverse_journal_${email}`) ?? "[]") as Array<{ date: string; pnl: number }>;
+    const d: CalData = {};
+    trades.forEach(t => {
+      if (!d[t.date]) d[t.date] = { pnl: 0, trades: 0 };
+      d[t.date].pnl += t.pnl;
+      d[t.date].trades++;
+    });
+    return d;
+  } catch { return {}; }
+}
 
 // Flat ordered lesson list matching the Beginner Path sequence
 const pathLessonIds = startHerePath.flatMap(s => s.lessonIds);
@@ -129,8 +164,10 @@ const VISITED_KEY = "tradiverse_visited";
 export default function TodayPage() {
   const { user } = useAuth();
   const { completedLessons } = useProgress();
+  const { openModal } = useProToolsModal();
   const [, navigate] = useLocation();
   const [streak, setStreak] = useState(0);
+  const [calData, setCalData] = useState<CalData>(CAL_SAMPLE);
   const [stats, setStats] = useState({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null as string | null });
   const [selectedFocus, setSelectedFocus] = useState<string>(
     () => localStorage.getItem(FOCUS_KEY) ?? defaultFocus
@@ -159,7 +196,11 @@ export default function TodayPage() {
   useEffect(() => {
     if (!user) return;
     setStreak(updateStreak(user.email));
-    if (user.hasProTools) setStats(loadJournalStats(user.email));
+    if (user.hasProTools) {
+      setStats(loadJournalStats(user.email));
+      const live = buildCalFromJournal(user.email);
+      setCalData(Object.keys(live).length > 0 ? live : CAL_SAMPLE);
+    }
   }, [user?.email]);
 
   function pickFocus(f: string) {
@@ -470,6 +511,100 @@ export default function TodayPage() {
             </button>
           </div>
         </div>
+
+        {/* Mini Trading Calendar */}
+        {(() => {
+          const now = new Date();
+          const yr = now.getFullYear();
+          const mo = now.getMonth();
+          const firstDay = new Date(yr, mo, 1).getDay();
+          const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+          const todayStr = now.toISOString().split("T")[0];
+          const hasProTools = user?.hasProTools ?? false;
+
+          return (
+            <div className="rounded-2xl border border-neutral-200 bg-white overflow-hidden relative">
+              {/* Header */}
+              <div className="px-4 pt-4 pb-3 flex items-center justify-between">
+                <div>
+                  <p className="text-[15px] font-bold text-neutral-800 leading-none">Trading Calendar</p>
+                  <p className="text-[10px] text-neutral-400 mt-0.5">{CAL_MONTHS[mo]} {yr}</p>
+                </div>
+                <div className="flex items-center gap-1.5 text-[9px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(196,145,42,0.08)", color: GOLD }}>
+                  <Zap className="w-2.5 h-2.5" />
+                  Pro Tools
+                </div>
+              </div>
+
+              {/* Calendar grid — blurred when locked */}
+              <div className={cn("px-3 pb-4 relative", !hasProTools && "select-none")}>
+                {/* Day headers */}
+                <div className="grid grid-cols-7 mb-1">
+                  {CAL_DAYS.map((d, i) => (
+                    <div key={i} className="text-center text-[8px] font-bold text-neutral-400 py-0.5">{d}</div>
+                  ))}
+                </div>
+
+                {/* Day cells */}
+                <div className={cn("grid grid-cols-7 gap-0.5", !hasProTools && "blur-[3px] pointer-events-none")}>
+                  {Array(firstDay).fill(null).map((_, i) => <div key={`e${i}`} />)}
+                  {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
+                    const dateStr = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                    const d = calData[dateStr];
+                    const isToday = dateStr === todayStr;
+                    return (
+                      <div
+                        key={day}
+                        className={cn(
+                          "rounded-md h-7 flex flex-col items-center justify-center transition-all",
+                          d
+                            ? d.pnl >= 0
+                              ? "bg-neutral-900"
+                              : "bg-red-100"
+                            : "bg-neutral-50",
+                          isToday && !d && "ring-1 ring-neutral-400"
+                        )}
+                      >
+                        <span className={cn(
+                          "text-[9px] font-bold leading-none",
+                          d ? (d.pnl >= 0 ? "text-neutral-300" : "text-red-500") : "text-neutral-400"
+                        )}>{day}</span>
+                        {d && (
+                          <span className={cn("text-[7px] font-bold leading-none mt-0.5", d.pnl >= 0 ? "text-neutral-500" : "text-red-400")}>
+                            {d.pnl >= 0 ? "+" : ""}${Math.abs(d.pnl) >= 1000 ? `${(d.pnl / 1000).toFixed(1)}k` : Math.abs(d.pnl).toFixed(0)}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Legend */}
+                <div className={cn("flex items-center gap-3 mt-2 pt-2 border-t border-neutral-100", !hasProTools && "blur-[3px] pointer-events-none")}>
+                  <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-neutral-900" /><span className="text-[8px] text-neutral-400">Win</span></div>
+                  <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-red-100" /><span className="text-[8px] text-neutral-400">Loss</span></div>
+                  <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-neutral-100" /><span className="text-[8px] text-neutral-400">No trades</span></div>
+                </div>
+
+                {/* Lock overlay — click → modal */}
+                {!hasProTools && (
+                  <button
+                    onClick={openModal}
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/40 backdrop-blur-[1px] rounded-b-2xl transition-all hover:bg-white/55"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-neutral-900 flex items-center justify-center shadow-md">
+                      <Lock className="w-3.5 h-3.5 text-white" />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[11px] font-bold text-neutral-800">Unlock Pro Tools</p>
+                      <p className="text-[9px] text-neutral-500">$39.99 — Lifetime</p>
+                    </div>
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
       </div>
     </div>
