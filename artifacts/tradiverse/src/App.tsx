@@ -12,7 +12,6 @@ import LessonDetailPage from "@/pages/LessonDetailPage";
 import { LessonQuizPage, StandaloneQuizPage } from "@/pages/QuizPage";
 import GlossaryPage from "@/pages/GlossaryPage";
 import QuizzesPage from "@/pages/QuizzesPage";
-import ResourcesPage from "@/pages/ResourcesPage";
 import LoginPage from "@/pages/LoginPage";
 import SignUpPage from "@/pages/SignUpPage";
 import AccountPage from "@/pages/AccountPage";
@@ -51,7 +50,6 @@ function Router() {
             <Route path="/glossary" component={GlossaryPage} />
             <Route path="/quizzes/:id" component={StandaloneQuizPage} />
             <Route path="/quizzes" component={QuizzesPage} />
-            <Route path="/resources" component={ResourcesPage} />
             <Route path="/programs/combine/:lessonId" component={CombineLessonPage} />
             <Route path="/programs/combine" component={CombineProgramPage} />
             <Route path="/programs" component={ProgramsPage} />

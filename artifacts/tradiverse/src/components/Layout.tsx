@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, FileText, Menu, X, ChevronRight, User, LogIn, Sparkles, Map, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard } from "lucide-react";
+import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Map, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -12,7 +12,6 @@ const navItems = [
   { href: "/lessons", label: "Lessons", icon: BookOpen },
   { href: "/glossary", label: "Glossary", icon: Search },
   { href: "/quizzes", label: "Quizzes", icon: GraduationCap },
-  { href: "/resources", label: "Resources", icon: FileText },
 ];
 
 const toolItems = [
