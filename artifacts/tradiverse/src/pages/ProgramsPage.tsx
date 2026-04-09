@@ -170,7 +170,7 @@ export default function ProgramsPage() {
       <div className="mt-8 text-center max-w-2xl mx-auto">
         <div className="py-8 rounded-2xl" style={{ border: "1px dashed rgba(255,255,255,0.08)" }}>
           <p className="text-neutral-600 text-sm font-medium">More programs coming soon</p>
-          <p className="text-neutral-700 text-xs mt-1">Scalping Mastery · Options Foundations · Crypto Structure</p>
+          <p className="text-neutral-700 text-xs mt-1">Pre Market Edge</p>
         </div>
       </div>
     </div>
