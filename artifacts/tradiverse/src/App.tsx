@@ -33,6 +33,7 @@ import SettingsPage from "@/pages/SettingsPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import RefundPolicyPage from "@/pages/RefundPolicyPage";
+import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "pending";
 const queryClient = new QueryClient();
@@ -72,6 +73,11 @@ function Router() {
       </Route>
       <Route path="/signup">
         {user ? <Redirect to="/" /> : <SignUpPage />}
+      </Route>
+
+      {/* Forgot password — public */}
+      <Route path="/forgot-password">
+        {user ? <Redirect to="/" /> : <ForgotPasswordPage />}
       </Route>
 
       {/* Public legal pages — accessible to everyone */}

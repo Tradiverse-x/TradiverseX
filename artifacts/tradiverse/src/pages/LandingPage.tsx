@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
@@ -222,6 +222,15 @@ export default function LandingPage() {
               >
                 {mode === "login" ? "Don't have an account? Sign up" : "Already have an account? Log in"}
               </button>
+
+              {mode === "login" && (
+                <Link
+                  href="/forgot-password"
+                  className="text-[11px] text-neutral-500 hover:text-neutral-300 transition-colors"
+                >
+                  Forgot password?
+                </Link>
+              )}
             </form>
           </div>
         )}
