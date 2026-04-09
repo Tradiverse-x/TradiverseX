@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { X, Zap, BookMarked, CalendarDays, BarChart2, Target, Lock, CreditCard } from "lucide-react";
+import { STRIPE_LINKS } from "@/lib/stripeLinks";
 import { useEffect } from "react";
 
 const GOLD = "#D4A017";

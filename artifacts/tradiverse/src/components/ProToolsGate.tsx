@@ -1,6 +1,7 @@
 import { Link } from "wouter";
-import { Zap } from "lucide-react";
+import { Zap, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
+import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
 const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
@@ -8,11 +9,14 @@ const GOLD_LIGHT = "#F0C040";
 interface ProToolsGateProps {
   children: ReactNode;
   enabled: boolean;
+  isPremium?: boolean;
   featureName?: string;
 }
 
-export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
+export default function ProToolsGate({ children, enabled, isPremium = false }: ProToolsGateProps) {
   if (enabled) return <>{children}</>;
+
+  const isBundleOffer = isPremium;
 
   return (
     <div className="relative">
@@ -40,15 +44,27 @@ export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
             className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{ background: "rgba(212,160,23,0.15)", border: `1px solid rgba(212,160,23,0.35)` }}
           >
-            <Zap className="w-4 h-4" style={{ color: GOLD }} />
+            {isBundleOffer ? <Sparkles className="w-4 h-4" style={{ color: GOLD }} /> : <Zap className="w-4 h-4" style={{ color: GOLD }} />}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
-            <p className="text-[11px] leading-tight mt-0.5" style={{ color: GOLD }}>Unlock your full trading system</p>
-            <p className="text-[10px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
+            {isBundleOffer ? (
+              <>
+                <p className="text-sm font-bold text-white leading-tight">Complete your setup</p>
+                <p className="text-[11px] leading-tight mt-0.5" style={{ color: GOLD }}>Add Pro Tools for $39.99 — bundle offer for Premium members</p>
+                <p className="text-[10px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
+                <p className="text-[11px] leading-tight mt-0.5" style={{ color: GOLD }}>Unlock your full trading system</p>
+                <p className="text-[10px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
+              </>
+            )}
           </div>
-          <Link
-            href="/pro-tools"
+          <a
+            href={isBundleOffer ? STRIPE_LINKS.proToolsBundle : STRIPE_LINKS.proToolsFull}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex-shrink-0 text-xs font-bold rounded-xl px-4 py-2.5 transition-all whitespace-nowrap"
             style={{
               background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
@@ -57,8 +73,8 @@ export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
               boxShadow: `0 0 12px rgba(212,160,23,0.4)`,
             }}
           >
-            $49.99 — Lifetime
-          </Link>
+            {isBundleOffer ? "$39.99 — Member Rate" : "$49.99 — Lifetime"}
+          </a>
         </div>
       </div>
     </div>

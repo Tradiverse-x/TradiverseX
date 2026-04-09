@@ -151,7 +151,7 @@ export default function AnalyticsDashboardPage() {
         <p className="text-neutral-500 text-sm">Deep-dive metrics from your trading journal data.</p>
       </div>
 
-      <ProToolsGate enabled={hasProTools} featureName="analytics">
+      <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium} featureName="analytics">
         <AnalyticsContent trades={hasProTools ? trades : DEMO_TRADES} />
       </ProToolsGate>
     </div>

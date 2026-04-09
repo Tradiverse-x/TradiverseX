@@ -340,7 +340,7 @@ export default function TradingJournalPage() {
         <p className="text-neutral-500 text-sm">Session: 4:00 AM – 4:00 PM · Resets daily.</p>
       </div>
 
-      <ProToolsGate enabled={hasProTools}>
+      <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium}>
         <JournalContent
           trades={hasProTools ? trades : SAMPLE_TRADES}
           onAdd={handleAdd}

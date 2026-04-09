@@ -2,9 +2,10 @@ import { CheckCircle2, Sparkles, Zap, BookOpen, BarChart2, CalendarDays, Target,
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 
+import { STRIPE_LINKS } from "@/lib/stripeLinks";
+
 const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
-const STRIPE_PRO_TOOLS_LINK = "https://buy.stripe.com/protools_placeholder";
 
 const features = [
   { icon: BookOpen, title: "Trading Journal", desc: "Log every trade with price, direction, contracts, and notes. Build accountability and review your edge." },
@@ -121,10 +122,10 @@ export default function ProToolsPage() {
             ) : (
               <p className="text-center text-xs text-neutral-500">One-time payment. Yours forever. No subscription.</p>
             )}
-            <a href={STRIPE_PRO_TOOLS_LINK} target="_blank" rel="noopener noreferrer"
+            <a href={user?.isPremium ? STRIPE_LINKS.proToolsBundle : STRIPE_LINKS.proToolsFull} target="_blank" rel="noopener noreferrer"
               className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 transition-all"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
-              {user?.isPremium ? "Unlock Pro Tools — $39.99 (Member Rate)" : "Unlock Pro Tools — $49.99"}
+              {user?.isPremium ? "Add Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}
             </a>
             <div className="flex items-center justify-center gap-2 text-neutral-600 text-[11px]">
               <Lock className="w-3 h-3" />

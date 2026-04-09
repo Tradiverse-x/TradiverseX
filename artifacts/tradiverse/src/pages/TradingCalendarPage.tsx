@@ -163,7 +163,7 @@ export default function TradingCalendarPage() {
         <p className="text-neutral-500 text-sm">Visualize your P&L patterns by day, week, and month.</p>
       </div>
 
-      <ProToolsGate enabled={hasProTools} featureName="trading calendar">
+      <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium} featureName="trading calendar">
         <CalendarContent calData={hasProTools ? calData : SAMPLE_DATA} onDayClick={hasProTools ? () => {} : openModal} />
       </ProToolsGate>
     </div>

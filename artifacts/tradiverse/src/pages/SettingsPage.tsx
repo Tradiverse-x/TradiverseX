@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { User, CreditCard, Mail, Settings, Eye, EyeOff, Check } from "lucide-react";
+import { User, CreditCard, Mail, Settings, Eye, EyeOff, Check, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
 function ChangePasswordForm({ onSuccess }: { onSuccess: () => void }) {
   const { changePassword } = useAuth();
@@ -207,13 +208,44 @@ export default function SettingsPage() {
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1">Pro Tools</p>
             {user.hasProTools ? (
-              <span className="text-sm font-semibold text-neutral-800">Active — Lifetime Access</span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(212,160,23,0.1)", color: "#D4A017" }}>
+                <Sparkles className="w-3 h-3" /> Active — Lifetime Access
+              </span>
+            ) : user.isPremium ? (
+              <div className="rounded-xl border p-3" style={{ borderColor: "rgba(212,160,23,0.25)", background: "rgba(212,160,23,0.04)" }}>
+                <p className="text-[11px] font-bold mb-0.5" style={{ color: "#D4A017" }}>Bundle offer for Premium members</p>
+                <p className="text-[12px] text-neutral-600 mb-2">Add Pro Tools at your exclusive member rate — one-time, lifetime access.</p>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-sm font-extrabold text-neutral-900">$39.99</span>
+                    <span className="text-xs text-neutral-400 line-through">$49.99</span>
+                  </div>
+                  <a
+                    href={STRIPE_LINKS.proToolsBundle}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
+                    style={{ background: "rgba(212,160,23,0.12)", color: "#D4A017" }}
+                  >
+                    Unlock Pro Tools
+                  </a>
+                </div>
+              </div>
             ) : (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-500">Not activated</span>
-                <Link href="/pro-tools" className="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors" style={{ background: "rgba(212,160,23,0.1)", color: "#D4A017" }}>
+                <div>
+                  <span className="text-sm text-neutral-500">Not activated</span>
+                  <p className="text-[11px] text-neutral-400">$49.99 lifetime</p>
+                </div>
+                <a
+                  href={STRIPE_LINKS.proToolsFull}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
+                  style={{ background: "rgba(212,160,23,0.1)", color: "#D4A017" }}
+                >
                   Unlock
-                </Link>
+                </a>
               </div>
             )}
           </div>

@@ -1,3 +1,4 @@
+import React from "react";
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GoogleOAuthProvider } from "@react-oauth/google";
@@ -8,6 +9,7 @@ import { ProgressProvider } from "@/context/ProgressContext";
 import { ProToolsProvider, useProToolsModal } from "@/context/ProToolsContext";
 
 import ProToolsModal from "@/components/ProToolsModal";
+import PostSubscriptionModal from "@/components/PostSubscriptionModal";
 import Layout from "@/components/Layout";
 import LandingPage from "@/pages/LandingPage";
 import LessonsPage from "@/pages/LessonsPage";
@@ -41,6 +43,27 @@ const queryClient = new QueryClient();
 function GlobalModal() {
   const { isModalOpen, closeModal } = useProToolsModal();
   return <ProToolsModal isOpen={isModalOpen} onClose={closeModal} />;
+}
+
+function BundleUpsell() {
+  const { user } = useAuth();
+  const [show, setShow] = React.useState(false);
+  const [dismissed, setDismissed] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!user || dismissed) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("premium") === "true" && user.isPremium && !user.hasProTools) {
+      setShow(true);
+    }
+  }, [user, dismissed]);
+
+  if (!show) return null;
+  return (
+    <PostSubscriptionModal
+      onClose={() => { setShow(false); setDismissed(true); }}
+    />
+  );
 }
 
 function Router() {
@@ -141,6 +164,7 @@ function App() {
                   <Router />
                 </WouterRouter>
                 <GlobalModal />
+                <BundleUpsell />
                 <Toaster />
               </ProToolsProvider>
             </ProgressProvider>

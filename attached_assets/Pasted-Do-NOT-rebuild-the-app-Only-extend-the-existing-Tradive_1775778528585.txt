@@ -1,0 +1,228 @@
+Do NOT rebuild the app.
+
+Only extend the existing Tradiverse.X system.
+
+Implement a bundle discount flow for Pro Tools based on whether the user already has an active Premium subscription.
+
+Keep the current design, layout, branding, and navigation intact.
+
+---
+
+## GOAL
+
+Users should see different Pro Tools pricing based on account status:
+
+### If user is NOT subscribed to Tradiverse.X Premium:
+Show Pro Tools price as:
+$49.99 one-time
+
+### If user HAS an active Tradiverse.X Premium subscription:
+Show discounted Pro Tools price as:
+$39.99 one-time
+
+This discount should feel like a bundle offer inside the app, not like a coupon code.
+
+---
+
+## STRIPE LINKS
+
+Use separate Stripe payment links for each case.
+
+Create a config object or constants file with:
+
+const STRIPE_LINKS = {
+  premiumSubscription: "PASTE_PREMIUM_SUBSCRIPTION_LINK_HERE",
+  proToolsFull: "PASTE_PRO_TOOLS_49_LINK_HERE",
+  proToolsBundle: "PASTE_PRO_TOOLS_39_LINK_HERE"
+};
+
+Do not hardcode links all over the app. Keep them in one place for easy replacement later.
+
+---
+
+## USER ACCESS LOGIC
+
+Track these states separately:
+
+- isSubscribedPremium
+- hasProTools
+
+These should persist by account so when the user logs out and logs back in, the status remains.
+
+---
+
+## PRO TOOLS PRICING DISPLAY
+
+Wherever Pro Tools is shown (Journal, Calendar, Analytics, Pro upgrade bars, modals, upsell sections):
+
+### If user is NOT subscribed:
+Show:
+Unlock Tradiverse.X Pro Tools
+Price:
+$49.99 — Lifetime Access
+
+### If user IS subscribed but does NOT have Pro Tools:
+Show:
+Complete your setup
+Subtext:
+Add Pro Tools for $39.99 — one-time
+Optional helper text:
+Bundle offer for Premium members
+
+### If user already has Pro Tools:
+Hide upgrade prompts and allow full access.
+
+---
+
+## UPGRADE BUTTON BEHAVIOR
+
+### Non-subscribed user clicking Pro Tools upgrade:
+Redirect to:
+STRIPE_LINKS.proToolsFull
+
+### Subscribed Premium user clicking Pro Tools upgrade:
+Redirect to:
+STRIPE_LINKS.proToolsBundle
+
+Use same-tab redirect.
+
+Optional small loading state:
+Change button text to:
+"Redirecting..."
+
+---
+
+## POST-SUBSCRIPTION BUNDLE FLOW (IMPORTANT)
+
+After a user successfully subscribes to Tradiverse.X Premium, show a clean in-app upsell modal or banner.
+
+Trigger this when:
+- URL contains something like ?premium=true
+or
+- account status changes to subscribed and hasProTools is false
+
+---
+
+### MODAL CONTENT
+
+Title:
+Complete your Tradiverse.X setup
+
+Subtext:
+You now have Premium. Add Pro Tools for a discounted one-time price.
+
+Features:
+- Trading Journal
+- Calendar tracking
+- Analytics dashboard
+- Combine system
+
+Price:
+$39.99 — one-time
+
+Primary button:
+Add Pro Tools
+
+Secondary button:
+Not now
+
+Style:
+- clean
+- premium
+- consistent with existing app
+- use black/white with subtle gold accent if needed
+- not too flashy
+
+---
+
+## BUNDLE POSITIONING
+
+Do NOT present this as a cheap discount.
+
+Avoid:
+- giant “SAVE $10” banners
+- coupon code feel
+- aggressive sales language
+
+Instead use language like:
+- Complete your setup
+- Add Pro Tools for $39.99
+- Bundle offer for Premium members
+
+This should feel premium and intentional.
+
+---
+
+## AREAS TO UPDATE
+
+Update all relevant upgrade surfaces:
+
+- Journal upgrade bar
+- Calendar upgrade bar
+- Analytics upgrade bar
+- Pro Tools modal
+- Pricing page (if applicable)
+- Account / Settings billing section
+
+---
+
+## SETTINGS / ACCOUNT PAGE
+
+If user is subscribed but does not have Pro Tools:
+Show a section:
+
+Add Pro Tools
+One-time access for Premium members:
+$39.99
+
+Button:
+Unlock Pro Tools
+
+If user is not subscribed:
+Show:
+Pro Tools: $49.99 lifetime
+
+If user already has it:
+Show:
+Pro Tools Active
+
+---
+
+## SUCCESS MESSAGES
+
+After successful Pro Tools purchase:
+Show small banner:
+
+You now have Tradiverse.X Pro Tools.
+
+After successful Premium subscription:
+Show:
+Welcome to Tradiverse.X Premium.
+
+If both are active:
+Optionally show:
+You’ve unlocked the full Tradiverse.X system.
+
+---
+
+## IMPORTANT RULES
+
+- do NOT rebuild the app
+- do NOT change the existing UI system
+- do NOT remove current upgrade flows
+- only extend and refine them
+- keep logic clean and centralized
+
+---
+
+## RESULT
+
+Tradiverse.X should now support:
+
+- Premium subscription
+- Pro Tools standalone pricing
+- Bundle discount for Premium users
+- Separate Stripe links for each case
+- Smooth upsell flow after subscription
+
+This should feel like a polished SaaS upgrade path, not a hacked discount system.
