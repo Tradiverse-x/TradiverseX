@@ -234,37 +234,41 @@ export default function TodayPage() {
         </div>
 
         {/* Beginner Path card */}
-        <div className="rounded-2xl border bg-white overflow-hidden" style={{ borderColor: "rgba(196,145,42,0.25)" }}>
-          <div className="px-5 pt-4 pb-3">
-            <div className="flex items-center justify-between mb-1">
+        <div className="rounded-2xl border bg-white overflow-hidden" style={{ borderColor: "rgba(196,145,42,0.3)", boxShadow: "0 2px 16px rgba(196,145,42,0.08)" }}>
+          <div className="px-5 pt-5 pb-5">
+            {/* Header row */}
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Play className="w-3.5 h-3.5" style={{ color: GOLD }} />
-                <p className="text-sm font-bold text-neutral-800">Beginner Path</p>
+                <p className="text-sm font-bold text-neutral-800">Your Learning Path</p>
               </div>
-              <span className="text-[11px] font-bold" style={{ color: GOLD }}>{levelPct}% complete</span>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(196,145,42,0.1)", color: GOLD }}>{levelPct}% complete</span>
             </div>
             {/* Progress bar */}
-            <div className="h-1.5 w-full bg-neutral-100 rounded-full overflow-hidden mb-3">
-              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${levelPct}%`, background: `linear-gradient(90deg, ${GOLD}, #E8B44A)` }} />
+            <div className="h-2 w-full bg-neutral-100 rounded-full overflow-hidden mb-4">
+              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${levelPct || 2}%`, background: `linear-gradient(90deg, ${GOLD}, #E8B44A)` }} />
             </div>
-            {/* Next lesson */}
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-lg bg-neutral-50 border border-neutral-100 flex items-center justify-center flex-shrink-0">
-                <BookOpen className="w-3.5 h-3.5 text-neutral-500" />
+            {/* Next lesson row */}
+            <div className="flex items-center gap-3 bg-neutral-50 border border-neutral-100 rounded-xl px-3 py-3 mb-4">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(196,145,42,0.1)" }}>
+                <BookOpen className="w-4 h-4" style={{ color: GOLD }} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wide">Next Up</p>
-                <p className="text-[13px] font-bold text-neutral-800 truncate">{nextInLevel.title}</p>
+                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Next: {currentLevel} Path</p>
+                <p className="text-[14px] font-bold text-neutral-900 truncate">{nextInLevel.title}</p>
               </div>
             </div>
             {/* CTA */}
             <Link
               href="/start-here"
-              className="flex items-center justify-center gap-2 w-full text-sm font-bold rounded-xl py-2.5 transition-all"
-              style={{ background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`, color: "#1a0f00", boxShadow: `0 2px 10px rgba(196,145,42,0.2)` }}
+              className="flex items-center justify-center gap-2 w-full text-sm font-bold rounded-xl py-3.5 transition-all"
+              style={{ background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`, color: "#1a0f00", boxShadow: `0 4px 14px rgba(196,145,42,0.3)` }}
             >
-              Continue Learning <ChevronRight className="w-4 h-4" />
+              Continue Your Path <ChevronRight className="w-4 h-4" />
             </Link>
+            {levelPct === 100 && (
+              <p className="text-[11px] text-green-600 font-semibold text-center mt-2">{currentLevel} complete! 🎉</p>
+            )}
           </div>
         </div>
       </div>
@@ -370,47 +374,6 @@ export default function TodayPage() {
           </div>
         </div>
 
-        {/* Continue Your Path */}
-        <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-4">
-          <p className="text-sm font-bold text-neutral-800 mb-3">Continue Your Path</p>
-
-          {/* Level badge + progress */}
-          <div className="flex items-center justify-between mb-2">
-            <span
-              className="text-[10px] font-bold px-2 py-1 rounded-full"
-              style={{ background: GOLD_BG, color: GOLD }}
-            >
-              {currentLevel} Level
-            </span>
-            <span className="text-[11px] font-semibold text-neutral-500">{levelCompleted}/{levelLessons.length} complete</span>
-          </div>
-
-          <div className="h-2 rounded-full overflow-hidden mb-3" style={{ background: "#ede8e0" }}>
-            <div className="h-2 rounded-full transition-all duration-500" style={{ width: `${levelPct}%`, background: GOLD }} />
-          </div>
-
-          <p className="text-2xl font-extrabold text-neutral-900 leading-none mb-0.5">{levelPct}%</p>
-          <p className="text-[11px] text-neutral-400 mb-3">Complete</p>
-
-          {/* Next lesson */}
-          <div className="rounded-xl border border-neutral-100 bg-neutral-50 px-3 py-2.5 mb-3">
-            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Next</p>
-            <p className="text-[13px] font-semibold text-neutral-800 leading-tight truncate">{nextInLevel.title}</p>
-          </div>
-
-          {/* Continue Learning button */}
-          <Link
-            href="/start-here"
-            className="block w-full text-center text-[12px] font-bold rounded-xl py-2.5 transition-all"
-            style={{ background: GOLD, color: "#fff", boxShadow: "0 2px 8px rgba(196,145,42,0.25)" }}
-          >
-            Continue Learning →
-          </Link>
-
-          {levelPct === 100 && (
-            <p className="text-[11px] text-green-600 font-semibold text-center mt-2">{currentLevel} complete! 🎉</p>
-          )}
-        </div>
       </div>
     </div>
   );
