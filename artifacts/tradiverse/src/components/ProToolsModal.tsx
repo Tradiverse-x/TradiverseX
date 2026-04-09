@@ -82,9 +82,9 @@ export default function ProToolsModal({ isOpen, onClose }: Props) {
             className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 mb-2.5 transition-all"
             style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
           >
-            Unlock for $39.99 — Lifetime Access
+            Unlock for $49.99 — Lifetime Access
           </Link>
-          <p className="text-center text-[10px] text-neutral-700">Early access pricing · Normally $89.99</p>
+          <p className="text-center text-[10px] text-neutral-700">Early access pricing · Normally $99.99</p>
         </div>
       </div>
     </div>

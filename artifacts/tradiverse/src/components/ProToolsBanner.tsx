@@ -19,7 +19,7 @@ export default function ProToolsBanner() {
         className="flex-shrink-0 text-[11px] font-bold rounded-xl px-3 py-1.5 transition-all whitespace-nowrap"
         style={{ background: `linear-gradient(135deg, ${GOLD}, #F0C040)`, color: "#0a0a0a" }}
       >
-        $39.99 — Lifetime
+        $49.99 — Lifetime
       </Link>
     </div>
   );

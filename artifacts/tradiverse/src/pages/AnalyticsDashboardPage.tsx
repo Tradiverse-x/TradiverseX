@@ -6,6 +6,21 @@ import { cn } from "@/lib/utils";
 
 interface Trade { id: string; date: string; instrument: string; direction: string; pnl: number; }
 
+const TODAY = new Date().toISOString().split("T")[0];
+const DEMO_TRADES: Trade[] = [
+  { id: "s1", date: TODAY,         instrument: "MES", direction: "Long",  pnl: 191.25  },
+  { id: "s2", date: TODAY,         instrument: "ES",  direction: "Short", pnl: 762.50  },
+  { id: "s3", date: TODAY,         instrument: "MES", direction: "Long",  pnl: -75.00  },
+  { id: "s4", date: TODAY,         instrument: "MES", direction: "Short", pnl: 262.50  },
+  { id: "s5", date: TODAY,         instrument: "ES",  direction: "Long",  pnl: 687.50  },
+  { id: "s6", date: "2026-04-08",  instrument: "MES", direction: "Long",  pnl: 93.75   },
+  { id: "s7", date: "2026-04-08",  instrument: "NQ",  direction: "Short", pnl: 312.50  },
+  { id: "s8", date: "2026-04-07",  instrument: "ES",  direction: "Long",  pnl: 953.75  },
+  { id: "s9", date: "2026-04-04",  instrument: "MES", direction: "Short", pnl: 187.50  },
+  { id: "s10",date: "2026-04-03",  instrument: "ES",  direction: "Long",  pnl: -187.50 },
+  { id: "s11",date: "2026-04-03",  instrument: "MES", direction: "Short", pnl: 375.00  },
+  { id: "s12",date: "2026-04-02",  instrument: "NQ",  direction: "Long",  pnl: -125.00 },
+];
 
 function getJournalKey(email: string) { return `tradiverse_journal_${email}`; }
 
@@ -137,7 +152,7 @@ export default function AnalyticsDashboardPage() {
       </div>
 
       <ProToolsGate enabled={hasProTools} featureName="analytics">
-        <AnalyticsContent trades={trades} />
+        <AnalyticsContent trades={hasProTools ? trades : DEMO_TRADES} />
       </ProToolsGate>
     </div>
   );

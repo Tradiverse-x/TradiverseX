@@ -107,7 +107,7 @@ export default function AccountPage() {
           {user.hasProTools ? (
             <p className="text-[10px] mt-1.5" style={{ color: "#aaa" }}>Journal · Calendar · Analytics · Combine Program</p>
           ) : (
-            <p className="text-[10px] text-neutral-400 mt-1.5">Journal, calendar, analytics & combine — $39.99 one-time</p>
+            <p className="text-[10px] text-neutral-400 mt-1.5">Journal, calendar, analytics & combine — $49.99 one-time</p>
           )}
         </div>
       </div>
@@ -144,11 +144,11 @@ export default function AccountPage() {
       {!user.hasProTools && (
         <div className="rounded-2xl p-5 mb-4" style={{ background: "linear-gradient(135deg, #0d0d0d, #1a1a1a)", border: `1px solid rgba(212,160,23,0.25)` }}>
           <p className="text-sm font-bold text-white mb-1">Unlock Pro Tools</p>
-          <p className="text-xs text-neutral-400 mb-4">Journal, calendar, analytics & combine program — one-time $39.99 (normally $89.99).</p>
+          <p className="text-xs text-neutral-400 mb-4">Journal, calendar, analytics & combine program — one-time $49.99 (normally $99.99).</p>
           <Link href="/pro-tools" className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-xl py-2.5 transition-all"
             style={{ background: `linear-gradient(135deg, ${GOLD}, #F0C040)`, color: "#0a0a0a" }}>
             <Zap className="w-4 h-4" />
-            Unlock Pro Tools — $39.99
+            Unlock Pro Tools — $49.99
           </Link>
         </div>
       )}

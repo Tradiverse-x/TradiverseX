@@ -64,8 +64,8 @@ export default function ProToolsPage() {
           <div>
             <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: GOLD }}>Pro Tools — Early Access</p>
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold text-white">$39.99</span>
-              <span className="text-neutral-600 text-sm line-through">$89.99</span>
+              <span className="text-4xl font-extrabold text-white">$49.99</span>
+              <span className="text-neutral-600 text-sm line-through">$99.99</span>
             </div>
             <p className="text-xs text-neutral-600 mt-0.5">One-time payment · Lifetime access · No subscription</p>
           </div>
@@ -96,7 +96,7 @@ export default function ProToolsPage() {
             <a href={STRIPE_PRO_TOOLS_LINK} target="_blank" rel="noopener noreferrer"
               className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 transition-all"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
-              Unlock Pro Tools — $39.99
+              Unlock Pro Tools — $49.99
             </a>
             <p className="text-center text-xs text-neutral-600 flex items-center justify-center gap-1">
               <Lock className="w-3 h-3" /> Secure payment via Stripe
@@ -122,7 +122,7 @@ export default function ProToolsPage() {
       <div className="bg-neutral-50 rounded-2xl border border-neutral-200 p-5 text-center">
         <p className="text-xs text-neutral-500 mb-1">Most traders pay <strong className="text-neutral-700">$30–$100/month</strong> for tools like this.</p>
         <p className="text-sm font-bold text-neutral-900">Pro Tools — one payment, yours forever.</p>
-        <p className="text-xs text-neutral-400 mt-1">Early access pricing: <strong>$39.99</strong> (normally $89.99)</p>
+        <p className="text-xs text-neutral-400 mt-1">Early access pricing: <strong>$49.99</strong> (normally $99.99)</p>
       </div>
     </div>
   );

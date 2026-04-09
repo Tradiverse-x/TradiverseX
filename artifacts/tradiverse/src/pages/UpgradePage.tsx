@@ -124,7 +124,7 @@ export default function UpgradePage() {
       <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5 text-center">
         <p className="text-xs font-semibold text-neutral-500 mb-1">Want the full trading toolkit too?</p>
         <p className="text-sm font-bold text-neutral-900 mb-1">Tradiverse.X Pro Tools</p>
-        <p className="text-xs text-neutral-500 mb-3">Journal · Calendar · Analytics · Combine Program — one-time $39.99</p>
+        <p className="text-xs text-neutral-500 mb-3">Journal · Calendar · Analytics · Combine Program — one-time $49.99</p>
         <Link href="/pro-tools" className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-900 border border-neutral-200 rounded-xl px-4 py-2 hover:bg-neutral-50 transition-colors">
           Learn About Pro Tools <ArrowRight className="w-3.5 h-3.5" />
         </Link>

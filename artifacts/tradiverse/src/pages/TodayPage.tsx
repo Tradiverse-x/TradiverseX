@@ -582,7 +582,7 @@ export default function TodayPage() {
                     </div>
                     <div className="text-center">
                       <p className="text-[11px] font-bold text-neutral-800">Unlock Pro Tools</p>
-                      <p className="text-[9px] text-neutral-500">$39.99 — Lifetime</p>
+                      <p className="text-[9px] text-neutral-500">$49.99 — Lifetime</p>
                     </div>
                   </button>
                 )}

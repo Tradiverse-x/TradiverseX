@@ -145,7 +145,7 @@ export default function CombineLessonPage() {
           </div>
           <h2 className="text-xl font-bold text-white mb-2">{lesson.title}</h2>
           <p className="text-sm text-neutral-500 mb-6">{lesson.description}</p>
-          <p className="text-xs text-neutral-600 mb-6">The Pass Your Combine program is part of Tradiverse.X Pro Tools — one-time $39.99</p>
+          <p className="text-xs text-neutral-600 mb-6">The Pass Your Combine program is part of Tradiverse.X Pro Tools — one-time $49.99</p>
           {!user ? (
             <div className="flex gap-3 justify-center">
               <Link href="/login" className="px-5 py-2.5 rounded-xl text-sm font-semibold" style={{ background: "rgba(255,255,255,0.06)", color: "#ccc", border: "1px solid rgba(255,255,255,0.1)" }}>Log In</Link>
@@ -153,7 +153,7 @@ export default function CombineLessonPage() {
             </div>
           ) : (
             <Link href="/pro-tools" className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold" style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
-              Unlock Pro Tools — $39.99
+              Unlock Pro Tools — $49.99
             </Link>
           )}
         </div>

@@ -16,33 +16,36 @@ export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
 
   return (
     <div className="relative">
-      {/* Full content visible, no dimming */}
-      <div className="select-none pointer-events-none">
+      {/* Faded / blurred preview */}
+      <div
+        className="select-none pointer-events-none"
+        style={{ opacity: 0.35, filter: "blur(2px)", userSelect: "none" }}
+      >
         {children}
       </div>
 
-      {/* Sticky upgrade bar */}
+      {/* Sticky upgrade bar — always sharp */}
       <div
         className="sticky bottom-4 left-0 right-0 mx-auto mt-4 z-20 rounded-2xl overflow-hidden"
         style={{
           maxWidth: 520,
           background: "linear-gradient(135deg, #111 0%, #1a1a1a 100%)",
-          border: `1px solid rgba(212,160,23,0.35)`,
-          boxShadow: `0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px rgba(212,160,23,0.08)`,
+          border: `1px solid rgba(212,160,23,0.45)`,
+          boxShadow: `0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,160,23,0.12), 0 0 20px rgba(212,160,23,0.08)`,
         }}
       >
         <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
         <div className="flex items-center gap-4 px-5 py-4">
           <div
             className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: "rgba(212,160,23,0.12)", border: `1px solid rgba(212,160,23,0.25)` }}
+            style={{ background: "rgba(212,160,23,0.15)", border: `1px solid rgba(212,160,23,0.35)` }}
           >
             <Zap className="w-4 h-4" style={{ color: GOLD }} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
             <p className="text-[11px] leading-tight mt-0.5" style={{ color: GOLD }}>Unlock your full trading system</p>
-            <p className="text-[10px] text-neutral-600 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
+            <p className="text-[10px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
           </div>
           <Link
             href="/pro-tools"
@@ -51,9 +54,10 @@ export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
               background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
               color: "#0a0a0a",
               pointerEvents: "auto",
+              boxShadow: `0 0 12px rgba(212,160,23,0.4)`,
             }}
           >
-            $39.99 — Lifetime
+            $49.99 — Lifetime
           </Link>
         </div>
       </div>
