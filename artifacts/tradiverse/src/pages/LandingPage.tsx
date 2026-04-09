@@ -13,7 +13,7 @@ type Mode = "login" | "signup" | null;
 const GOOGLE_ENABLED = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export default function LandingPage() {
-  const { login, signup, loginWithGoogle } = useAuth();
+  const { login, signup, loginWithGoogle, quickLogin } = useAuth();
   const [, navigate] = useLocation();
   const [mode, setMode] = useState<Mode>(null);
   const [email, setEmail] = useState("");
@@ -146,6 +146,14 @@ export default function LandingPage() {
               }}
             >
               Log In
+            </button>
+
+            {/* Demo access */}
+            <button
+              onClick={() => { quickLogin(); navigate("/"); }}
+              className="w-full py-2.5 text-[12px] font-medium text-neutral-500 hover:text-neutral-300 transition-colors"
+            >
+              Continue with demo access →
             </button>
           </div>
         )}
