@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Lock, Sparkles, Zap } from "lucide-react";
+import { Lock, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 
 const GOLD = "#D4A017";
@@ -8,41 +8,51 @@ const GOLD_LIGHT = "#F0C040";
 interface ProToolsGateProps {
   children: ReactNode;
   enabled: boolean;
-  featureName?: string;
 }
 
-export default function ProToolsGate({ children, enabled, featureName }: ProToolsGateProps) {
+export default function ProToolsGate({ children, enabled }: ProToolsGateProps) {
   if (enabled) return <>{children}</>;
 
   return (
-    <div className="relative rounded-2xl overflow-hidden">
-      <div className="select-none pointer-events-none" style={{ filter: "blur(5px)", opacity: 0.4 }}>
+    <div className="relative">
+      {/* Full content visible, interaction disabled */}
+      <div className="select-none pointer-events-none opacity-60">
         {children}
       </div>
-      <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(10,10,10,0.75)", backdropFilter: "blur(2px)" }}>
-        <div className="text-center px-6 py-8 max-w-sm mx-auto">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(212,160,23,0.12)", border: `1px solid rgba(212,160,23,0.3)` }}>
-            <Lock className="w-7 h-7" style={{ color: GOLD }} />
+
+      {/* Subtle sticky overlay at bottom */}
+      <div
+        className="sticky bottom-4 left-0 right-0 mx-auto mt-4 z-20 rounded-2xl overflow-hidden"
+        style={{
+          maxWidth: 480,
+          background: "linear-gradient(135deg, #111 0%, #1a1a1a 100%)",
+          border: `1px solid rgba(212,160,23,0.35)`,
+          boxShadow: `0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,160,23,0.1)`,
+        }}
+      >
+        <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
+        <div className="flex items-center gap-4 px-5 py-4">
+          <div
+            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            style={{ background: "rgba(212,160,23,0.1)", border: `1px solid rgba(212,160,23,0.25)` }}
+          >
+            <Lock className="w-5 h-5" style={{ color: GOLD }} />
           </div>
-          <div className="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full mb-3" style={{ background: "rgba(212,160,23,0.1)", color: GOLD, border: `1px solid rgba(212,160,23,0.2)` }}>
-            <Zap className="w-3 h-3" />
-            Pro Tools Required
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
+            <p className="text-[11px] text-neutral-500 mt-0.5 leading-tight">Trading journal, analytics, calendar & combine system</p>
           </div>
-          <h3 className="text-lg font-extrabold text-white mb-2">
-            Unlock Tradiverse.X Pro Tools
-          </h3>
-          <p className="text-sm text-neutral-400 mb-5 leading-relaxed">
-            Access your trading journal, analytics{featureName ? `, ${featureName},` : ","} and combine system.
-          </p>
           <Link
             href="/pro-tools"
-            className="inline-flex items-center justify-center gap-2 font-bold text-sm rounded-2xl px-6 py-3 transition-all w-full"
-            style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
+            className="flex-shrink-0 text-xs font-bold rounded-xl px-4 py-2.5 transition-all whitespace-nowrap"
+            style={{
+              background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
+              color: "#0a0a0a",
+              pointerEvents: "auto",
+            }}
           >
-            <Sparkles className="w-4 h-4" />
-            Unlock for $39.99 — Lifetime Access
+            $39.99 — Lifetime
           </Link>
-          <p className="text-[10px] text-neutral-600 mt-3">Early access pricing · Normally $89.99</p>
         </div>
       </div>
     </div>
