@@ -1,0 +1,158 @@
+Do NOT redesign the app.
+
+Create a minimal, premium landing/auth entry experience while preserving the existing Tradiverse.X luxury design language.
+
+---
+
+## GOAL
+
+- Clean white landing page
+- Luxury feel (consistent with app)
+- Force account creation before accessing platform
+- Still allow existing users to log in easily
+- Maintain brand identity (gold accents, clean typography)
+
+---
+
+## LANDING PAGE ("/")
+
+### BACKGROUND
+- pure white background
+
+---
+
+## CENTERED CONTENT
+
+Vertically + horizontally centered layout
+
+---
+
+## LOGO
+
+- Place Tradiverse.X logo at top center
+- Use provided gold logo on white background
+- Keep gold shine and premium feel
+- Proper spacing below logo
+
+---
+
+## HEADLINE
+
+"Learn trading the right way—finally."
+
+Style:
+- black text
+- bold
+- large size
+- tight letter spacing
+- modern luxury font feel
+
+---
+
+## SUBTEXT
+
+"Structured. Visual. No confusion."
+
+Style:
+- soft gray
+- clean spacing
+
+---
+
+## BUTTONS
+
+### PRIMARY (GOLD)
+
+"Create Account"
+
+- gold background
+- black text
+- slightly rounded
+- premium hover (slight lift + glow)
+
+---
+
+### SECONDARY
+
+"Log In"
+
+- black text OR subtle outline
+- minimal design
+
+---
+
+## ACCESS CONTROL
+
+### IF NOT LOGGED IN:
+
+User can ONLY see:
+- landing page
+
+Attempting to access:
+- dashboard
+- lessons
+- tools
+
+→ redirect to landing page OR auth modal
+
+---
+
+### IF LOGGED IN:
+
+Allow full access to app
+
+---
+
+## AUTH FLOW
+
+Clicking:
+
+- "Create Account" → opens signup form
+- "Log In" → opens login form
+
+---
+
+## AUTH MODAL / PAGE
+
+Clean, premium, minimal:
+
+Fields:
+- Email
+- Password
+
+Buttons:
+- Create Account
+- Log In
+
+Small text:
+"Start your structured trading journey."
+
+---
+
+## IMPORTANT UX
+
+- Do NOT block login for existing users
+- Must always allow returning users to access app
+
+---
+
+## STYLE RULES
+
+- maintain gold accents (buttons only)
+- keep everything clean and minimal
+- no clutter, no extra sections
+- match app’s luxury feel
+
+---
+
+## RESULT
+
+Landing page should feel:
+- premium
+- focused
+- intentional
+- high-end SaaS
+
+Users should:
+→ create account quickly  
+→ or log in and enter app immediately

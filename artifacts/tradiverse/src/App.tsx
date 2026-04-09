@@ -1,12 +1,13 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ProgressProvider } from "@/context/ProgressContext";
 import { ProToolsProvider, useProToolsModal } from "@/context/ProToolsContext";
 import ProToolsModal from "@/components/ProToolsModal";
 import Layout from "@/components/Layout";
+import LandingPage from "@/pages/LandingPage";
 import LessonsPage from "@/pages/LessonsPage";
 import LessonDetailPage from "@/pages/LessonDetailPage";
 import { LessonQuizPage, StandaloneQuizPage } from "@/pages/QuizPage";
@@ -35,38 +36,69 @@ function GlobalModal() {
 }
 
 function Router() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-neutral-200 border-t-neutral-900 rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <Switch>
-      <Route path="/login" component={LoginPage} />
-      <Route path="/signup" component={SignUpPage} />
+      {/* Root: landing for guests, Today for logged-in users */}
+      <Route path="/">
+        {user ? (
+          <Layout>
+            <TodayPage />
+          </Layout>
+        ) : (
+          <LandingPage />
+        )}
+      </Route>
+
+      {/* Legacy auth pages — redirect away if already logged in */}
+      <Route path="/login">
+        {user ? <Redirect to="/" /> : <LoginPage />}
+      </Route>
+      <Route path="/signup">
+        {user ? <Redirect to="/" /> : <SignUpPage />}
+      </Route>
+
+      {/* All other routes require auth */}
       <Route>
-        <Layout>
-          <Switch>
-            <Route path="/" component={TodayPage} />
-            <Route path="/lessons" component={LessonsPage} />
-            <Route path="/start-here" component={StartHerePage} />
-            <Route path="/lessons/:id/quiz" component={LessonQuizPage} />
-            <Route path="/lessons/:id" component={LessonDetailPage} />
-            <Route path="/glossary" component={GlossaryPage} />
-            <Route path="/quizzes/:id" component={StandaloneQuizPage} />
-            <Route path="/quizzes" component={QuizzesPage} />
-            <Route path="/programs/combine/:lessonId" component={CombineLessonPage} />
-            <Route path="/programs/combine" component={CombineProgramPage} />
-            <Route path="/programs" component={ProgramsPage} />
-            <Route path="/journal" component={TradingJournalPage} />
-            <Route path="/calendar" component={TradingCalendarPage} />
-            <Route path="/analytics" component={AnalyticsDashboardPage} />
-            <Route path="/pro-tools" component={ProToolsPage} />
-            <Route path="/account" component={AccountPage} />
-            <Route path="/upgrade" component={UpgradePage} />
-            <Route path="/payment-success" component={PaymentSuccessPage} />
-            <Route>
-              <div className="text-center py-16">
-                <p className="text-neutral-500">Page not found.</p>
-              </div>
-            </Route>
-          </Switch>
-        </Layout>
+        {user ? (
+          <Layout>
+            <Switch>
+              <Route path="/lessons" component={LessonsPage} />
+              <Route path="/start-here" component={StartHerePage} />
+              <Route path="/lessons/:id/quiz" component={LessonQuizPage} />
+              <Route path="/lessons/:id" component={LessonDetailPage} />
+              <Route path="/glossary" component={GlossaryPage} />
+              <Route path="/quizzes/:id" component={StandaloneQuizPage} />
+              <Route path="/quizzes" component={QuizzesPage} />
+              <Route path="/programs/combine/:lessonId" component={CombineLessonPage} />
+              <Route path="/programs/combine" component={CombineProgramPage} />
+              <Route path="/programs" component={ProgramsPage} />
+              <Route path="/journal" component={TradingJournalPage} />
+              <Route path="/calendar" component={TradingCalendarPage} />
+              <Route path="/analytics" component={AnalyticsDashboardPage} />
+              <Route path="/pro-tools" component={ProToolsPage} />
+              <Route path="/account" component={AccountPage} />
+              <Route path="/upgrade" component={UpgradePage} />
+              <Route path="/payment-success" component={PaymentSuccessPage} />
+              <Route>
+                <div className="text-center py-16">
+                  <p className="text-neutral-500">Page not found.</p>
+                </div>
+              </Route>
+            </Switch>
+          </Layout>
+        ) : (
+          <Redirect to="/" />
+        )}
       </Route>
     </Switch>
   );
