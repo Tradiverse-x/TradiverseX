@@ -33,6 +33,10 @@ export default function StartHerePage() {
   return (
     <div>
       <div className="mb-7">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-800 transition-colors mb-4">
+          <ChevronRight className="w-4 h-4 rotate-180" />
+          Back to Today
+        </Link>
         <div className="flex items-center gap-2 text-neutral-500 text-sm font-medium mb-2">
           <Map className="w-4 h-4" />
           <span>Learning Path</span>
