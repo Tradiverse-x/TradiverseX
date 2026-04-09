@@ -50,12 +50,12 @@ export default function LandingPage() {
       <img
         src={LOGO_URL}
         alt="Tradiverse.X"
-        className="w-[520px] sm:w-[640px] mb-3 select-none"
+        className="w-[520px] sm:w-[640px] select-none"
         draggable={false}
       />
 
-      {/* Centered card — same max-w-sm as before */}
-      <div className="w-full max-w-sm flex flex-col items-center text-center">
+      {/* Centered card — pulled up to close the image's internal whitespace */}
+      <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-100px]">
 
         {/* Headline */}
         <h1 className="text-[28px] sm:text-[34px] font-black text-neutral-950 tracking-tight leading-tight mb-3">
