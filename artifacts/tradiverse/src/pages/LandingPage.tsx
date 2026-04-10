@@ -370,7 +370,7 @@ export default function LandingPage() {
 
         {/* Auth form */}
         {mode && (
-          <div className="w-full">
+          <div className="w-full rounded-2xl p-5" style={{ background: "rgba(10,10,12,0.92)", border: "1px solid #222", backdropFilter: "blur(8px)" }}>
             <div className="relative flex items-center justify-center mb-6">
               <p className="text-[13px] font-medium text-center" style={{ color: "#888" }}>
                 {mode === "signup" ? "Start your structured trading journey." : "Welcome back."}
