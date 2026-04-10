@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 
-const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v2.png`;
+const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v3.png`;
 const GOLD = "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)";
 const SILVER = "linear-gradient(135deg, #e8e8e8 0%, #c0c0c0 30%, #909090 65%, #606060 100%)";
 
