@@ -1,4 +1,3 @@
-import { Link } from "wouter";
 import { X, Zap, BookMarked, CalendarDays, BarChart2, Target, Lock, CreditCard } from "lucide-react";
 import { STRIPE_LINKS } from "@/lib/stripeLinks";
 import { useEffect } from "react";
@@ -82,14 +81,16 @@ export default function ProToolsModal({ isOpen, onClose }: Props) {
           </p>
 
           {/* CTA */}
-          <Link
-            href="/pro-tools"
+          <a
+            href={STRIPE_LINKS.proFull}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={onClose}
             className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 mb-2.5 transition-all"
             style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
           >
             Unlock for $49.99 — Lifetime Access
-          </Link>
+          </a>
 
           {/* Trust block */}
           <div className="flex flex-col items-center gap-1">
