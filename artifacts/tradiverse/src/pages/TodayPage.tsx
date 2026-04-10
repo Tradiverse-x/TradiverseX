@@ -192,14 +192,18 @@ export default function TodayPage() {
   const [watchlist, setWatchlist] = useState<string[]>(DEFAULT_TICKERS);
   const [quotes, setQuotes] = useState<PriceQuote[]>([]);
   const [pricesLoading, setPricesLoading] = useState(true);
+  const [lastFetchedAt, setLastFetchedAt] = useState<Date | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const fetchPrices = useCallback((tickers: string[]) => {
-    setPricesLoading(true);
-    fetch(`/api/prices?symbols=${tickers.join(",")}`)
+    const bust = Date.now();
+    fetch(`/api/prices?symbols=${tickers.join(",")}&_t=${bust}`, { cache: "no-store" })
       .then(r => r.json())
-      .then(d => { if (d.quotes) setQuotes(d.quotes); })
+      .then(d => {
+        if (d.quotes) setQuotes(d.quotes);
+        setLastFetchedAt(new Date());
+      })
       .catch(() => {})
       .finally(() => setPricesLoading(false));
   }, []);
@@ -328,10 +332,24 @@ export default function TodayPage() {
         <div className="flex items-center gap-2 min-w-0">
           <TrendingUp className="w-3.5 h-3.5 text-neutral-500 flex-shrink-0" />
           <span className="text-[13px] font-bold text-neutral-800">Live Prices</span>
-          <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full flex-shrink-0">REAL-TIME</span>
-          {quotes.length > 0 && (
+          {quotes.length > 0 ? (() => {
+            const ms = quotes[0].marketState?.toUpperCase() ?? "REGULAR";
+            const isLive = ms === "REGULAR";
+            return (
+              <span className={cn(
+                "text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0",
+                isLive ? "text-emerald-600 bg-emerald-50 border border-emerald-100"
+                       : "text-amber-600 bg-amber-50 border border-amber-100"
+              )}>
+                {isLive ? "LIVE" : ms === "PRE" ? "PRE-MARKET" : ms === "POST" ? "AFTER-HOURS" : "MARKET CLOSED"}
+              </span>
+            );
+          })() : (
+            <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full flex-shrink-0">LIVE</span>
+          )}
+          {lastFetchedAt && (
             <span className="text-[9px] text-neutral-400 truncate hidden xs:inline">
-              as of {new Date(quotes[0].asOf).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" })}
+              refreshed {lastFetchedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
             </span>
           )}
         </div>

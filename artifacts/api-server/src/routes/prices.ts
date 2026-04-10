@@ -74,7 +74,9 @@ router.get("/", async (req, res) => {
     const results = await Promise.all(symbols.map(fetchQuote));
     const quotes = results.filter(Boolean);
 
-    res.json({ quotes });
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.set("Pragma", "no-cache");
+    res.json({ quotes, fetchedAt: Date.now() });
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch prices" });
   }
