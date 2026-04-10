@@ -1,7 +1,6 @@
 import { Link } from "wouter";
 import { Lock, Sparkles, ArrowRight, Target, TrendingUp, Shield, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { goToCheckout } from "@/lib/stripeLinks";
 
 interface Program {
   id: string;
@@ -141,23 +140,19 @@ export default function ProgramsPage() {
                         <Link href="/login" className="flex-1 flex items-center justify-center text-sm font-semibold rounded-2xl py-3 transition-colors" style={{ background: "rgba(255,255,255,0.06)", color: "#ccc", border: "1px solid rgba(255,255,255,0.1)" }}>
                           Log In
                         </Link>
-                        <button
-                          onClick={() => goToCheckout("pro", false)}
-                          className="flex-1 flex items-center justify-center gap-2 text-sm font-bold rounded-2xl py-3 transition-all"
-                          style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
-                        >
+                        <Link href="/pro-tools" className="flex-1 flex items-center justify-center gap-2 text-sm font-bold rounded-2xl py-3 transition-all" style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
                           <Zap className="w-4 h-4" /> Unlock
-                        </button>
+                        </Link>
                       </div>
                     ) : (
-                      <button
-                        onClick={() => goToCheckout("pro", user?.isPremium ?? false)}
+                      <Link
+                        href="/pro-tools"
                         className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-2xl py-3.5 transition-all"
                         style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
                       >
                         <Zap className="w-4 h-4" />
                         {user?.isPremium ? "Add Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}
-                      </button>
+                      </Link>
                     )}
                     <Link
                       href="/programs/combine"

@@ -4,7 +4,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
 import { ArrowLeft, CheckCircle2, Lock, Clock, ChevronRight, Sparkles, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { goToCheckout } from "@/lib/stripeLinks";
 
 const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
@@ -142,14 +141,14 @@ export default function CombineProgramPage() {
           <p className="text-xs text-neutral-600 mb-4">
             {user?.isPremium ? "Bundle offer for Premium members — $39.99 one-time" : "Early access — $49.99 one-time (normally $99.99)"}
           </p>
-          <button
-            onClick={() => goToCheckout("pro", user?.isPremium ?? false)}
+          <Link
+            href="/pro-tools"
             className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-2xl py-3.5 transition-all"
             style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
           >
             <Sparkles className="w-4 h-4" />
             {user?.isPremium ? "Add Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}
-          </button>
+          </Link>
         </div>
       )}
     </div>
