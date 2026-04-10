@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, Link } from "wouter";
-import { User, LogOut, Sparkles, CheckCircle2, Crown, ArrowRight, Zap, Lock } from "lucide-react";
+import { User, LogOut, Sparkles, CheckCircle2, Crown, Zap, Lock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const GOLD = "#D4A017";
@@ -125,31 +125,6 @@ export default function AccountPage() {
               <span className="text-xs text-neutral-300">{item}</span>
             </div>
           ))}
-        </div>
-      )}
-
-      {/* Upgrade CTAs */}
-      {!user.isPremium && (
-        <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5 mb-4">
-          <p className="text-sm font-bold text-neutral-900 mb-1">Subscribe for full learning access</p>
-          <p className="text-xs text-neutral-500 mb-4">Unlock all 12 lessons, quizzes, and resources for $29.99/month.</p>
-          <Link href="/upgrade" className="flex items-center justify-center gap-2 w-full bg-neutral-900 hover:bg-neutral-700 text-white font-semibold text-sm rounded-xl py-2.5 transition-colors">
-            <Sparkles className="w-4 h-4" />
-            View Subscription Plans
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      )}
-
-      {!user.hasProTools && (
-        <div className="rounded-2xl p-5 mb-4" style={{ background: "linear-gradient(135deg, #0d0d0d, #1a1a1a)", border: `1px solid rgba(212,160,23,0.25)` }}>
-          <p className="text-sm font-bold text-white mb-1">Unlock Pro Tools</p>
-          <p className="text-xs text-neutral-400 mb-4">Journal, calendar, analytics & combine program — one-time $49.99 (normally $99.99).</p>
-          <Link href="/pro-tools" className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-xl py-2.5 transition-all"
-            style={{ background: `linear-gradient(135deg, ${GOLD}, #F0C040)`, color: "#0a0a0a" }}>
-            <Zap className="w-4 h-4" />
-            Unlock Pro Tools — $49.99
-          </Link>
         </div>
       )}
 
