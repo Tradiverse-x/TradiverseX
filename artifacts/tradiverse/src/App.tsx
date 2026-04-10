@@ -11,6 +11,7 @@ import { ProToolsProvider, useProToolsModal } from "@/context/ProToolsContext";
 import ProToolsModal from "@/components/ProToolsModal";
 import PostSubscriptionModal from "@/components/PostSubscriptionModal";
 import PremiumWelcomeModal from "@/components/PremiumWelcomeModal";
+import ProToolsWelcomeModal from "@/components/ProToolsWelcomeModal";
 import Layout from "@/components/Layout";
 import LandingPage from "@/pages/LandingPage";
 import LessonsPage from "@/pages/LessonsPage";
@@ -95,14 +96,7 @@ function PostPurchaseHandler() {
     return <PostSubscriptionModal onClose={() => setStep(null)} />;
   }
   if (step === "pro") {
-    return (
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-neutral-900 text-white text-[13px] font-semibold px-5 py-3 rounded-2xl shadow-xl"
-        style={{ animation: "premiumSlideUp 200ms ease-out" }}>
-        <span style={{ color: "#D4A017" }}>⚡</span>
-        Pro Tools activated — full access unlocked.
-        <button onClick={() => setStep(null)} className="ml-2 text-neutral-500 hover:text-neutral-300 text-xs">✕</button>
-      </div>
-    );
+    return <ProToolsWelcomeModal onClose={() => setStep(null)} />;
   }
   return null;
 }
