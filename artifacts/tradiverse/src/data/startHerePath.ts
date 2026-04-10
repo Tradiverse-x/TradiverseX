@@ -11,8 +11,8 @@ export const startHerePath: StartHereStep[] = [
   {
     step: 1,
     title: "Foundations",
-    description: "Learn the language of the market — charts, candles, and price levels.",
-    lessonIds: ["basic-chart-analysis", "rsi-indicator", "support-and-resistance", "volume-analysis"],
+    description: "Learn the language of the market — charts, candles, price levels, and risk management.",
+    lessonIds: ["basic-chart-analysis", "rsi-indicator", "support-and-resistance", "volume-analysis", "risk-management"],
   },
   {
     step: 2,
@@ -22,18 +22,12 @@ export const startHerePath: StartHereStep[] = [
   },
   {
     step: 3,
-    title: "Risk Management",
-    description: "Before you trade, master the rules that protect your capital.",
-    lessonIds: ["risk-management"],
-  },
-  {
-    step: 4,
     title: "Technical Tools",
     description: "Add powerful indicators to your analysis toolkit.",
     lessonIds: ["moving-averages", "macd"],
   },
   {
-    step: 5,
+    step: 4,
     title: "Advanced Concepts",
     description: "Elevate your edge with advanced techniques used by professional traders.",
     lessonIds: ["bollinger-bands", "fibonacci-retracement", "price-action-trading"],

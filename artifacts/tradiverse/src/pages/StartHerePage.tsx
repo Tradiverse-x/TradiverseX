@@ -6,11 +6,18 @@ import { useAuth } from "@/context/AuthContext";
 import { isLessonFree } from "@/data/access";
 import { cn } from "@/lib/utils";
 import DifficultyBadge from "@/components/DifficultyBadge";
+import { lessons } from "@/data/lessons";
 
 export default function StartHerePage() {
   const { completedLessons, isLessonComplete } = useProgress();
   const { user } = useAuth();
   const [, navigate] = useLocation();
+
+  const beginnerLessons = lessons.filter(l => l.difficulty === "Beginner");
+  const intermediateLessons = lessons.filter(l => l.difficulty === "Intermediate");
+  const beginnerDone = beginnerLessons.length > 0 && beginnerLessons.every(l => completedLessons.includes(l.id));
+  const intermediateDone = intermediateLessons.length > 0 && intermediateLessons.every(l => completedLessons.includes(l.id));
+  const currentLevel = !beginnerDone ? "Beginner" : !intermediateDone ? "Intermediate" : "Advanced";
 
   const totalLessons = startHerePath.reduce((sum, s) => sum + s.lessonIds.length, 0);
   const totalCompleted = completedLessons.filter(id =>
@@ -41,7 +48,7 @@ export default function StartHerePage() {
           <Map className="w-4 h-4" />
           <span>Learning Path</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">Beginner Path</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">{currentLevel} Path</h1>
         <p className="text-neutral-500 text-sm sm:text-base max-w-lg">
           Your guided trading education journey — structured in the exact order designed to build mastery progressively.
         </p>

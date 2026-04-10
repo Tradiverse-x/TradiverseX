@@ -561,7 +561,7 @@ export default function TodayPage() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Play className="w-3.5 h-3.5" style={{ color: SILVER }} />
-                <p className="text-base font-bold text-neutral-800">Your Learning Path</p>
+                <p className="text-base font-bold text-neutral-800">{currentLevel} Path</p>
               </div>
               <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(0,0,0,0.06)", color: "#4a4a52" }}>{levelPct}% complete</span>
             </div>
