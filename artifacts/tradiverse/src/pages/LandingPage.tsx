@@ -131,10 +131,13 @@ type Mode = "login" | "signup" | null;
 
 const GOOGLE_ENABLED = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
+const DEMO_PARAM = "owner";
+
 export default function LandingPage() {
   const { login, signup, loginWithGoogle, quickLogin } = useAuth();
   const [, navigate] = useLocation();
   const [mode, setMode] = useState<Mode>(null);
+  const showDemo = new URLSearchParams(window.location.search).get("access") === DEMO_PARAM;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -272,14 +275,16 @@ export default function LandingPage() {
               Log In
             </button>
 
-            {/* Demo access */}
-            <button
-              onClick={() => { quickLogin(); navigate("/"); }}
-              className="w-full py-2.5 text-[12px] font-medium transition-colors"
-              style={{ color: "#555" }}
-            >
-              Continue with demo access →
-            </button>
+            {/* Demo access — owner only */}
+            {showDemo && (
+              <button
+                onClick={() => { quickLogin(); navigate("/"); }}
+                className="w-full py-2.5 text-[12px] font-medium transition-colors"
+                style={{ color: "#555" }}
+              >
+                Continue with demo access →
+              </button>
+            )}
           </div>
         )}
 
