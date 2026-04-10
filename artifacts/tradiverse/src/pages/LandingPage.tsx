@@ -134,17 +134,22 @@ const GOOGLE_ENABLED = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const DEMO_PARAM = "owner";
 
 export default function LandingPage() {
-  const { login, signup, loginWithGoogle, quickLogin } = useAuth();
+  const { login, loginWithGoogle, quickLogin } = useAuth();
   const [, navigate] = useLocation();
   const [mode, setMode] = useState<Mode>(null);
   const showDemo = new URLSearchParams(window.location.search).get("access") === DEMO_PARAM;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  // Email verification step
+  const [verifyStep, setVerifyStep] = useState(false);
+  const [verifyCode, setVerifyCode] = useState("");
 
   const handleGoogleSuccess = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
@@ -169,24 +174,56 @@ export default function LandingPage() {
     setMode(m);
     setEmail("");
     setPassword("");
+    setConfirmPassword("");
     setName("");
     setError("");
+    setVerifyStep(false);
+    setVerifyCode("");
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
+
+    if (mode === "signup") {
+      if (!name.trim()) { setError("Please enter your name."); return; }
+      if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
+      if (password !== confirmPassword) { setError("Passwords don't match."); return; }
+      setLoading(true);
+      const res = await fetch("/api/auth/send-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+      });
+      const data = await res.json();
+      setLoading(false);
+      if (!res.ok) { setError(data.error ?? "Failed to send verification code."); return; }
+      setVerifyStep(true);
+      setVerifyCode("");
+    } else {
+      setLoading(true);
+      const result = await login(email, password);
+      setLoading(false);
+      if (result.error) { setError(result.error); } else { navigate("/"); }
+    }
+  }
+
+  async function handleVerifyAndSignup(e: React.FormEvent) {
+    e.preventDefault();
+    if (verifyCode.trim().length !== 6) { setError("Enter the 6-digit code from your email."); return; }
     setLoading(true);
     setError("");
-    const result =
-      mode === "signup"
-        ? await signup(email, password, name || email.split("@")[0])
-        : await login(email, password);
+    const res = await fetch("/api/auth/verify-and-signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.toLowerCase().trim(), code: verifyCode.trim(), password, name: name || email.split("@")[0] }),
+    });
+    const data = await res.json();
+    if (!res.ok) { setLoading(false); setError(data.error ?? "Verification failed."); return; }
+    // Auto-login with the new account
+    const loginResult = await login(email, password);
     setLoading(false);
-    if (result.error) {
-      setError(result.error);
-    } else {
-      navigate("/");
-    }
+    if (loginResult.error) { setError("Account created! Please log in."); setMode("login"); } else { navigate("/"); }
   }
 
   return (
@@ -323,87 +360,150 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              {mode === "signup" && (
+            {/* Step 2: Verification code entry */}
+            {verifyStep ? (
+              <form onSubmit={handleVerifyAndSignup} className="flex flex-col gap-3">
+                <div className="text-center mb-1">
+                  <p className="text-[13px] font-medium" style={{ color: "#bbb" }}>
+                    We sent a 6-digit code to
+                  </p>
+                  <p className="text-[13px] font-bold" style={{ color: "#C4912A" }}>{email}</p>
+                </div>
                 <input
                   type="text"
-                  placeholder="Your name"
-                  value={name}
-                  onChange={e => setName(e.target.value)}
+                  inputMode="numeric"
+                  placeholder="Enter 6-digit code"
+                  value={verifyCode}
+                  onChange={e => setVerifyCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  maxLength={6}
+                  autoFocus
+                  className="w-full px-4 py-3.5 rounded-xl text-[22px] font-bold tracking-[0.25em] text-center outline-none transition-colors"
+                  style={{ background: "#111", border: "1px solid #2a2a2a", color: "#C4912A" }}
+                  onFocus={e => (e.currentTarget.style.borderColor = "#C4912A")}
+                  onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
+                />
+                {error && <p className="text-[12px] text-red-400 font-medium text-left px-1">{error}</p>}
+                <button
+                  type="submit"
+                  disabled={loading || verifyCode.length !== 6}
+                  className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] disabled:opacity-60"
+                  style={{ background: GOLD, boxShadow: "0 2px 12px rgba(196,145,42,0.25)" }}
+                >
+                  {loading ? "Creating account…" : "Verify & Create Account"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setVerifyStep(false); setVerifyCode(""); setError(""); }}
+                  className="text-[12px] transition-colors mt-1"
+                  style={{ color: "#666" }}
+                >
+                  ← Back
+                </button>
+              </form>
+            ) : (
+              /* Step 1: Signup / login form */
+              <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+                {mode === "signup" && (
+                  <input
+                    type="text"
+                    placeholder="Your name"
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl text-[14px] outline-none transition-colors"
+                    style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
+                    onFocus={e => (e.currentTarget.style.borderColor = "#444")}
+                    onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
+                  />
+                )}
+                <input
+                  type="email"
+                  placeholder="Email address"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
                   className="w-full px-4 py-3 rounded-xl text-[14px] outline-none transition-colors"
                   style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
                   onFocus={e => (e.currentTarget.style.borderColor = "#444")}
                   onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
                 />
-              )}
-              <input
-                type="email"
-                placeholder="Email address"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 rounded-xl text-[14px] outline-none transition-colors"
-                style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
-                onFocus={e => (e.currentTarget.style.borderColor = "#444")}
-                onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
-              />
-              <div className="relative">
-                <input
-                  type={showPass ? "text" : "password"}
-                  placeholder="Password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 pr-11 rounded-xl text-[14px] outline-none transition-colors"
-                  style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
-                  onFocus={e => (e.currentTarget.style.borderColor = "#444")}
-                  onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
-                />
+                <div className="relative">
+                  <input
+                    type={showPass ? "text" : "password"}
+                    placeholder="Password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    required
+                    className="w-full px-4 py-3 pr-11 rounded-xl text-[14px] outline-none transition-colors"
+                    style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
+                    onFocus={e => (e.currentTarget.style.borderColor = "#444")}
+                    onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass(v => !v)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                    style={{ color: "#555" }}
+                  >
+                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {mode === "signup" && (
+                  <div className="relative">
+                    <input
+                      type={showConfirmPass ? "text" : "password"}
+                      placeholder="Confirm password"
+                      value={confirmPassword}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      required
+                      className="w-full px-4 py-3 pr-11 rounded-xl text-[14px] outline-none transition-colors"
+                      style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
+                      onFocus={e => (e.currentTarget.style.borderColor = "#444")}
+                      onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPass(v => !v)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                      style={{ color: "#555" }}
+                    >
+                      {showConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                )}
+
+                {error && (
+                  <p className="text-[12px] text-red-400 font-medium text-left px-1">{error}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] disabled:opacity-60"
+                  style={{ background: GOLD, boxShadow: "0 2px 12px rgba(196,145,42,0.25)" }}
+                >
+                  {loading ? "Please wait…" : mode === "signup" ? "Send Verification Code" : "Log In"}
+                </button>
+
                 <button
                   type="button"
-                  onClick={() => setShowPass(v => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
-                  style={{ color: "#555" }}
+                  onClick={() => openMode(mode === "login" ? "signup" : "login")}
+                  className="text-[12px] transition-colors mt-1"
+                  style={{ color: "#666" }}
                 >
-                  {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {mode === "login" ? "Don't have an account? Sign up" : "Already have an account? Log in"}
                 </button>
-              </div>
 
-              {error && (
-                <p className="text-[12px] text-red-400 font-medium text-left px-1">{error}</p>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] disabled:opacity-60"
-                style={{
-                  background: GOLD,
-                  boxShadow: "0 2px 12px rgba(196,145,42,0.25)",
-                }}
-              >
-                {loading ? "Please wait…" : mode === "signup" ? "Create Account" : "Log In"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openMode(mode === "login" ? "signup" : "login")}
-                className="text-[12px] transition-colors mt-1"
-                style={{ color: "#666" }}
-              >
-                {mode === "login" ? "Don't have an account? Sign up" : "Already have an account? Log in"}
-              </button>
-
-              {mode === "login" && (
-                <Link
-                  href="/forgot-password"
-                  className="text-[11px] transition-colors"
-                  style={{ color: "#555" }}
-                >
-                  Forgot password?
-                </Link>
-              )}
-            </form>
+                {mode === "login" && (
+                  <Link
+                    href="/forgot-password"
+                    className="text-[11px] transition-colors"
+                    style={{ color: "#555" }}
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </form>
+            )}
           </div>
         )}
       </div>
