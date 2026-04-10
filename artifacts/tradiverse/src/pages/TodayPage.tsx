@@ -197,6 +197,7 @@ export default function TodayPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const fetchPrices = useCallback((tickers: string[]) => {
+    setPricesLoading(true);
     const bust = Date.now();
     fetch(`/api/prices?symbols=${tickers.join(",")}&_t=${bust}`, { cache: "no-store" })
       .then(r => r.json())
