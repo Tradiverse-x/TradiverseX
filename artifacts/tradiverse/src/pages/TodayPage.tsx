@@ -52,8 +52,7 @@ const pathLessons = pathLessonIds
   .map(id => lessons.find(l => l.id === id))
   .filter(Boolean) as typeof lessons;
 
-const GOLD   = "#C4912A";
-const GOLD_BG = "rgba(196,145,42,0.10)";
+const SILVER = "#7a7a85";
 
 // ─── Daily rotating content ───────────────────────────────────────────────────
 const FOCUSES = [
@@ -146,7 +145,7 @@ function loadJournalStats(email: string) {
 }
 
 // Simple sparkline
-function Sparkline({ color = GOLD, up = true }: { color?: string; up?: boolean }) {
+function Sparkline({ color = SILVER, up = true }: { color?: string; up?: boolean }) {
   const pts = up
     ? "0,18 8,14 16,10 24,12 32,6 40,8 48,4"
     : "0,6 8,10 16,8 24,14 32,12 40,16 48,18";
@@ -238,7 +237,7 @@ export default function TodayPage() {
         {/* Today's Mission card */}
         <div
           className="rounded-2xl border border-neutral-200 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
-          style={{ background: "#faf8f4" }}
+          style={{ background: "#f9f9fb" }}
         >
           {/* Greeting + motivational row */}
           <div className="px-6 pt-6 pb-3">
@@ -322,7 +321,7 @@ export default function TodayPage() {
                     className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-neutral-50 transition-colors border-b border-neutral-100 last:border-0"
                   >
                     <span className="flex-1 text-[13px] font-medium text-neutral-800">{f}</span>
-                    {selectedFocus === f && <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: GOLD }} />}
+                    {selectedFocus === f && <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: SILVER }} />}
                   </button>
                 ))}
               </div>
@@ -359,12 +358,12 @@ export default function TodayPage() {
               onClick={() => { setMission("learn"); navigate(`/lessons/${nextLesson.id}`); }}
               className="group flex items-center justify-center gap-2 w-full text-[15px] font-bold rounded-xl px-6 py-3.5 transition-all duration-200"
               style={{
-                background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`,
-                color: "#1a0f00",
-                boxShadow: `0 2px 12px rgba(196,145,42,0.25)`,
+                background: "linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)",
+                color: "#ffffff",
+                boxShadow: "0 2px 12px rgba(0,0,0,0.18)",
               }}
-              onMouseEnter={e => (e.currentTarget.style.boxShadow = "0 4px 20px rgba(196,145,42,0.45)")}
-              onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 2px 12px rgba(196,145,42,0.25)")}
+              onMouseEnter={e => (e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.32)")}
+              onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 2px 12px rgba(0,0,0,0.18)")}
             >
               {missions.learn ? "Continue Lesson" : "Start Today"}
               <ChevronRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -374,24 +373,24 @@ export default function TodayPage() {
         </div>
 
         {/* Beginner Path card */}
-        <div className="rounded-2xl border bg-white overflow-hidden" style={{ borderColor: "rgba(196,145,42,0.3)", boxShadow: "0 2px 16px rgba(196,145,42,0.08)" }}>
+        <div className="rounded-2xl border bg-white overflow-hidden" style={{ borderColor: "rgba(0,0,0,0.12)", boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}>
           <div className="px-6 pt-6 pb-6">
             {/* Header row */}
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Play className="w-3.5 h-3.5" style={{ color: GOLD }} />
+                <Play className="w-3.5 h-3.5" style={{ color: SILVER }} />
                 <p className="text-base font-bold text-neutral-800">Your Learning Path</p>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(196,145,42,0.1)", color: GOLD }}>{levelPct}% complete</span>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(0,0,0,0.06)", color: "#4a4a52" }}>{levelPct}% complete</span>
             </div>
             {/* Progress bar */}
             <div className="h-2 w-full bg-neutral-100 rounded-full overflow-hidden mb-4">
-              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${levelPct || 2}%`, background: `linear-gradient(90deg, ${GOLD}, #E8B44A)` }} />
+              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${levelPct || 2}%`, background: "linear-gradient(90deg, #2d2d2d, #6b6b78)" }} />
             </div>
             {/* Next lesson row */}
             <div className="flex items-center gap-3 bg-neutral-50 border border-neutral-100 rounded-xl px-3 py-3 mb-4">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(196,145,42,0.1)" }}>
-                <BookOpen className="w-4 h-4" style={{ color: GOLD }} />
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(0,0,0,0.06)" }}>
+                <BookOpen className="w-4 h-4" style={{ color: SILVER }} />
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide mb-0.5">Next: {currentLevel} Path</p>
@@ -402,7 +401,7 @@ export default function TodayPage() {
             <Link
               href="/start-here"
               className="flex items-center justify-center gap-2 w-full text-[15px] font-bold rounded-xl py-4 transition-all"
-              style={{ background: `linear-gradient(135deg, ${GOLD} 0%, #E8B44A 100%)`, color: "#1a0f00", boxShadow: `0 4px 14px rgba(196,145,42,0.3)` }}
+              style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)", color: "#ffffff", boxShadow: "0 4px 14px rgba(0,0,0,0.18)" }}
             >
               Continue Your Path <ChevronRight className="w-4 h-4" />
             </Link>
@@ -440,7 +439,7 @@ export default function TodayPage() {
                     <p className="text-xl font-extrabold text-neutral-900 leading-none">
                       {stats.weeklyPnl >= 0 ? "+" : ""}${Math.abs(stats.weeklyPnl).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                     </p>
-                    <Sparkline up={stats.weeklyPnl >= 0} color={stats.weeklyPnl >= 0 ? GOLD : "#999"} />
+                    <Sparkline up={stats.weeklyPnl >= 0} color={stats.weeklyPnl >= 0 ? "#4a4a52" : "#999"} />
                   </div>
                   <p className="text-[10px] text-neutral-400 flex items-center gap-1 mt-1">
                     Last week's P&L <span className="text-green-500">▲</span>
@@ -480,7 +479,7 @@ export default function TodayPage() {
         </div>
 
         {/* Today's Rule */}
-        <div className="rounded-2xl border px-5 py-4" style={{ background: "rgba(196,145,42,0.06)", borderColor: "rgba(196,145,42,0.2)" }}>
+        <div className="rounded-2xl border px-5 py-4" style={{ background: "rgba(0,0,0,0.03)", borderColor: "rgba(0,0,0,0.1)" }}>
           <div className="flex items-center gap-2">
             <span className="text-base">💡</span>
             <p className="text-[13px] font-semibold text-neutral-800">
@@ -528,7 +527,7 @@ export default function TodayPage() {
                   <p className="text-[15px] font-bold text-neutral-800 leading-none">Trading Calendar</p>
                   <p className="text-[10px] text-neutral-400 mt-0.5">View full calendar →</p>
                 </div>
-                <div className="flex items-center gap-1.5 text-[9px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(196,145,42,0.08)", color: GOLD }}>
+                <div className="flex items-center gap-1.5 text-[9px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(0,0,0,0.06)", color: "#4a4a52" }}>
                   <Zap className="w-2.5 h-2.5" />
                   Pro Tools
                 </div>
