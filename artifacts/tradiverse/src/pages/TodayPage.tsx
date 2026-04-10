@@ -321,7 +321,7 @@ export default function TodayPage() {
     )}
 
     {/* ── Live Prices Panel ────────────────────────────────────────── */}
-    <div className="w-full rounded-2xl border border-neutral-200 bg-white mb-3 overflow-hidden">
+    <div className="w-full rounded-2xl border border-neutral-200 bg-white mb-3" style={{ overflow: "hidden", maxWidth: "100%" }}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-2.5 border-b border-neutral-100 gap-2">
         {/* Left: title + badge + timestamp */}
@@ -411,10 +411,10 @@ export default function TodayPage() {
       </div>
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-[3fr_minmax(0,290px)] gap-3 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[3fr_minmax(0,290px)] gap-3 items-start" style={{ minWidth: 0 }}>
 
       {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 min-w-0 max-w-full overflow-hidden">
 
         {/* Today's Mission card */}
         <div
@@ -595,7 +595,7 @@ export default function TodayPage() {
       </div>
 
       {/* ── RIGHT COLUMN ────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 min-w-0 max-w-full overflow-hidden">
 
         {/* Your Progress */}
         <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-5">

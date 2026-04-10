@@ -241,8 +241,8 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 min-h-screen flex flex-col">
-        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 lg:px-6 py-6">
+      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 min-h-screen flex flex-col overflow-x-hidden" style={{ maxWidth: "100%" }}>
+        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 lg:px-6 py-6 overflow-x-hidden" style={{ boxSizing: "border-box" }}>
           {children}
         </div>
         <AppFooter />
