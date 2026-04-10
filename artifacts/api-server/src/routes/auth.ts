@@ -179,7 +179,8 @@ router.post("/initiate-signup", async (req, res) => {
     if (password.length < 6) { res.status(400).json({ error: "Password must be at least 6 characters." }); return; }
 
     const key = email.toLowerCase().trim();
-    const firstName = name.split(" ")[0];
+    const rawFirst = name.trim().split(/\s+/)[0] || name.trim();
+    const firstName = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase();
 
     const existing = await db.select().from(users).where(eq(users.email, key));
     if (existing.length > 0) { res.status(409).json({ error: "An account with this email already exists." }); return; }
@@ -214,7 +215,7 @@ router.post("/initiate-signup", async (req, res) => {
 
       <!-- Header -->
       <tr><td style="background:#000;padding:32px 40px;text-align:center;border-bottom:1px solid #1a1a1a;">
-        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:56px;" />
+        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:80px;max-width:280px;" />
       </td></tr>
 
       <!-- Body -->
@@ -246,6 +247,11 @@ router.post("/initiate-signup", async (req, res) => {
           <tr><td style="padding:12px 16px;background:#181818;border-radius:10px;border-left:3px solid #C4912A;">
             <p style="margin:0 0 3px;font-size:11px;font-weight:700;color:#C4912A;letter-spacing:0.08em;text-transform:uppercase;">Journal</p>
             <p style="margin:0;font-size:13px;color:#aaa;line-height:1.5;">Log your trades, track your progress, and spot patterns in your performance</p>
+          </td></tr>
+          <tr><td style="padding:6px 0;"></td></tr>
+          <tr><td style="padding:14px 16px;background:linear-gradient(135deg,#1a1200,#110d00);border-radius:10px;border:1px solid #C4912A;">
+            <p style="margin:0 0 3px;font-size:11px;font-weight:700;color:#C4912A;letter-spacing:0.08em;text-transform:uppercase;">Pro Tools &amp; Combine Prep</p>
+            <p style="margin:0;font-size:13px;color:#bba060;line-height:1.5;">Advanced charting tools, trade calculators, and a dedicated Combine Prep program to help you pass your funded account challenge</p>
           </td></tr>
         </table>
 
@@ -366,7 +372,7 @@ router.post("/send-verification", async (req, res) => {
 
       <!-- Header -->
       <tr><td style="background:#000;padding:32px 40px;text-align:center;border-bottom:1px solid #1a1a1a;">
-        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:56px;" />
+        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:80px;max-width:280px;" />
       </td></tr>
 
       <!-- Body -->
