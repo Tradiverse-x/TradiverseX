@@ -202,11 +202,11 @@ export default function PaymentSuccessPage() {
           )}
 
           <Link
-            href="/"
+            href="/lessons"
             className="w-full flex items-center justify-center gap-2 text-[14px] font-black rounded-2xl py-4 transition-all hover:opacity-90 shadow-md"
             style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)", color: "#ffffff" }}
           >
-            Go to Today <ArrowRight className="w-4 h-4" />
+            Continue Your Journey <ArrowRight className="w-4 h-4" />
           </Link>
 
           {!user && (
