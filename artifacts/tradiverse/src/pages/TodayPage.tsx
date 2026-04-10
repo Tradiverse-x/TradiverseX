@@ -169,6 +169,14 @@ export default function TodayPage() {
   const [streak, setStreak] = useState(0);
   const [calData, setCalData] = useState<CalData>({});
   const [stats, setStats] = useState({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null as string | null });
+  const [news, setNews] = useState<{ title: string; link: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/market-news")
+      .then(r => r.json())
+      .then(d => { if (d.items?.length) setNews(d.items); })
+      .catch(() => {});
+  }, []);
   const [selectedFocus, setSelectedFocus] = useState<string>(
     () => localStorage.getItem(FOCUS_KEY) ?? defaultFocus
   );
@@ -229,6 +237,41 @@ export default function TodayPage() {
 
   return (
     <>
+    {/* ── Market News Ticker ───────────────────────────────────────── */}
+    {news.length > 0 && (
+      <div className="w-full overflow-hidden rounded-xl mb-3 border border-neutral-200" style={{ background: "#111", position: "relative" }}>
+        <style>{`
+          @keyframes tradiverseTicker {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+          }
+          .tv-ticker { animation: tradiverseTicker 80s linear infinite; }
+          .tv-ticker:hover { animation-play-state: paused; }
+        `}</style>
+        <div className="flex items-center">
+          <div className="flex-shrink-0 px-3 py-2 text-[10px] font-bold tracking-widest uppercase border-r border-neutral-700" style={{ color: "#C4912A", background: "#0a0a0a", whiteSpace: "nowrap" }}>
+            MARKET NEWS
+          </div>
+          <div className="overflow-hidden flex-1">
+            <div className="flex whitespace-nowrap tv-ticker">
+              {[...news, ...news].map((item, i) => (
+                <a
+                  key={i}
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2 text-[11px] text-neutral-300 hover:text-white transition-colors"
+                >
+                  <span style={{ color: "#C4912A", fontSize: "7px" }}>◆</span>
+                  {item.title}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+
     <div className="grid grid-cols-1 lg:grid-cols-[3fr_minmax(0,290px)] gap-3 items-start">
 
       {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
