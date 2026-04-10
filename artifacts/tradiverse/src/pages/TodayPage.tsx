@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Flame, TrendingUp, BookOpen, CalendarDays, Target,
-  Play, ChevronRight, Monitor, Check, Lock, Zap
+  Play, ChevronRight, Monitor, Check, Lock, Zap, Search, GraduationCap
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -10,7 +10,7 @@ import { useProToolsModal } from "@/context/ProToolsContext";
 import { lessons } from "@/data/lessons";
 import { startHerePath } from "@/data/startHerePath";
 import { cn } from "@/lib/utils";
-import TourModal, { shouldShowTour } from "@/components/TourModal";
+
 
 // ─── Mini calendar data ────────────────────────────────────────────────────────
 type CalDay = { pnl: number; trades: number };
@@ -167,7 +167,6 @@ export default function TodayPage() {
   const { completedLessons } = useProgress();
   const { openModal } = useProToolsModal();
   const [, navigate] = useLocation();
-  const [showTour, setShowTour] = useState(() => shouldShowTour());
   const [streak, setStreak] = useState(0);
   const [calData, setCalData] = useState<CalData>({});
   const [stats, setStats] = useState({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null as string | null });
@@ -231,7 +230,6 @@ export default function TodayPage() {
 
   return (
     <>
-    {showTour && <TourModal onClose={() => setShowTour(false)} />}
     <div className="grid grid-cols-1 lg:grid-cols-[3fr_minmax(0,290px)] gap-3 items-start">
 
       {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
@@ -373,6 +371,53 @@ export default function TodayPage() {
             </button>
           </div>
 
+        </div>
+
+        {/* Quick Actions */}
+        <div data-tour="tour-quickactions" className="rounded-2xl border bg-white p-4" style={{ borderColor: "#e5e7eb" }}>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-3 px-1">Quick Actions</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={`/lessons/${nextLesson.id}`}
+              className="flex items-center gap-2.5 px-3 py-3 rounded-xl border border-neutral-100 bg-neutral-50 hover:bg-neutral-100 transition-colors group">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(196,145,42,0.12)" }}>
+                <Play className="w-3.5 h-3.5" style={{ color: GOLD }} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide leading-none mb-0.5">Lesson</p>
+                <p className="text-[12px] font-semibold text-neutral-800 truncate leading-tight">Start Learning</p>
+              </div>
+            </Link>
+            <Link href="/glossary"
+              className="flex items-center gap-2.5 px-3 py-3 rounded-xl border border-neutral-100 bg-neutral-50 hover:bg-neutral-100 transition-colors group">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(99,102,241,0.1)" }}>
+                <Search className="w-3.5 h-3.5 text-indigo-500" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide leading-none mb-0.5">Reference</p>
+                <p className="text-[12px] font-semibold text-neutral-800 truncate leading-tight">Glossary</p>
+              </div>
+            </Link>
+            <Link href="/quizzes"
+              className="flex items-center gap-2.5 px-3 py-3 rounded-xl border border-neutral-100 bg-neutral-50 hover:bg-neutral-100 transition-colors group">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(34,197,94,0.1)" }}>
+                <GraduationCap className="w-3.5 h-3.5 text-green-500" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide leading-none mb-0.5">Test</p>
+                <p className="text-[12px] font-semibold text-neutral-800 truncate leading-tight">Take a Quiz</p>
+              </div>
+            </Link>
+            <Link href="/programs"
+              className="flex items-center gap-2.5 px-3 py-3 rounded-xl border border-neutral-100 bg-neutral-50 hover:bg-neutral-100 transition-colors group">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "rgba(239,68,68,0.08)" }}>
+                <Zap className="w-3.5 h-3.5 text-red-400" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide leading-none mb-0.5">Path</p>
+                <p className="text-[12px] font-semibold text-neutral-800 truncate leading-tight">Programs</p>
+              </div>
+            </Link>
+          </div>
         </div>
 
         {/* Beginner Path card */}

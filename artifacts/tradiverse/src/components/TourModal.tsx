@@ -21,6 +21,11 @@ const STEPS = [
     desc: "Every session starts here. Check your streak, pick up your learning path, complete your daily mission, and see your progress.",
   },
   {
+    target: "tour-quickactions",
+    title: "Quick Actions",
+    desc: "Jump straight to any part of the app — start your next lesson, look up a term in the Glossary, take a quiz, or browse Programs. One tap from Today.",
+  },
+  {
     target: "tour-lessons",
     title: "Lessons",
     desc: "12 structured trading lessons from chart basics to advanced strategy. Start free with 2 lessons or unlock the full library with Premium.",
@@ -110,14 +115,28 @@ export default function TourModal({ onClose }: TourModalProps) {
   const sw = rect ? rect.width + PAD * 2 : 160;
   const sh = rect ? rect.height + PAD * 2 : 40;
 
-  // Tooltip position — prefer right of spotlight, else left
+  // For wide elements (main content cards), position below; for narrow elements (sidebar), position right/left
+  const isWideElement = sw > vw * 0.4;
   const gapX = 14;
-  let tx = sx + sw + gapX;
-  const flippedLeft = tx + TOOLTIP_W > vw - 12;
-  if (flippedLeft) tx = sx - TOOLTIP_W - gapX;
+  const gapY = 10;
+  let tx: number;
+  let ty: number;
 
-  let ty = sy + sh / 2 - TOOLTIP_H_EST / 2;
-  ty = Math.max(12, Math.min(ty, vh - TOOLTIP_H_EST - 12));
+  if (isWideElement) {
+    // Place tooltip below the element, centered on it
+    tx = sx + sw / 2 - TOOLTIP_W / 2;
+    tx = Math.max(12, Math.min(tx, vw - TOOLTIP_W - 12));
+    const belowY = sy + sh + gapY;
+    const aboveY = sy - TOOLTIP_H_EST - gapY;
+    ty = belowY + TOOLTIP_H_EST < vh - 12 ? belowY : aboveY;
+  } else {
+    // Sidebar: prefer right of spotlight, else left
+    tx = sx + sw + gapX;
+    const flippedLeft = tx + TOOLTIP_W > vw - 12;
+    if (flippedLeft) tx = sx - TOOLTIP_W - gapX;
+    ty = sy + sh / 2 - TOOLTIP_H_EST / 2;
+    ty = Math.max(12, Math.min(ty, vh - TOOLTIP_H_EST - 12));
+  }
 
   return (
     <>
