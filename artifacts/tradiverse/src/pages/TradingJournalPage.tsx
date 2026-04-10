@@ -66,14 +66,25 @@ function formatDate(dateStr: string) {
   return new Date(dateStr + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 }
 
-// ─── Storage ──────────────────────────────────────────────────────────────────
-function getJournalKey(email: string) { return `tradiverse_journal_${email}`; }
-function loadTrades(email: string): Trade[] {
-  try { return JSON.parse(localStorage.getItem(getJournalKey(email)) ?? "[]"); }
-  catch { return []; }
+// ─── API Storage ──────────────────────────────────────────────────────────────
+async function fetchTrades(email: string): Promise<Trade[]> {
+  try {
+    const res = await fetch(`/api/trades/${encodeURIComponent(email)}`);
+    if (!res.ok) return [];
+    return await res.json() as Trade[];
+  } catch { return []; }
 }
-function saveTrades(email: string, trades: Trade[]) {
-  localStorage.setItem(getJournalKey(email), JSON.stringify(trades));
+
+async function addTradeAPI(email: string, trade: Trade): Promise<void> {
+  await fetch(`/api/trades/${encodeURIComponent(email)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(trade),
+  });
+}
+
+async function deleteTradeAPI(email: string, id: string): Promise<void> {
+  await fetch(`/api/trades/${encodeURIComponent(email)}/${id}`, { method: "DELETE" });
 }
 
 // ─── Sample preview trades ────────────────────────────────────────────────────
@@ -400,19 +411,20 @@ export default function TradingJournalPage() {
   const hasProTools = user?.hasProTools ?? false;
 
   useEffect(() => {
-    if (user && hasProTools) setTrades(loadTrades(user.email));
+    if (user && hasProTools) {
+      fetchTrades(user.email).then(setTrades);
+    }
   }, [user?.email, hasProTools]);
 
-  const handleAdd = (t: Omit<Trade, "id">) => {
-    const updated = [...trades, { ...t, id: crypto.randomUUID() }];
-    setTrades(updated);
-    if (user) saveTrades(user.email, updated);
+  const handleAdd = async (t: Omit<Trade, "id">) => {
+    const trade = { ...t, id: crypto.randomUUID() };
+    setTrades(prev => [...prev, trade]);
+    if (user) await addTradeAPI(user.email, trade);
   };
 
-  const handleDelete = (id: string) => {
-    const updated = trades.filter(t => t.id !== id);
-    setTrades(updated);
-    if (user) saveTrades(user.email, updated);
+  const handleDelete = async (id: string) => {
+    setTrades(prev => prev.filter(t => t.id !== id));
+    if (user) await deleteTradeAPI(user.email, id);
   };
 
   return (

@@ -28,13 +28,11 @@ const SAMPLE_DATA: CalendarData = {
   "2026-04-16": { pnl: 812.50, trades: 3 },
 };
 
-function getJournalKey(email: string) { return `tradiverse_journal_${email}`; }
-
-function buildCalendarFromJournal(email: string): CalendarData {
+async function buildCalendarFromAPI(email: string): Promise<CalendarData> {
   try {
-    const raw = localStorage.getItem(getJournalKey(email));
-    if (!raw) return {};
-    const trades = JSON.parse(raw) as Array<{ date: string; pnl: number }>;
+    const res = await fetch(`/api/trades/${encodeURIComponent(email)}`);
+    if (!res.ok) return {};
+    const trades = await res.json() as Array<{ date: string; pnl: number }>;
     const data: CalendarData = {};
     trades.forEach(t => {
       if (!data[t.date]) data[t.date] = { pnl: 0, trades: 0 };
@@ -150,7 +148,7 @@ export default function TradingCalendarPage() {
   const [calData, setCalData] = useState<CalendarData>({});
 
   useEffect(() => {
-    if (user && hasProTools) setCalData(buildCalendarFromJournal(user.email));
+    if (user && hasProTools) buildCalendarFromAPI(user.email).then(setCalData);
     else if (!hasProTools) setCalData(SAMPLE_DATA);
   }, [user?.email, hasProTools]);
 

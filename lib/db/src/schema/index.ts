@@ -20,3 +20,5 @@
 export * from "./conversations";
 export * from "./messages";
 export * from "./users";
+export * from "./trades";
+export * from "./password_reset_tokens";

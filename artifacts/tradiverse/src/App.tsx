@@ -40,6 +40,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import RefundPolicyPage from "@/pages/RefundPolicyPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import AIChatBubble from "@/components/AIChatBubble";
 import TourModal, { shouldShowTour } from "@/components/TourModal";
 
@@ -169,6 +170,9 @@ function Router() {
       {/* Forgot password — public */}
       <Route path="/forgot-password">
         {user ? <Redirect to="/" /> : <ForgotPasswordPage />}
+      </Route>
+      <Route path="/reset-password">
+        {user ? <Redirect to="/" /> : <ResetPasswordPage />}
       </Route>
 
       {/* Public legal pages — accessible to everyone */}

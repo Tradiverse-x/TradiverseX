@@ -23,12 +23,11 @@ const DEMO_TRADES: Trade[] = [
   { id: "s12",date: "2026-04-02",  instrument: "NQ",  direction: "Long",  pnl: -125.00 },
 ];
 
-function getJournalKey(email: string) { return `tradiverse_journal_${email}`; }
-
-function loadTrades(email: string): Trade[] {
+async function fetchTrades(email: string): Promise<Trade[]> {
   try {
-    const raw = localStorage.getItem(getJournalKey(email));
-    return raw ? JSON.parse(raw) : [];
+    const res = await fetch(`/api/trades/${encodeURIComponent(email)}`);
+    if (!res.ok) return [];
+    return await res.json() as Trade[];
   } catch { return []; }
 }
 
@@ -138,7 +137,7 @@ export default function AnalyticsDashboardPage() {
   const [trades, setTrades] = useState<Trade[]>([]);
 
   useEffect(() => {
-    if (user && hasProTools) setTrades(loadTrades(user.email));
+    if (user && hasProTools) fetchTrades(user.email).then(setTrades);
   }, [user?.email, hasProTools]);
 
   return (
