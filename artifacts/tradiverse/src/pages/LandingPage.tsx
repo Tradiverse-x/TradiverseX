@@ -6,7 +6,8 @@ import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 
 const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v2.png`;
-const GOLD = "#C4912A";
+const GOLD = "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)";
+const SILVER = "linear-gradient(135deg, #e8e8e8 0%, #c0c0c0 30%, #909090 65%, #606060 100%)";
 
 type Mode = "login" | "signup" | null;
 
@@ -68,7 +69,7 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-0 px-4 py-10">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10" style={{ background: "#000" }}>
       {/* Logo */}
       <img
         src={LOGO_URL}
@@ -77,33 +78,37 @@ export default function LandingPage() {
         draggable={false}
       />
 
-      {/* Centered card — pulled up to close logo's internal whitespace */}
+      {/* Centered card */}
       <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-80px]">
 
         {/* Headline */}
-        <h1 className="text-[28px] sm:text-[34px] font-black text-neutral-950 tracking-tight leading-tight mb-3">
+        <h1 className="text-[28px] sm:text-[34px] font-black tracking-tight leading-tight mb-3" style={{ color: "#fff" }}>
           Learn trading the right way—finally.
         </h1>
 
         {/* Subtext */}
-        <p className="text-[15px] text-neutral-400 mb-10 tracking-wide font-medium">
+        <p className="text-[15px] mb-10 tracking-wide font-medium" style={{ color: "#888" }}>
           Structured. Visual. No confusion.
         </p>
 
         {/* Buttons */}
         {!mode && (
           <div className="w-full flex flex-col gap-3">
-            {/* Google — shown only when client ID is configured */}
             {GOOGLE_ENABLED && (
               <>
                 <button
                   onClick={() => handleGoogleSuccess()}
                   disabled={googleLoading}
-                  className="w-full py-3.5 rounded-xl text-[14px] font-semibold text-neutral-800 flex items-center justify-center gap-2.5 bg-white border border-neutral-200 hover:bg-neutral-50 transition-all duration-200 hover:scale-[1.015] active:scale-[0.98] disabled:opacity-60"
-                  style={{ boxShadow: "0 2px 0 #d4d4d4, 0 4px 12px rgba(0,0,0,0.07)" }}
+                  className="w-full py-3.5 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-200 hover:scale-[1.015] active:scale-[0.98] disabled:opacity-60"
+                  style={{
+                    background: "#1a1a1a",
+                    border: "1px solid #333",
+                    color: "#ccc",
+                    boxShadow: "0 2px 0 #000",
+                  }}
                 >
                   {googleLoading ? (
-                    <div className="w-4 h-4 border-2 border-neutral-600 border-t-neutral-200 rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-neutral-500 border-t-neutral-200 rounded-full animate-spin" />
                   ) : (
                     <svg className="w-4 h-4" viewBox="0 0 24 24">
                       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -116,9 +121,9 @@ export default function LandingPage() {
                 </button>
 
                 <div className="flex items-center gap-3 my-0.5">
-                  <div className="flex-1 h-px bg-neutral-200" />
-                  <span className="text-[11px] text-neutral-400 font-medium">or</span>
-                  <div className="flex-1 h-px bg-neutral-200" />
+                  <div className="flex-1 h-px" style={{ background: "#222" }} />
+                  <span className="text-[11px] font-medium" style={{ color: "#555" }}>or</span>
+                  <div className="flex-1 h-px" style={{ background: "#222" }} />
                 </div>
               </>
             )}
@@ -128,37 +133,30 @@ export default function LandingPage() {
               onClick={() => openMode("signup")}
               className="w-full py-4 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
               style={{
-                background: "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)",
+                background: GOLD,
                 boxShadow: "0 4px 0 #7a5210, 0 6px 20px rgba(196,145,42,0.35), inset 0 1px 0 rgba(255,255,255,0.25)",
               }}
             >
               Create Account <ArrowRight className="w-4 h-4" />
             </button>
 
-            {/* Log In — dark with silver-to-black gradient text */}
+            {/* Log In — silver gradient background, dark text */}
             <button
               onClick={() => openMode("login")}
-              className="w-full py-4 rounded-xl text-[15px] font-bold flex items-center justify-center transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
+              className="w-full py-4 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
               style={{
-                background: "linear-gradient(135deg, #1e1e1e 0%, #0a0a0a 100%)",
-                border: "1px solid #2a2a2a",
-                boxShadow: "0 4px 0 #000, 0 6px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)",
+                background: SILVER,
+                boxShadow: "0 4px 0 #404040, 0 6px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3)",
               }}
             >
-              <span style={{
-                background: "linear-gradient(135deg, #e0e0e0 0%, #c8c8c8 30%, #909090 65%, #3a3a3a 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}>
-                Log In
-              </span>
+              Log In
             </button>
 
             {/* Demo access */}
             <button
               onClick={() => { quickLogin(); navigate("/"); }}
-              className="w-full py-2.5 text-[12px] font-medium text-neutral-500 hover:text-neutral-300 transition-colors"
+              className="w-full py-2.5 text-[12px] font-medium transition-colors"
+              style={{ color: "#555" }}
             >
               Continue with demo access →
             </button>
@@ -168,16 +166,16 @@ export default function LandingPage() {
         {/* Auth form */}
         {mode && (
           <div className="w-full">
-            {/* Form header */}
             <div className="relative flex items-center justify-center mb-6">
-              <p className="text-[13px] text-neutral-400 font-medium text-center">
+              <p className="text-[13px] font-medium text-center" style={{ color: "#888" }}>
                 {mode === "signup" ? "Start your structured trading journey." : "Welcome back."}
               </p>
               <button
                 onClick={() => setMode(null)}
-                className="absolute right-0 w-7 h-7 rounded-full flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 transition-colors"
+                className="absolute right-0 w-7 h-7 rounded-full flex items-center justify-center transition-colors"
+                style={{ background: "#1a1a1a", border: "1px solid #333" }}
               >
-                <X className="w-3.5 h-3.5 text-neutral-500" />
+                <X className="w-3.5 h-3.5" style={{ color: "#888" }} />
               </button>
             </div>
 
@@ -188,7 +186,10 @@ export default function LandingPage() {
                   placeholder="Your name"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-[14px] text-neutral-800 placeholder:text-neutral-400 outline-none focus:border-neutral-400 transition-colors bg-neutral-50"
+                  className="w-full px-4 py-3 rounded-xl text-[14px] outline-none transition-colors"
+                  style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
+                  onFocus={e => (e.currentTarget.style.borderColor = "#444")}
+                  onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
                 />
               )}
               <input
@@ -197,7 +198,10 @@ export default function LandingPage() {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-[14px] text-neutral-800 placeholder:text-neutral-400 outline-none focus:border-neutral-400 transition-colors bg-neutral-50"
+                className="w-full px-4 py-3 rounded-xl text-[14px] outline-none transition-colors"
+                style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
+                onFocus={e => (e.currentTarget.style.borderColor = "#444")}
+                onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
               />
               <div className="relative">
                 <input
@@ -206,26 +210,33 @@ export default function LandingPage() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3 pr-11 rounded-xl border border-neutral-200 text-[14px] text-neutral-800 placeholder:text-neutral-400 outline-none focus:border-neutral-400 transition-colors bg-neutral-50"
+                  className="w-full px-4 py-3 pr-11 rounded-xl text-[14px] outline-none transition-colors"
+                  style={{ background: "#111", border: "1px solid #2a2a2a", color: "#e0e0e0" }}
+                  onFocus={e => (e.currentTarget.style.borderColor = "#444")}
+                  onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass(v => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                  style={{ color: "#555" }}
                 >
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
 
               {error && (
-                <p className="text-[12px] text-red-500 font-medium text-left px-1">{error}</p>
+                <p className="text-[12px] text-red-400 font-medium text-left px-1">{error}</p>
               )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] hover:shadow-lg disabled:opacity-60"
-                style={{ background: GOLD, boxShadow: "0 2px 12px rgba(196,145,42,0.22)" }}
+                className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] disabled:opacity-60"
+                style={{
+                  background: GOLD,
+                  boxShadow: "0 2px 12px rgba(196,145,42,0.25)",
+                }}
               >
                 {loading ? "Please wait…" : mode === "signup" ? "Create Account" : "Log In"}
               </button>
@@ -233,7 +244,8 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => openMode(mode === "login" ? "signup" : "login")}
-                className="text-[12px] text-neutral-400 hover:text-neutral-600 transition-colors mt-1"
+                className="text-[12px] transition-colors mt-1"
+                style={{ color: "#666" }}
               >
                 {mode === "login" ? "Don't have an account? Sign up" : "Already have an account? Log in"}
               </button>
@@ -241,7 +253,8 @@ export default function LandingPage() {
               {mode === "login" && (
                 <Link
                   href="/forgot-password"
-                  className="text-[11px] text-neutral-500 hover:text-neutral-300 transition-colors"
+                  className="text-[11px] transition-colors"
+                  style={{ color: "#555" }}
                 >
                   Forgot password?
                 </Link>
