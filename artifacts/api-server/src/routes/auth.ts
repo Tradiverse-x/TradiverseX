@@ -196,9 +196,12 @@ router.post("/initiate-signup", async (req, res) => {
 
     const verifyLink = `${APP_URL}/verify-signup?token=${token}`;
     const resend = getResend();
-    if (resend) {
-      await resend.emails.send({
-        from: `Tradiverse.X <${FROM_EMAIL}>`,
+    if (!resend) {
+      console.error("[initiate-signup] RESEND_API_KEY not set — skipping email");
+    } else {
+      console.log(`[initiate-signup] Sending email to ${key} from ${FROM_EMAIL}`);
+      const emailResult = await resend.emails.send({
+        from: FROM_EMAIL,
         to: key,
         subject: `Welcome to Tradiverse.X, ${firstName} — activate your account`,
         html: `
@@ -284,10 +287,16 @@ router.post("/initiate-signup", async (req, res) => {
 </html>
         `,
       });
+      if (emailResult.error) {
+        console.error("[initiate-signup] Resend error:", JSON.stringify(emailResult.error));
+      } else {
+        console.log("[initiate-signup] Email sent successfully, id:", emailResult.data?.id);
+      }
     }
 
     res.json({ ok: true });
-  } catch {
+  } catch (err) {
+    console.error("[initiate-signup] Caught exception:", err);
     res.status(500).json({ error: "Server error during signup." });
   }
 });
@@ -344,7 +353,7 @@ router.post("/send-verification", async (req, res) => {
     const resend = getResend();
     if (resend) {
       await resend.emails.send({
-        from: `Tradiverse.X <${FROM_EMAIL}>`,
+        from: FROM_EMAIL,
         to: key,
         subject: `Welcome to Tradiverse.X, ${firstName} — verify your email`,
         html: `
