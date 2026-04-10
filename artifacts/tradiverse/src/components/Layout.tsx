@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard, Settings } from "lucide-react";
+import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard, Settings, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -110,6 +110,17 @@ export default function Layout({ children }: LayoutProps) {
             <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>NEW</span>
           )}
           {isPrograms && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
+        </Link>
+      </div>
+
+      {/* Membership & Pricing */}
+      <div className="pt-3">
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2">Membership</p>
+        <Link href="/upgrade" onClick={onLinkClick}
+          className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", location === "/upgrade" ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
+          <CreditCard className={cn("w-4 h-4 flex-shrink-0", location === "/upgrade" ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
+          <span>Membership & Pricing</span>
+          {location === "/upgrade" && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
         </Link>
       </div>
 
