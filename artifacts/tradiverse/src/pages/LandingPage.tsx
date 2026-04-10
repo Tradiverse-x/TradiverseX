@@ -68,10 +68,7 @@ export default function LandingPage() {
   }
 
   return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10"
-      style={{ background: "#000000" }}
-    >
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center gap-0 px-4 py-10">
       {/* Logo */}
       <img
         src={LOGO_URL}
@@ -84,12 +81,12 @@ export default function LandingPage() {
       <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-80px]">
 
         {/* Headline */}
-        <h1 className="text-[26px] sm:text-[32px] font-black tracking-tight leading-tight mb-3" style={{ color: "#f5f5f5" }}>
+        <h1 className="text-[28px] sm:text-[34px] font-black text-neutral-950 tracking-tight leading-tight mb-3">
           Learn trading the right way—finally.
         </h1>
 
         {/* Subtext */}
-        <p className="text-[14px] mb-10 tracking-wide font-medium" style={{ color: "#555" }}>
+        <p className="text-[15px] text-neutral-400 mb-10 tracking-wide font-medium">
           Structured. Visual. No confusion.
         </p>
 
@@ -102,13 +99,8 @@ export default function LandingPage() {
                 <button
                   onClick={() => handleGoogleSuccess()}
                   disabled={googleLoading}
-                  className="w-full py-3.5 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2.5 transition-all duration-200 hover:scale-[1.015] active:scale-[0.98] disabled:opacity-60"
-                  style={{
-                    background: "#1a1a1a",
-                    border: "1px solid #333",
-                    color: "#d4d4d4",
-                    boxShadow: "0 2px 0 #000, 0 4px 12px rgba(0,0,0,0.4)",
-                  }}
+                  className="w-full py-3.5 rounded-xl text-[14px] font-semibold text-neutral-800 flex items-center justify-center gap-2.5 bg-white border border-neutral-200 hover:bg-neutral-50 transition-all duration-200 hover:scale-[1.015] active:scale-[0.98] disabled:opacity-60"
+                  style={{ boxShadow: "0 2px 0 #d4d4d4, 0 4px 12px rgba(0,0,0,0.07)" }}
                 >
                   {googleLoading ? (
                     <div className="w-4 h-4 border-2 border-neutral-600 border-t-neutral-200 rounded-full animate-spin" />
@@ -124,9 +116,9 @@ export default function LandingPage() {
                 </button>
 
                 <div className="flex items-center gap-3 my-0.5">
-                  <div className="flex-1 h-px" style={{ background: "#222" }} />
-                  <span className="text-[11px] font-medium" style={{ color: "#444" }}>or</span>
-                  <div className="flex-1 h-px" style={{ background: "#222" }} />
+                  <div className="flex-1 h-px bg-neutral-200" />
+                  <span className="text-[11px] text-neutral-400 font-medium">or</span>
+                  <div className="flex-1 h-px bg-neutral-200" />
                 </div>
               </>
             )}
@@ -166,10 +158,7 @@ export default function LandingPage() {
             {/* Demo access */}
             <button
               onClick={() => { quickLogin(); navigate("/"); }}
-              className="w-full py-2.5 text-[12px] font-medium transition-colors"
-              style={{ color: "#444" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#888")}
-              onMouseLeave={e => (e.currentTarget.style.color = "#444")}
+              className="w-full py-2.5 text-[12px] font-medium text-neutral-500 hover:text-neutral-300 transition-colors"
             >
               Continue with demo access →
             </button>
@@ -181,17 +170,14 @@ export default function LandingPage() {
           <div className="w-full">
             {/* Form header */}
             <div className="relative flex items-center justify-center mb-6">
-              <p className="text-[13px] font-medium text-center" style={{ color: "#666" }}>
+              <p className="text-[13px] text-neutral-400 font-medium text-center">
                 {mode === "signup" ? "Start your structured trading journey." : "Welcome back."}
               </p>
               <button
                 onClick={() => setMode(null)}
-                className="absolute right-0 w-7 h-7 rounded-full flex items-center justify-center transition-colors"
-                style={{ background: "#1a1a1a", border: "1px solid #333" }}
-                onMouseEnter={e => (e.currentTarget.style.background = "#252525")}
-                onMouseLeave={e => (e.currentTarget.style.background = "#1a1a1a")}
+                className="absolute right-0 w-7 h-7 rounded-full flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 transition-colors"
               >
-                <X className="w-3.5 h-3.5" style={{ color: "#777" }} />
+                <X className="w-3.5 h-3.5 text-neutral-500" />
               </button>
             </div>
 
@@ -202,14 +188,7 @@ export default function LandingPage() {
                   placeholder="Your name"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl text-[14px] outline-none transition-colors"
-                  style={{
-                    background: "#111",
-                    border: "1px solid #2a2a2a",
-                    color: "#e0e0e0",
-                  }}
-                  onFocus={e => (e.currentTarget.style.borderColor = "#444")}
-                  onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
+                  className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-[14px] text-neutral-800 placeholder:text-neutral-400 outline-none focus:border-neutral-400 transition-colors bg-neutral-50"
                 />
               )}
               <input
@@ -218,14 +197,7 @@ export default function LandingPage() {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 rounded-xl text-[14px] outline-none transition-colors"
-                style={{
-                  background: "#111",
-                  border: "1px solid #2a2a2a",
-                  color: "#e0e0e0",
-                }}
-                onFocus={e => (e.currentTarget.style.borderColor = "#444")}
-                onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
+                className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-[14px] text-neutral-800 placeholder:text-neutral-400 outline-none focus:border-neutral-400 transition-colors bg-neutral-50"
               />
               <div className="relative">
                 <input
@@ -234,39 +206,26 @@ export default function LandingPage() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3 pr-11 rounded-xl text-[14px] outline-none transition-colors"
-                  style={{
-                    background: "#111",
-                    border: "1px solid #2a2a2a",
-                    color: "#e0e0e0",
-                  }}
-                  onFocus={e => (e.currentTarget.style.borderColor = "#444")}
-                  onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
+                  className="w-full px-4 py-3 pr-11 rounded-xl border border-neutral-200 text-[14px] text-neutral-800 placeholder:text-neutral-400 outline-none focus:border-neutral-400 transition-colors bg-neutral-50"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass(v => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
-                  style={{ color: "#555" }}
-                  onMouseEnter={e => (e.currentTarget.style.color = "#888")}
-                  onMouseLeave={e => (e.currentTarget.style.color = "#555")}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
                 >
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
 
               {error && (
-                <p className="text-[12px] text-red-400 font-medium text-left px-1">{error}</p>
+                <p className="text-[12px] text-red-500 font-medium text-left px-1">{error}</p>
               )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] disabled:opacity-60"
-                style={{
-                  background: "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)",
-                  boxShadow: "0 2px 12px rgba(196,145,42,0.25)",
-                }}
+                className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] hover:shadow-lg disabled:opacity-60"
+                style={{ background: GOLD, boxShadow: "0 2px 12px rgba(196,145,42,0.22)" }}
               >
                 {loading ? "Please wait…" : mode === "signup" ? "Create Account" : "Log In"}
               </button>
@@ -274,10 +233,7 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => openMode(mode === "login" ? "signup" : "login")}
-                className="text-[12px] transition-colors mt-1"
-                style={{ color: "#555" }}
-                onMouseEnter={e => (e.currentTarget.style.color = "#888")}
-                onMouseLeave={e => (e.currentTarget.style.color = "#555")}
+                className="text-[12px] text-neutral-400 hover:text-neutral-600 transition-colors mt-1"
               >
                 {mode === "login" ? "Don't have an account? Sign up" : "Already have an account? Log in"}
               </button>
@@ -285,8 +241,7 @@ export default function LandingPage() {
               {mode === "login" && (
                 <Link
                   href="/forgot-password"
-                  className="text-[11px] transition-colors"
-                  style={{ color: "#444" }}
+                  className="text-[11px] text-neutral-500 hover:text-neutral-300 transition-colors"
                 >
                   Forgot password?
                 </Link>
