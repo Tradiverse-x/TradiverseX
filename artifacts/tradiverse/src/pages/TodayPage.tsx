@@ -20,6 +20,20 @@ type CalData = Record<string, CalDay>;
 const CAL_DAYS = ["S","M","T","W","T","F","S"];
 const CAL_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
+// Sample calendar data shown when no journal entries exist yet
+const _calNow = new Date();
+const _calY = _calNow.getFullYear();
+const _calM = String(_calNow.getMonth() + 1).padStart(2, "0");
+const CAL_SAMPLE: CalData = {
+  [`${_calY}-${_calM}-02`]: { pnl:  320, trades: 3 },
+  [`${_calY}-${_calM}-03`]: { pnl: -150, trades: 2 },
+  [`${_calY}-${_calM}-05`]: { pnl:  480, trades: 4 },
+  [`${_calY}-${_calM}-07`]: { pnl:  210, trades: 2 },
+  [`${_calY}-${_calM}-08`]: { pnl: -90,  trades: 1 },
+  [`${_calY}-${_calM}-09`]: { pnl:  560, trades: 5 },
+  [`${_calY}-${_calM}-10`]: { pnl:  130, trades: 2 },
+};
+
 function buildCalFromJournal(email: string): CalData {
   try {
     const trades = JSON.parse(localStorage.getItem(`tradiverse_journal_${email}`) ?? "[]") as Array<{ date: string; pnl: number }>;
