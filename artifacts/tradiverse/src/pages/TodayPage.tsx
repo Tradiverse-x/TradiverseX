@@ -186,6 +186,7 @@ export default function TodayPage() {
     change: number;
     changePercent: number;
     marketState: string;
+    asOf: number;
   }
   const DEFAULT_TICKERS = ["SPY", "^DJI", "QQQ", "^IXIC"];
   const [watchlist, setWatchlist] = useState<string[]>(DEFAULT_TICKERS);
@@ -326,7 +327,12 @@ export default function TodayPage() {
         <div className="flex items-center gap-2">
           <TrendingUp className="w-3.5 h-3.5 text-neutral-500" />
           <span className="text-[13px] font-bold text-neutral-800">Live Prices</span>
-          <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full">LIVE</span>
+          <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full">REAL-TIME</span>
+          {quotes.length > 0 && (
+            <span className="text-[9px] text-neutral-400">
+              as of {new Date(quotes[0].asOf).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short" })}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button

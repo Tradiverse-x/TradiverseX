@@ -12,8 +12,10 @@ interface YahooMeta {
   chartPreviousClose?: number;
   regularMarketDayHigh?: number;
   regularMarketDayLow?: number;
+  regularMarketTime?: number;
   marketState?: string;
   currency?: string;
+  exchangeTimezoneName?: string;
 }
 
 async function fetchQuote(symbol: string): Promise<{
@@ -24,6 +26,7 @@ async function fetchQuote(symbol: string): Promise<{
   changePercent: number;
   prevClose: number;
   marketState: string;
+  asOf: number;
 } | null> {
   try {
     const encoded = encodeURIComponent(symbol);
@@ -52,6 +55,7 @@ async function fetchQuote(symbol: string): Promise<{
       changePercent,
       prevClose,
       marketState: meta.marketState ?? "REGULAR",
+      asOf: meta.regularMarketTime ? meta.regularMarketTime * 1000 : Date.now(),
     };
   } catch {
     return null;
