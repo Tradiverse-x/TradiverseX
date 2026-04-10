@@ -2,7 +2,7 @@ import { Crown, CheckCircle2, X, ArrowRight, Star } from "lucide-react";
 import { Link } from "wouter";
 
 const PERKS = [
-  "All 12 in-depth lessons fully unlocked",
+  "All 18 in-depth lessons fully unlocked",
   "All quizzes & knowledge tests available",
   "Guided Beginner Path — step-by-step",
   "Full trading glossary access",

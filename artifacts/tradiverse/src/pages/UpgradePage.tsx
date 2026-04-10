@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
 const benefits = [
-  "All 12 in-depth lessons with visual charts",
+  "All 18 in-depth lessons with visual charts",
   "RSI, MACD, Bollinger Bands, Fibonacci & more",
   "Advanced quizzes and knowledge tests",
   "Guided Start Here learning path",

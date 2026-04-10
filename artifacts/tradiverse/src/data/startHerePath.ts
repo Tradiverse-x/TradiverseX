@@ -12,25 +12,31 @@ export const startHerePath: StartHereStep[] = [
     step: 1,
     title: "Foundations",
     description: "Learn the language of the market — charts, candles, price levels, and risk management.",
-    lessonIds: ["basic-chart-analysis", "rsi-indicator", "support-and-resistance", "volume-analysis", "risk-management"],
+    lessonIds: ["basic-chart-analysis", "candlestick-patterns", "rsi-indicator", "support-and-resistance", "volume-analysis", "risk-management"],
   },
   {
     step: 2,
     title: "Market Structure",
-    description: "Understand how markets move and the psychology behind price action.",
-    lessonIds: ["market-structure", "trading-psychology"],
+    description: "Understand how markets move, multi-timeframe context, and the psychology behind price action.",
+    lessonIds: ["market-structure", "multi-timeframe-analysis", "trading-psychology"],
   },
   {
     step: 3,
     title: "Technical Tools",
-    description: "Add powerful indicators to your analysis toolkit.",
-    lessonIds: ["moving-averages", "macd"],
+    description: "Add powerful indicators and institutional benchmarks to your analysis toolkit.",
+    lessonIds: ["moving-averages", "macd", "vwap"],
   },
   {
     step: 4,
     title: "Advanced Concepts",
-    description: "Elevate your edge with advanced techniques used by professional traders.",
+    description: "Master the techniques used by professional and institutional traders.",
     lessonIds: ["bollinger-bands", "fibonacci-retracement", "price-action-trading"],
+  },
+  {
+    step: 5,
+    title: "Smart Money & Execution",
+    description: "Learn to read institutional order flow, identify high-probability zones, and manage trades like a professional.",
+    lessonIds: ["fair-value-gaps", "order-blocks", "trade-management"],
   },
 ];
 

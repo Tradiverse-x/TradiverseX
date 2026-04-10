@@ -30,7 +30,7 @@ export default function Layout({ children }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, logout } = useAuth();
   const { completedLessons } = useProgress();
-  const totalPath = 12;
+  const totalPath = 18;
   const pathCompleted = completedLessons.length;
   const pathPct = Math.min(100, Math.round((pathCompleted / totalPath) * 100));
 

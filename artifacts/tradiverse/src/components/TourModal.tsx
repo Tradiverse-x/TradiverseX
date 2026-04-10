@@ -28,7 +28,7 @@ const STEPS = [
   {
     target: "tour-lessons",
     title: "Lessons",
-    desc: "12 structured trading lessons from chart basics to advanced strategy. Start free with 2 lessons or unlock the full library with Premium.",
+    desc: "18 structured trading lessons from chart basics to advanced strategy. Start free with 2 lessons or unlock the full library with Premium.",
   },
   {
     target: "tour-glossary",

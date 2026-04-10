@@ -5,7 +5,7 @@ const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
 
 const PREMIUM_PERKS = [
-  "All 12 in-depth lessons fully unlocked",
+  "All 18 in-depth lessons fully unlocked",
   "All quizzes & knowledge tests available",
   "Guided Beginner Path — step-by-step",
   "Full trading glossary access",

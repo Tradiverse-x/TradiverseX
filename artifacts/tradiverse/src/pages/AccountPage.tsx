@@ -117,7 +117,7 @@ export default function AccountPage() {
             <Sparkles className="w-5 h-5 text-neutral-300" />
             <p className="font-bold">Subscription includes</p>
           </div>
-          {["All 12 lessons with visual charts", "All quizzes available", "Guided Start Here path", "Full glossary access"].map((item) => (
+          {["All 18 lessons with visual charts", "All quizzes available", "Guided Start Here path", "Full glossary access"].map((item) => (
             <div key={item} className="flex items-center gap-2 py-0.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" />
               <span className="text-xs text-neutral-300">{item}</span>

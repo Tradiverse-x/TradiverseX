@@ -928,4 +928,504 @@ export const lessons: Lesson[] = [
       },
     ],
   },
+
+  // ── NEW LESSONS ────────────────────────────────────────────────────────────
+
+  {
+    id: "candlestick-patterns",
+    title: "Candlestick Patterns",
+    description: "Learn to read the most reliable single and multi-candle patterns that signal reversals and continuations — the visual language every trader must speak.",
+    difficulty: "Beginner",
+    duration: "10 min",
+    explanation:
+      "Candlestick patterns are the building blocks of chart reading. Each candle tells a story of the battle between buyers and sellers over a given time period — and certain combinations repeat with enough reliability to give traders a statistical edge. Understanding these patterns gives you an immediate visual read on market sentiment before price has a chance to confirm through structure.",
+    concepts: [
+      {
+        title: "Reversal Patterns — Bullish",
+        body: "The Hammer has a small body near the top and a long lower wick (at least 2x the body) — buyers absorbed selling pressure and drove price back up. The Bullish Engulfing pattern is two candles: a small red candle followed by a larger green candle whose body completely engulfs the first. It signals that buyers have overwhelmed sellers decisively. The Morning Star is a three-candle pattern: a large red candle, a small-bodied candle (gap or doji) of indecision, then a large green candle — a classic bottoming sequence.",
+      },
+      {
+        title: "Reversal Patterns — Bearish",
+        body: "The Shooting Star mirrors the Hammer: small body near the bottom with a long upper wick — buyers attempted a rally but were rejected by sellers. The Bearish Engulfing is a small green candle followed by a larger red candle that completely engulfs it — sellers have taken control. The Evening Star is the bearish equivalent of the Morning Star: large green candle, indecision candle, then a large red candle — a classic topping pattern found at resistance or after extended uptrends.",
+      },
+      {
+        title: "Indecision & Continuation Patterns",
+        body: "A Doji forms when open and close are nearly equal, leaving a cross shape. It represents indecision — neither buyers nor sellers won the session. Context matters: a Doji after a long trend warns of exhaustion. A Gravestone Doji (long upper wick, no lower wick) signals bearish rejection at highs. A Dragonfly Doji (long lower wick, no upper wick) signals bullish rejection at lows. Three White Soldiers (three consecutive strong green candles) and Three Black Crows (three consecutive strong red candles) are high-conviction continuation patterns showing sustained momentum.",
+      },
+    ],
+    example:
+      "EUR/USD has been falling for three days. On the daily chart, you spot a Hammer candle forming at a major support level at 1.0800 — the wick extends 60 pips below the body, showing sellers tried to break support but buyers snapped price back up. The next candle opens and moves higher, confirming the reversal signal. A trader enters long at the open of the confirmation candle with a stop below the Hammer's wick and a target at the next resistance level — a clean 1:3 risk-to-reward setup driven entirely by the candlestick signal.",
+    questions: [
+      {
+        question: "What does a Hammer candlestick signal when found at a support level?",
+        options: [
+          "Sellers are in complete control and price will continue falling",
+          "Buyers rejected lower prices — a potential reversal to the upside",
+          "The market is in a strong downtrend",
+          "Volume must spike for the signal to be valid",
+        ],
+        correctIndex: 1,
+        explanation: "The Hammer's long lower wick shows that sellers pushed price down significantly during the session, but buyers overcame that pressure and closed near the open — a rejection of lower prices and a warning that sellers may be losing control.",
+      },
+      {
+        question: "A Bullish Engulfing pattern requires:",
+        options: [
+          "Three consecutive green candles",
+          "A green candle that opens and closes within the previous red candle",
+          "A larger green candle whose body completely engulfs the body of the preceding red candle",
+          "A Doji followed by a green candle",
+        ],
+        correctIndex: 2,
+        explanation: "In a Bullish Engulfing pattern, the second (green) candle's body must fully contain the first (red) candle's body. This shows buyers overwhelmed sellers so completely that they covered all the prior session's losses and then some.",
+      },
+      {
+        question: "What does a Doji candle primarily indicate?",
+        options: [
+          "A confirmed bullish reversal",
+          "Strong selling pressure",
+          "Indecision — neither buyers nor sellers dominated the session",
+          "A breakout is imminent",
+        ],
+        correctIndex: 2,
+        explanation: "A Doji forms when open and close are nearly identical. It means the session ended in a draw between buyers and sellers — indecision. After a prolonged trend, a Doji is a warning that momentum is stalling.",
+      },
+      {
+        question: "The Evening Star pattern is:",
+        options: [
+          "A bullish reversal signal at support",
+          "A three-candle bearish reversal pattern found at the top of an uptrend",
+          "A continuation pattern in a downtrend",
+          "A single candle with a long upper wick",
+        ],
+        correctIndex: 1,
+        explanation: "The Evening Star is a three-candle top reversal: a large green candle (bullish momentum), a small-bodied indecision candle, then a large red candle. It signals buyers are exhausting and sellers are taking over — especially powerful at resistance.",
+      },
+      {
+        question: "Why does context matter when reading candlestick patterns?",
+        options: [
+          "It doesn't — patterns work equally well anywhere on the chart",
+          "Patterns are only valid on daily timeframes",
+          "The same pattern has much higher reliability at a key support/resistance level than in the middle of a range",
+          "Context only applies to Doji candles",
+        ],
+        correctIndex: 2,
+        explanation: "A Hammer at a major support level or a Shooting Star at resistance carries structural significance — the level itself adds confluence. The same candle appearing randomly mid-chart has no such weight and should be treated with skepticism.",
+      },
+    ],
+  },
+
+  {
+    id: "multi-timeframe-analysis",
+    title: "Multi-Timeframe Analysis",
+    description: "Learn to align your bias on higher timeframes and time your entries on lower timeframes — the technique that separates consistently profitable traders from the rest.",
+    difficulty: "Intermediate",
+    duration: "11 min",
+    explanation:
+      "Multi-timeframe analysis (MTF) is the practice of analyzing a market across two or more timeframes before placing a trade. The higher timeframe establishes context and directional bias — is the macro trend bullish or bearish? The lower timeframe provides the precision entry trigger. Trading with the higher-timeframe trend dramatically improves your win rate because you're positioning in the direction of the largest players' momentum. Going against the higher-timeframe trend is one of the most common and costly mistakes newer traders make.",
+    concepts: [
+      {
+        title: "The Top-Down Approach",
+        body: "Start from the highest timeframe relevant to your trading style and work downward. Swing traders typically use: Weekly → Daily → 4-Hour. Day traders use: Daily → 1-Hour → 15-Minute. Scalpers use: 1-Hour → 15-Minute → 5-Minute. On the highest timeframe, identify the overall trend direction and key structural levels (major support/resistance, swing highs and lows). This is your roadmap — everything you do on lower timeframes should be filtered through this macro picture.",
+      },
+      {
+        title: "Establishing Directional Bias",
+        body: "Once you've identified the higher-timeframe trend, you have your bias. In a daily uptrend (higher highs and higher lows), you are only looking to buy on the lower timeframe — never sell. This single filter eliminates a massive category of losing trades. Bias can also be established using indicators on the higher timeframe: if price is above the 200-period moving average on the daily, the macro bias is bullish. Wait for price to pull back to a key level on the lower timeframe before entering in the trend direction.",
+      },
+      {
+        title: "Entry Timing on the Lower Timeframe",
+        body: "Once higher-timeframe bias is clear, drop to the lower timeframe to find a precision entry. You're looking for a lower-timeframe trigger that aligns with the higher-timeframe bias — a bullish engulfing candle at support, a breakout and retest, or a price action signal at a key level. The power of MTF analysis is that your stop loss on the lower timeframe is much tighter (because you're entering precisely), while your profit target is set by the higher-timeframe structure. This naturally produces better risk-to-reward ratios.",
+      },
+    ],
+    example:
+      "On the daily chart, SPY is in a clear uptrend: higher highs and higher lows. Price has pulled back to the 50-day moving average, a historically significant support level — this is your higher-timeframe setup. You drop to the 15-minute chart and wait. On the 15-minute, a bullish engulfing pattern forms right at the $445 level (which aligns with the daily 50MA). You enter long with a stop below the 15-minute swing low ($443.50) and a target at the prior daily swing high ($455). Your risk is $1.50/share; your reward is $10/share — a 1:6.7 risk-to-reward ratio made possible by top-down analysis.",
+    questions: [
+      {
+        question: "What is the primary purpose of analyzing a higher timeframe before entering a trade?",
+        options: [
+          "To find more indicators to confirm the trade",
+          "To establish the macro trend direction and bias — only then do you look for entries on lower timeframes",
+          "To identify the exact entry price",
+          "Higher timeframes are only useful for swing trading",
+        ],
+        correctIndex: 1,
+        explanation: "The higher timeframe tells you the 'big picture' — whether you should be looking to buy or sell. It prevents you from trading counter-trend on lower timeframes, which is one of the most common causes of losing trades.",
+      },
+      {
+        question: "In a confirmed daily uptrend, how should you use the lower timeframe?",
+        options: [
+          "Look for both buy and sell setups equally",
+          "Only look for short (sell) entries at resistance",
+          "Only look for long (buy) entries — wait for pullbacks to key levels and enter on bullish triggers",
+          "Ignore the lower timeframe entirely",
+        ],
+        correctIndex: 2,
+        explanation: "When the daily trend is up, your bias is bullish. You use the lower timeframe to time your entry precisely — finding a pullback to support and a bullish trigger. Selling against a daily uptrend puts you on the wrong side of the market's dominant force.",
+      },
+      {
+        question: "A typical timeframe combination for a day trader using MTF analysis would be:",
+        options: [
+          "Monthly → Weekly → Daily",
+          "Weekly → Daily → 4-Hour",
+          "Daily → 1-Hour → 15-Minute",
+          "5-Minute → 1-Minute → Tick chart",
+        ],
+        correctIndex: 2,
+        explanation: "Day traders commonly use the Daily chart to establish bias, the 1-Hour to identify key levels and the setup, and the 15-Minute to time the precise entry. This provides a structured, contextual view across three relevant timeframes.",
+      },
+      {
+        question: "Why does MTF analysis typically produce better risk-to-reward ratios?",
+        options: [
+          "It eliminates all risk from trading",
+          "You enter on the lower timeframe (tight stop) but target the higher-timeframe structure (large profit target)",
+          "It guarantees winning trades",
+          "MTF analysis only works in trending markets",
+        ],
+        correctIndex: 1,
+        explanation: "Entering on a lower timeframe allows for a precise, tight stop loss. But because the trade is aligned with the higher-timeframe structure, the profit target can be set at a major higher-timeframe level far away — naturally creating favorable risk-to-reward ratios.",
+      },
+      {
+        question: "What happens when a trader ignores higher-timeframe context?",
+        options: [
+          "Nothing — all timeframes are equally valid independently",
+          "They often take counter-trend trades that appear valid locally but are fighting the dominant market flow",
+          "Their entries become more precise",
+          "Indicators become more reliable",
+        ],
+        correctIndex: 1,
+        explanation: "Without higher-timeframe context, a trader might see a valid buy setup on the 5-minute chart while the daily chart is in a strong downtrend — and wonder why it fails. Ignoring macro context means trading against institutional momentum, which is a losing game over time.",
+      },
+    ],
+  },
+
+  {
+    id: "vwap",
+    title: "VWAP & Institutional Benchmarks",
+    description: "Master the indicator every professional desk uses. VWAP is the single most important intraday price level — learn to use it the way institutions do.",
+    difficulty: "Intermediate",
+    duration: "9 min",
+    explanation:
+      "VWAP — Volume Weighted Average Price — is the average price a security has traded at throughout the day, weighted by volume at each price level. It's calculated by multiplying each transaction's price by its volume, summing those values, and dividing by total volume. Unlike a simple moving average, VWAP accounts for volume, making it far more meaningful as a price reference. Institutional traders — pension funds, mutual funds, market makers — use VWAP as their execution benchmark. They try to buy below VWAP and sell above it. This creates a magnetic, self-reinforcing dynamic around the VWAP level that every serious day trader must understand.",
+    concepts: [
+      {
+        title: "How VWAP Works & Why Institutions Use It",
+        body: "VWAP resets at the start of each trading session and cumulates throughout the day. It represents the 'fair value' of a security for that session based on both price and volume — not just price. Institutional algorithms are often benchmarked against VWAP: if they buy below VWAP, they're considered to have executed well; above VWAP means they paid more than the average trader that day. Because so many large players use it, VWAP becomes a self-fulfilling level — price frequently bounces off it, and breaks below/above VWAP carry significant weight. A stock consistently holding above VWAP is considered bullish for the day.",
+      },
+      {
+        title: "VWAP as Dynamic Support & Resistance",
+        body: "VWAP acts as a dynamic intraday support and resistance line. In a bullish day, price tends to stay above VWAP; pullbacks to VWAP often find buyers (institutional accumulation). In a bearish day, VWAP acts as resistance — rallies back to it tend to fail and provide short entries. A clean break above VWAP with volume is bullish; a break below with volume signals the bears are in control. The VWAP band (standard deviation bands above and below) shows how extended price is — extreme moves to the 2nd standard deviation band frequently mean-revert back toward VWAP.",
+      },
+      {
+        title: "Anchored VWAP & Key Applications",
+        body: "While daily VWAP resets each session, Anchored VWAP (AVWAP) lets traders set VWAP from any significant price point — an earnings gap, a major swing low, a key news event. AVWAP from a major swing low shows the average cost basis of buyers since that move began — if price holds above it, those buyers are profitable and unlikely to sell. AVWAP from a swing high shows the average short entry — if price reclaims that level, shorts are underwater and covering. This makes Anchored VWAP one of the most powerful tools for identifying institutional positioning.",
+      },
+    ],
+    example:
+      "SPY opens the session and immediately drops below VWAP in the first 30 minutes. Every rally back to VWAP ($447.20) gets rejected — sellers defend it consistently. A day trader notes this: they take short entries on each VWAP test, using the VWAP line itself as resistance with a stop just above it. The trade targets the previous day's low. By trading with the institutional flow (selling above VWAP in a bearish session), the trader aligns with the dominant intraday trend rather than fighting it.",
+    questions: [
+      {
+        question: "What makes VWAP different from a simple moving average?",
+        options: [
+          "VWAP uses closing prices only",
+          "VWAP resets weekly rather than daily",
+          "VWAP weights price by volume at each level, making it a true reflection of where most trading activity occurred",
+          "VWAP is only used by retail traders",
+        ],
+        correctIndex: 2,
+        explanation: "A simple moving average treats all price points equally. VWAP weights each price by the volume traded at it — meaning high-volume price levels have more influence. This makes VWAP a far more meaningful 'fair value' reference than a simple average.",
+      },
+      {
+        question: "Why do institutional traders care so much about VWAP?",
+        options: [
+          "It predicts the next day's open",
+          "Their execution performance is benchmarked against VWAP — buying below it means they got a good price",
+          "VWAP generates buy/sell signals automatically",
+          "It shows the overnight gap direction",
+        ],
+        correctIndex: 1,
+        explanation: "Institutional traders and their algorithms are evaluated on execution quality relative to VWAP. Buying below VWAP = beating the benchmark. This creates a consistent pattern: large buyers defend VWAP as support because acquiring stock below it is their mandate.",
+      },
+      {
+        question: "In a bearish intraday session, VWAP typically acts as:",
+        options: [
+          "Strong support that buyers defend",
+          "A resistance level — rallies back to VWAP tend to fail",
+          "A meaningless line that price ignores",
+          "A buy signal when touched",
+        ],
+        correctIndex: 1,
+        explanation: "When price is consistently below VWAP throughout the session, the trend is bearish and sellers are in control. Rallies back to VWAP find institutional sellers defending it as resistance — making it an ideal location for short entries in a downtrend day.",
+      },
+      {
+        question: "What is Anchored VWAP (AVWAP) used for?",
+        options: [
+          "Replacing daily VWAP on intraday charts",
+          "Measuring VWAP from a significant historical event (earnings, swing high/low) to understand institutional cost basis since that move",
+          "It's the same as regular VWAP",
+          "AVWAP only works on stock charts, not futures",
+        ],
+        correctIndex: 1,
+        explanation: "Anchored VWAP lets you set VWAP from any meaningful price event. Anchoring to a major swing low shows the average cost of all buyers since that bottom — if price holds above it, they're profitable. This reveals institutional positioning that regular VWAP misses.",
+      },
+      {
+        question: "Price holding consistently above VWAP throughout a session indicates:",
+        options: [
+          "Sellers are in control — look for short opportunities",
+          "VWAP has no significance for that day",
+          "A bullish session — buyers are dominant and institutional flow is upward",
+          "Price is about to break down sharply",
+        ],
+        correctIndex: 2,
+        explanation: "When price stays above VWAP all session, buyers are outperforming the average — the day is bullish. Pullbacks to VWAP in this scenario are buying opportunities as institutions accumulate below their average price benchmark.",
+      },
+    ],
+  },
+
+  {
+    id: "fair-value-gaps",
+    title: "Fair Value Gaps (FVG)",
+    description: "Discover why price is magnetically drawn back to fill gaps it leaves behind — and how to trade these high-probability zones the way institutional traders do.",
+    difficulty: "Advanced",
+    duration: "12 min",
+    explanation:
+      "A Fair Value Gap (FVG) — also called a price imbalance — occurs when price moves so aggressively in one direction that the market skips past certain prices entirely, leaving a gap in the order book where one side (buyers or sellers) never had a chance to participate. Because markets are constantly seeking equilibrium between buyers and sellers, price has a statistical tendency to return to these imbalance zones to 'fill' them — allowing the other side to transact. This concept comes from ICT (Inner Circle Trader) methodology and is now widely used by professional price action traders, particularly in futures and forex markets.",
+    concepts: [
+      {
+        title: "Identifying a Fair Value Gap",
+        body: "An FVG is identified using three consecutive candles. A Bullish FVG occurs when: Candle 1 is bearish. Candle 2 is a large bullish candle (the aggressive move). Candle 3 opens and there is a gap between the high of Candle 1 and the low of Candle 3 — the body of Candle 2 spans this gap, and neither Candle 1's high nor Candle 3's low overlap into it. This untraded zone is the Bullish FVG. A Bearish FVG is the mirror: Candle 2 is a large bearish displacement, and the gap exists between the low of Candle 1 and the high of Candle 3.",
+      },
+      {
+        title: "Why Price Returns to FVGs",
+        body: "FVGs are areas where the market was 'inefficient' — one side of participants (buyers or sellers) was unable to transact at those prices due to the speed of the move. Market makers and institutional algorithms are programmed to return price to these areas to achieve price delivery at equilibrium. This means FVGs act as high-probability magnet zones. Once price fills an FVG (trades back through the gap), the imbalance is resolved and the zone loses its significance. Unfilled FVGs on higher timeframes (daily, weekly) tend to be the strongest, as more volume was excluded from those price levels.",
+      },
+      {
+        title: "Trading the FVG Retest",
+        body: "The primary trade setup around FVGs is the retest: price makes an aggressive impulse move, leaving an FVG behind. You wait for price to pull back into the FVG zone. Entry is within the FVG — ideally at the 50% midpoint of the gap, called the 'Equilibrium.' Your stop goes beyond the far edge of the FVG (full invalidation). Target is the high/low of the original impulse move, or the next structural level. The key filter: the FVG must exist in the direction of the higher-timeframe trend. A bullish FVG should only be bought if the higher-timeframe bias is bullish — this is where MTF analysis and FVGs combine powerfully.",
+      },
+    ],
+    example:
+      "NQ (Nasdaq futures) is in an uptrend on the hourly chart. Price drops for two candles, then rips upward with a massive 150-point bullish candle that creates an FVG: the high of the prior candle is at 18,240 and the low of the following candle is at 18,310 — leaving a 70-point FVG zone between 18,240 and 18,310 that price never traded through during the impulse. Price continues to 18,500 before pulling back. As it retraces toward the FVG zone, a trader watches for price to enter the zone and show a bullish reaction — a rejection wick, a bullish engulfing — confirming buy intent. Entry at 18,280 (midpoint), stop below 18,240 (bottom of FVG), target 18,500 (prior high).",
+    questions: [
+      {
+        question: "What creates a Fair Value Gap on a chart?",
+        options: [
+          "A Doji candle with equal open and close",
+          "Three consecutive candles where the middle candle moves so aggressively that it leaves a gap between candle 1's high and candle 3's low that price never traded through",
+          "Two candles of the same size closing in the same direction",
+          "A breakout above a resistance level with high volume",
+        ],
+        correctIndex: 1,
+        explanation: "An FVG is created by an aggressive three-candle move: the middle candle (the impulse) moves so fast that it leaves an untouched price zone between the first and third candle. That untraded zone is where the imbalance — and future price attraction — exists.",
+      },
+      {
+        question: "Why does price tend to return to Fair Value Gaps?",
+        options: [
+          "Retail traders have programmed bots to buy at these levels",
+          "FVGs have no statistical tendency — returns are random",
+          "Markets seek equilibrium: FVGs represent areas where one side couldn't transact, and institutional algorithms price-deliver back to resolve the imbalance",
+          "FVGs only form on earnings days",
+        ],
+        correctIndex: 2,
+        explanation: "FVGs represent market inefficiency — one side (buyers or sellers) was excluded from transacting at those prices. Market makers and institutional order flow systematically return price to these zones to achieve 'balanced' delivery. This creates the high-probability fill tendency.",
+      },
+      {
+        question: "Where is the ideal entry within an FVG zone?",
+        options: [
+          "At the very bottom of the gap (full fill required)",
+          "At the 50% midpoint of the gap — called Equilibrium",
+          "Above the top of the gap",
+          "FVG entries should always be market orders at the open",
+        ],
+        correctIndex: 1,
+        explanation: "The 50% midpoint of the FVG — the Equilibrium — is considered the optimal entry point. It balances getting a good price (not chasing the edge) with the reality that price often only partially fills a gap before reversing. A stop below the full gap provides defined risk.",
+      },
+      {
+        question: "What makes a higher-timeframe FVG more significant than a lower-timeframe one?",
+        options: [
+          "Higher-timeframe FVGs are always filled within the same day",
+          "Lower timeframe FVGs are more important",
+          "Higher-timeframe FVGs represent zones where more volume was excluded — institutional players of greater size were unable to transact, creating stronger magnetic pull",
+          "Timeframe doesn't affect FVG significance",
+        ],
+        correctIndex: 2,
+        explanation: "Daily and weekly FVGs are formed by moves that excluded enormous volume. The larger the volume excluded, the stronger the market's pressure to return and fill the imbalance. Daily FVGs often draw price from hundreds of points away before being resolved.",
+      },
+      {
+        question: "What is the critical filter for trading a Bullish FVG?",
+        options: [
+          "RSI must be below 30 when price enters the gap",
+          "The FVG must exist in the direction of the higher-timeframe trend — only buy bullish FVGs in an overall uptrend",
+          "Bullish FVGs can be traded in any direction at any time",
+          "Volume must exceed the 20-day average for the FVG to be valid",
+        ],
+        correctIndex: 1,
+        explanation: "An FVG is a tool for entry — it needs a directional thesis behind it. A bullish FVG in a downtrend is a trap; a bullish FVG that aligns with higher-timeframe bullish bias and acts as a pullback entry is a high-probability opportunity. Always filter FVGs through higher-timeframe context.",
+      },
+    ],
+  },
+
+  {
+    id: "order-blocks",
+    title: "Order Blocks",
+    description: "Identify exactly where institutions placed their large orders — and position yourself to benefit when price returns to those precise zones.",
+    difficulty: "Advanced",
+    duration: "13 min",
+    explanation:
+      "An order block is a specific candlestick or zone that represents where large institutional orders were placed before a significant price move. The concept, popularized by ICT (Inner Circle Trader), is rooted in how institutions operate: because they trade enormous size, they can't fill an entire position at one price — they work their orders over time. An order block marks the last area of institutional activity before price displaced aggressively. When price pulls back to this zone, it often finds significant support or resistance — because the institution is likely adding to their original position at those same price levels.",
+    concepts: [
+      {
+        title: "Identifying Bullish Order Blocks",
+        body: "A Bullish Order Block is the last bearish (red) candle or cluster of bearish candles immediately before a strong bullish impulse move. The logic: institutions were quietly accumulating long positions disguised within that bearish candle's range. Once accumulation was complete, they drove price aggressively higher. When price returns to the zone covered by that last bearish candle (the order block), you're returning to their original buy zone — and they'll defend it by buying more. The order block zone is typically defined by the high and low (or just the body) of that last bearish candle before the impulse.",
+      },
+      {
+        title: "Identifying Bearish Order Blocks",
+        body: "A Bearish Order Block is the last bullish (green) candle or cluster of bullish candles immediately before a strong bearish impulse move. Institutions were distributing (selling) their positions within that bullish candle, waiting for retail traders to buy into the move — then they drove price sharply lower. When price returns to this zone, institutions will often add to their short positions, creating resistance. The bearish order block zone is defined by the range of the last bullish candle before the bearish displacement. Mitigation occurs when price returns to the order block; once mitigated, the zone loses its strength.",
+      },
+      {
+        title: "Order Block Confluence & Mitigation",
+        body: "Order blocks are most powerful when they align with other key levels: a bullish order block that sits inside an FVG, at a major support level, or at a higher-timeframe structure low becomes a high-confluence entry zone. 'Mitigation' is when price returns to the order block and the institutional orders within it are filled — at which point the order block is considered spent and should no longer be treated as a strong level. Valid unmitigated order blocks are your target entry zones. To confirm an order block entry, look for a reaction within the zone: a rejection candle, bullish engulfing, or structural shift on a lower timeframe before entering.",
+      },
+    ],
+    example:
+      "ES (S&P 500 futures) has been consolidating around 5,100. Suddenly, a single large red candle at 5,095 precedes a violent bullish impulse that pushes price to 5,150 in minutes — this is the signature of institutional buying. The red candle at 5,095–5,100 is the Bullish Order Block. Price runs to 5,150, pauses, and begins pulling back. As price returns to 5,095–5,100 (the order block), a trader watches for a bullish response. A bullish engulfing forms on the 5-minute chart right inside the order block zone. Entry: 5,100. Stop: below 5,090 (below the order block). Target: 5,150 (prior high). The logic: you're buying where the institution bought, betting they'll defend and extend their position.",
+    questions: [
+      {
+        question: "What is the definition of a Bullish Order Block?",
+        options: [
+          "The first green candle in an uptrend",
+          "The last bearish candle immediately before a strong bullish impulse move — representing institutional accumulation before the drive higher",
+          "Any support zone identified on a daily chart",
+          "A gap in price created by an earnings report",
+        ],
+        correctIndex: 1,
+        explanation: "A Bullish Order Block is the last bearish candle (or cluster) before an aggressive upward move. Institutions hid their buying within that bearish candle — when price returns to it, they tend to add more long exposure, creating strong support in that zone.",
+      },
+      {
+        question: "What does 'mitigation' mean in the context of order blocks?",
+        options: [
+          "Price breaks through the order block and never returns",
+          "The order block is confirmed on a higher timeframe",
+          "Price returns to the order block zone and fills the institutional orders within it — the zone is now 'spent' and loses its strength",
+          "Price reaches the order block but is rejected immediately",
+        ],
+        correctIndex: 2,
+        explanation: "An order block remains valid until it's mitigated — meaning price has returned and the original institutional orders within that zone have been filled. Once mitigated, the supply or demand that created the zone is consumed, and the block is no longer a reliable entry zone.",
+      },
+      {
+        question: "A Bearish Order Block is found:",
+        options: [
+          "At the bottom of a downtrend",
+          "As the last bullish candle immediately before a strong bearish impulse move — where institutions were distributing (selling) into retail buying",
+          "At any resistance level on a daily chart",
+          "After three consecutive red candles",
+        ],
+        correctIndex: 1,
+        explanation: "A Bearish Order Block is the last green candle before a sharp drop. Institutions used retail buying interest in that bullish candle as an opportunity to sell large positions. When price returns to that zone, they add to their shorts — creating resistance.",
+      },
+      {
+        question: "What makes an order block a 'high-confluence' entry?",
+        options: [
+          "An order block is always high-confluence regardless of location",
+          "When the order block aligns with additional key factors: an FVG, a major structural level, or higher-timeframe support/resistance",
+          "Order blocks only matter on the 1-minute chart",
+          "High confluence means the candle was very large",
+        ],
+        correctIndex: 1,
+        explanation: "A bullish order block that sits inside an FVG, at a weekly support level, and within a higher-timeframe uptrend creates multiple layers of confluence. Each additional factor increases the probability of a strong institutional reaction at that zone.",
+      },
+      {
+        question: "How should you confirm an order block entry?",
+        options: [
+          "Enter immediately as soon as price touches the order block zone",
+          "Wait for a lower-timeframe reaction within the zone — a rejection candle, bullish engulfing, or structural shift — before entering",
+          "Place a limit order at the exact midpoint of the candle",
+          "Order blocks should always be traded with market orders at the open",
+        ],
+        correctIndex: 1,
+        explanation: "Blindly entering the moment price touches an order block is risky — price can wick through it before reversing. Waiting for a lower-timeframe confirmation (a bullish reaction candle, a structural shift) within the zone significantly improves entry precision and reduces the chance of catching a falling knife.",
+      },
+    ],
+  },
+
+  {
+    id: "trade-management",
+    title: "Trade Management & Scaling",
+    description: "Entries get you in — management determines how much you keep. Learn the professional techniques for protecting profits, scaling out, and letting winners run.",
+    difficulty: "Advanced",
+    duration: "11 min",
+    explanation:
+      "Trade management is the set of decisions you make after entering a trade: when to move your stop, when to take partial profits, how to trail your stop, and when to add to a winning position. Most traders focus almost entirely on finding entries — but professional traders know that management often determines more of their outcome than the entry itself. A perfect entry with poor management can turn a winner into a loser. A mediocre entry with excellent management can still produce strong profits. Mastering trade management separates consistently profitable traders from those who give back their gains.",
+    concepts: [
+      {
+        title: "Break-Even Stops & Protecting Capital",
+        body: "Moving your stop to break-even (your entry price) eliminates the risk of a losing trade the moment price moves in your favor sufficiently. The question is when. Moving to break-even too early often gets you stopped out by normal market noise before the real move begins. A professional rule: only move to break-even after price has reached at least 1R (the distance of your initial risk) in profit. Some traders use a structural trigger: move to break-even after price breaks a significant level or makes a new swing high/low in your direction. The goal is 'free trade status' — you can no longer lose, only win or break even.",
+      },
+      {
+        title: "Scaling Out at Partial Targets",
+        body: "Scaling out means closing a portion of your position at an intermediate target while leaving the remainder to run further. Common approaches: close 50% at 1R or the first key structural level, move stop to break-even on the remainder, and let it run to the full target. This reduces emotional pressure — once you've taken a partial profit, you're 'playing with house money' on the rest. Another approach: scale out in thirds — 1/3 at 1R (first target), 1/3 at 2R (second target), let 1/3 run with a trailing stop. Scaling out is particularly effective in volatile markets where price often returns to key levels before continuing.",
+      },
+      {
+        title: "Trailing Stops & Letting Winners Run",
+        body: "A trailing stop moves your stop loss progressively in the direction of the trade as price advances — locking in profits while keeping you in the trade if it continues. Structural trailing: move your stop to just below each new swing low (in a long trade) as price makes new highs. This keeps you in the trend until the structure breaks. ATR-based trailing: use a multiple of the Average True Range (e.g., 2x ATR) as your trailing distance — adapts to market volatility automatically. The psychological challenge: never move your stop backwards to give the trade 'more room.' That is a sure path to turning winners into losers. Define your trailing method before entering the trade and stick to it.",
+      },
+    ],
+    example:
+      "You enter long on NQ at 18,400 with a stop at 18,340 (60-point risk = 1R). Your full target is 18,640 (4R). At 18,460 (1R profit), you close 50% of the position and move the stop to break-even at 18,400 on the remaining 50%. At 18,520 (2R), you move the stop to 18,460, locking in a minimum 1R on the remaining position. You trail the stop under each new swing low as price pushes higher. Price eventually reaches 18,610 before pulling back, stopping you out on the remaining position at 18,560. Result: 1R booked on the partial + roughly 2.7R on the runner — average of ~1.85R from a trade that only had to move 60 points from entry to put capital at risk.",
+    questions: [
+      {
+        question: "What does 'break-even stop' mean in trade management?",
+        options: [
+          "Setting your stop at a recent swing low regardless of entry price",
+          "Moving your stop loss to your exact entry price — eliminating the possibility of a loss on that trade",
+          "Closing the entire position when price reaches your entry",
+          "Adding to your position when price returns to your entry",
+        ],
+        correctIndex: 1,
+        explanation: "A break-even stop is set at your original entry price. Once price has moved enough in your favor, you move the stop there — now the worst outcome is a flat trade (no profit, no loss). This gives you 'free trade status' where you can only win or scratch.",
+      },
+      {
+        question: "When is generally the right time to move your stop to break-even?",
+        options: [
+          "Immediately after entering the trade",
+          "Only after the trade reaches its final target",
+          "After price has moved at least 1R in your favor — giving the trade room to breathe without random noise stopping you out",
+          "After holding for at least 24 hours",
+        ],
+        correctIndex: 2,
+        explanation: "Moving to break-even too early gets you whipsawed by normal volatility. Waiting until price has moved 1R in your favor (equal to your initial risk) means the trade has shown real directional conviction before you eliminate your downside.",
+      },
+      {
+        question: "What is the primary psychological benefit of scaling out (taking partial profits)?",
+        options: [
+          "It guarantees the full target is reached",
+          "Once partial profits are secured, the emotional pressure of the trade drops significantly — you're playing with house money on the remainder",
+          "Scaling out always produces more profit than holding the full position",
+          "It eliminates the need for a stop loss",
+        ],
+        correctIndex: 1,
+        explanation: "When you've locked in partial profits and moved the stop to break-even, the psychological dynamic of the trade changes completely. You've already 'won' something — the remaining position is pure upside. This makes it much easier to hold through volatility without panic-closing.",
+      },
+      {
+        question: "What is a structural trailing stop?",
+        options: [
+          "A fixed dollar amount that follows price at a set distance",
+          "Moving your stop to just below each successive new swing low (in a long trade) as price makes new highs — staying in the trend until structure breaks",
+          "A stop loss based on the ATR indicator",
+          "A stop that only moves at the end of each trading session",
+        ],
+        correctIndex: 1,
+        explanation: "Structural trailing uses the market's own price structure to manage the trade. In an uptrend, each new swing low is higher than the last — moving your stop under the most recent swing low means you stay in the trade as long as the uptrend structure is intact. Only when structure breaks (new swing low fails) are you stopped out.",
+      },
+      {
+        question: "What is the cardinal rule about moving stops backward in trade management?",
+        options: [
+          "Always give the trade more room by moving the stop further away if price is close to it",
+          "Never move your stop backward (away from your target) — it turns a managed risk into an undefined risk and is how winners become losers",
+          "Moving the stop backward is acceptable if fundamentals support the trade",
+          "Stops can be moved backward once per trade if necessary",
+        ],
+        correctIndex: 1,
+        explanation: "Moving your stop backward — away from your target and further from your entry — is the single most dangerous trade management mistake. It means your original risk assessment was wrong but you're refusing to accept it. Define your stop before entry and only ever move it in the direction of profit, never against it.",
+      },
+    ],
+  },
 ];

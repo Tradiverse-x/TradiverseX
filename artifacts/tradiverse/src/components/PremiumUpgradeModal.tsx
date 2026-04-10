@@ -3,7 +3,7 @@ import { X, Check, Lock, CreditCard } from "lucide-react";
 import { useLocation } from "wouter";
 
 const FEATURES = [
-  "Full lesson library — all 12 lessons",
+  "Full lesson library — all 18 lessons",
   "All quizzes unlocked",
   "Structured beginner → advanced path",
   "Continuous new content",
