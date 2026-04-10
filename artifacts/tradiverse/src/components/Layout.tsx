@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
 import AppFooter from "@/components/AppFooter";
 
-const LOGO_URL = `${import.meta.env.BASE_URL}logo.jpeg`;
+const LOGO_URL = `${import.meta.env.BASE_URL}logo-icon.jpeg`;
 const GOLD = "#D4A017";
 
 const navItems = [

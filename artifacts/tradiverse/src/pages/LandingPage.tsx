@@ -123,7 +123,7 @@ function StarfieldCanvas() {
   );
 }
 
-const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v3.png`;
+const LOGO_URL = `${import.meta.env.BASE_URL}logo-icon.jpeg`;
 const GOLD = "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)";
 const SILVER = "linear-gradient(135deg, #ffffff 0%, #ebebeb 25%, #d0d0d0 60%, #a8a8a8 100%)";
 
@@ -197,16 +197,20 @@ export default function LandingPage() {
       <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, height: "110px", background: "linear-gradient(to top, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.10) 30%, rgba(255,255,255,0.03) 65%, transparent 100%)", pointerEvents: "none", zIndex: 50 }} />
       <StarfieldCanvas />
       {/* Logo */}
-      <img
-        src={LOGO_URL}
-        alt="Tradiverse.X"
-        className="w-[420px] sm:w-[540px] select-none"
-        draggable={false}
-        style={{ position: "relative", zIndex: 1 }}
-      />
+      <div className="flex flex-col items-center" style={{ position: "relative", zIndex: 1 }}>
+        <img
+          src={LOGO_URL}
+          alt="Tradiverse.X"
+          className="w-[180px] sm:w-[210px] select-none"
+          draggable={false}
+        />
+        <p className="text-[22px] sm:text-[26px] font-black tracking-[0.18em] uppercase select-none mt-1" style={{ color: "#fff", letterSpacing: "0.2em" }}>
+          TRADIVERSE<span style={{ color: "#D4A017" }}>.X</span>
+        </p>
+      </div>
 
       {/* Centered card */}
-      <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-80px]" style={{ position: "relative", zIndex: 1 }}>
+      <div className="w-full max-w-sm flex flex-col items-center text-center mt-6" style={{ position: "relative", zIndex: 1 }}>
 
         {/* Headline */}
         <h1 className="text-[28px] sm:text-[34px] font-black tracking-tight leading-tight mb-3" style={{ color: "#fff" }}>
