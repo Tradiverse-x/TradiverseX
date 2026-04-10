@@ -14,7 +14,7 @@ const benefits = [
 ];
 
 const freeBenefits = [
-  "3 beginner lessons (preview)",
+  "2 beginner lessons (preview)",
   "Core glossary terms",
   "2 starter quizzes",
   "Selected resources",

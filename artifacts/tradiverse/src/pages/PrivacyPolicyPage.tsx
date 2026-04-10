@@ -3,7 +3,7 @@ export default function PrivacyPolicyPage() {
     <div className="max-w-2xl mx-auto py-8">
       <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Legal</p>
       <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-1">Privacy Policy</h1>
-      <p className="text-neutral-400 text-sm mb-8">Last updated: January 2026</p>
+      <p className="text-neutral-400 text-sm mb-8">Last updated: April 2026</p>
 
       <div className="space-y-7">
         <section>
