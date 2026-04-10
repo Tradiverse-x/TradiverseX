@@ -38,6 +38,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import RefundPolicyPage from "@/pages/RefundPolicyPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
+import AIChatBubble from "@/components/AIChatBubble";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "pending";
 const queryClient = new QueryClient();
@@ -205,6 +206,7 @@ function App() {
                 </WouterRouter>
                 <GlobalModal />
                 <PostPurchaseHandler />
+                <AIChatBubble />
                 <Toaster />
               </ProToolsProvider>
             </ProgressProvider>
