@@ -122,7 +122,7 @@ export default function ProToolsPage() {
             ) : (
               <p className="text-center text-xs text-neutral-500">One-time payment. Yours forever. No subscription.</p>
             )}
-            <a href={user?.isPremium ? STRIPE_LINKS.proToolsBundle : STRIPE_LINKS.proToolsFull} target="_blank" rel="noopener noreferrer"
+            <a href={user?.isPremium ? STRIPE_LINKS.proBundle : STRIPE_LINKS.proFull} target="_blank" rel="noopener noreferrer"
               className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 transition-all"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
               {user?.isPremium ? "Add Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}

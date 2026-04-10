@@ -70,7 +70,7 @@ export default function PostSubscriptionModal({ onClose }: Props) {
 
           {/* CTA */}
           <a
-            href={STRIPE_LINKS.proToolsBundle}
+            href={STRIPE_LINKS.proBundle}
             target="_blank"
             rel="noopener noreferrer"
             className="block w-full text-center font-bold text-sm rounded-2xl py-3.5 mb-3 transition-all hover:opacity-90"

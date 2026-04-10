@@ -221,7 +221,7 @@ export default function SettingsPage() {
                     <span className="text-xs text-neutral-400 line-through">$49.99</span>
                   </div>
                   <a
-                    href={STRIPE_LINKS.proToolsBundle}
+                    href={STRIPE_LINKS.proBundle}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
@@ -238,7 +238,7 @@ export default function SettingsPage() {
                   <p className="text-[11px] text-neutral-400">$49.99 lifetime</p>
                 </div>
                 <a
-                  href={STRIPE_LINKS.proToolsFull}
+                  href={STRIPE_LINKS.proFull}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
