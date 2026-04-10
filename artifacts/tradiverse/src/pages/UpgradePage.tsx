@@ -25,15 +25,44 @@ export default function UpgradePage() {
 
   if (user?.isPremium) {
     return (
-      <div className="max-w-md mx-auto text-center py-16">
-        <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Sparkles className="w-8 h-8 text-white" />
+      <div className="max-w-md mx-auto py-12 space-y-6">
+        {/* Active badge */}
+        <div className="text-center">
+          <div className="w-16 h-16 bg-neutral-900 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Sparkles className="w-8 h-8 text-white" />
+          </div>
+          <h1 className="text-2xl font-bold text-neutral-900 mb-2">Subscription Active</h1>
+          <p className="text-neutral-500 text-sm mb-5">You have full access to all Tradiverse.X learning content.</p>
+          <Link href="/lessons" className="inline-flex items-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
+            Go to Lessons <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
-        <h1 className="text-2xl font-bold text-neutral-900 mb-2">Subscription Active</h1>
-        <p className="text-neutral-500 text-sm mb-6">You have full access to all Tradiverse.X learning content.</p>
-        <Link href="/lessons" className="inline-flex items-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
-          Go to Lessons <ArrowRight className="w-4 h-4" />
-        </Link>
+
+        {/* Pro Tools upsell — only when not yet activated */}
+        {!user?.hasProTools && (
+          <div className="rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, #111 0%, #1a1a1a 100%)", border: "1px solid rgba(212,160,23,0.25)" }}>
+            <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, #D4A017, transparent)" }} />
+            <div className="p-5">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-3" style={{ background: "rgba(212,160,23,0.1)", color: "#D4A017", border: "1px solid rgba(212,160,23,0.2)" }}>
+                <Sparkles className="w-2.5 h-2.5" /> Subscriber Exclusive
+              </div>
+              <h3 className="text-[15px] font-extrabold text-white mb-1">Add Pro Tools for $39.99 one-time</h3>
+              <p className="text-[12px] text-neutral-400 mb-4 leading-relaxed">
+                Journal, Calendar, Analytics, and the full Combine program.
+              </p>
+              <a
+                href={STRIPE_LINKS.proBundle}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full text-center text-[13px] font-bold py-3 rounded-xl transition-all hover:opacity-90"
+                style={{ background: "linear-gradient(135deg, #D4A017 0%, #F0C040 100%)", color: "#0a0a0a" }}
+              >
+                Unlock Pro Tools
+              </a>
+              <p className="text-center text-[10px] text-neutral-600 mt-2">Exclusive member pricing applied at checkout.</p>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -130,41 +159,6 @@ export default function UpgradePage() {
               <span className="text-xs text-neutral-700">{b}</span>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Bundle offer */}
-      <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "rgba(196,145,42,0.35)", background: "linear-gradient(135deg, #fdfaf4 0%, #fff9ed 100%)" }}>
-        {/* Top accent */}
-        <div className="h-0.5" style={{ background: "linear-gradient(90deg, #C4912A, #e8b84b, #C4912A)" }} />
-        <div className="p-5">
-          <div className="flex items-start justify-between mb-3">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full mb-2" style={{ background: "rgba(196,145,42,0.12)", color: "#C4912A", border: "1px solid rgba(196,145,42,0.25)" }}>
-                <Sparkles className="w-2.5 h-2.5" /> Subscriber Exclusive
-              </div>
-              <h3 className="text-sm font-extrabold text-neutral-900 mb-0.5">Complete your trading system — save $10</h3>
-              <p className="text-[12px] text-neutral-500 leading-relaxed">
-                As a Premium subscriber, add Pro Tools at your exclusive member rate. Journal, Calendar, Analytics, and the full Combine program — one payment, lifetime access.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-baseline gap-2 mb-4">
-            <span className="text-2xl font-extrabold text-neutral-900">$39.99</span>
-            <span className="text-sm text-neutral-400 line-through">$49.99</span>
-            <span className="text-[11px] font-semibold text-neutral-400">one-time</span>
-            <span className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(196,145,42,0.12)", color: "#C4912A" }}>$10 off</span>
-          </div>
-
-          <Link
-            href="/pro-tools"
-            className="flex items-center justify-center gap-1.5 w-full text-center text-[13px] font-bold py-3 rounded-xl transition-all hover:opacity-90"
-            style={{ background: "linear-gradient(135deg, #C4912A 0%, #e8b84b 100%)", color: "#0a0a0a" }}
-          >
-            Claim Subscriber Rate — $39.99 <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-          <p className="text-center text-[10px] text-neutral-400 mt-2">Discount applied automatically at checkout · Normally $49.99</p>
         </div>
       </div>
 
