@@ -42,7 +42,6 @@ import RefundPolicyPage from "@/pages/RefundPolicyPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import AIChatBubble from "@/components/AIChatBubble";
-import TourModal, { shouldShowTour } from "@/components/TourModal";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "pending";
 const queryClient = new QueryClient();
@@ -119,21 +118,6 @@ function PostPurchaseHandler() {
   return null;
 }
 
-function TourHandler() {
-  const { user } = useAuth();
-  const [showTour, setShowTour] = React.useState(false);
-
-  React.useEffect(() => {
-    if (user && shouldShowTour()) {
-      // Small delay so the layout is fully rendered and data-tour elements are in the DOM
-      const t = setTimeout(() => setShowTour(true), 600);
-      return () => clearTimeout(t);
-    }
-  }, [user?.email]);
-
-  if (!showTour) return null;
-  return <TourModal onClose={() => setShowTour(false)} />;
-}
 
 function Router() {
   const { user, isLoading } = useAuth();
@@ -148,9 +132,9 @@ function Router() {
 
   return (
     <Switch>
-      {/* Root: landing for guests, Today for logged-in users */}
+      {/* Root: always show landing when ?access=owner; otherwise Today for logged-in, landing for guests */}
       <Route path="/">
-        {user ? (
+        {user && !new URLSearchParams(window.location.search).get("access") ? (
           <Layout>
             <TodayPage />
           </Layout>
@@ -239,7 +223,6 @@ function App() {
                 </WouterRouter>
                 <GlobalModal />
                 <PostPurchaseHandler />
-                <TourHandler />
                 <AIChatBubble />
                 <Toaster />
               </ProToolsProvider>
