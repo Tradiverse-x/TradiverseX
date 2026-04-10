@@ -1,0 +1,118 @@
+import { Router } from "express";
+import { db, users } from "@workspace/db";
+import { eq } from "drizzle-orm";
+
+const router = Router();
+
+router.post("/signup", async (req, res) => {
+  try {
+    const { email, password, name, googleId, picture } = req.body as {
+      email: string; password: string; name: string; googleId?: string; picture?: string;
+    };
+    if (!email || !name) { res.status(400).json({ error: "Email and name are required." }); return; }
+
+    const key = email.toLowerCase().trim();
+    const existing = await db.select().from(users).where(eq(users.email, key));
+    if (existing.length > 0) { res.status(409).json({ error: "An account with this email already exists." }); return; }
+
+    const [user] = await db.insert(users).values({
+      email: key,
+      name,
+      password: password ?? "",
+      isPremium: false,
+      hasProTools: false,
+      googleId: googleId ?? null,
+      picture: picture ?? null,
+    }).returning();
+
+    res.status(201).json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture });
+  } catch (err) {
+    res.status(500).json({ error: "Server error during signup." });
+  }
+});
+
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body as { email: string; password: string };
+    const key = email.toLowerCase().trim();
+    const [user] = await db.select().from(users).where(eq(users.email, key));
+    if (!user) { res.status(401).json({ error: "No account found with that email." }); return; }
+    if (user.password && user.password !== password) { res.status(401).json({ error: "Incorrect password." }); return; }
+
+    res.json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture ?? undefined });
+  } catch (err) {
+    res.status(500).json({ error: "Server error during login." });
+  }
+});
+
+router.get("/user/:email", async (req, res) => {
+  try {
+    const key = decodeURIComponent(req.params.email).toLowerCase().trim();
+    const [user] = await db.select().from(users).where(eq(users.email, key));
+    if (!user) { res.status(404).json({ error: "User not found." }); return; }
+    res.json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture ?? undefined });
+  } catch (err) {
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+router.post("/google", async (req, res) => {
+  try {
+    const { email, name, googleId, picture } = req.body as {
+      email: string; name: string; googleId: string; picture?: string;
+    };
+    const key = email.toLowerCase().trim();
+    const existing = await db.select().from(users).where(eq(users.email, key));
+
+    if (existing.length > 0) {
+      await db.update(users).set({ name, googleId, picture: picture ?? null }).where(eq(users.email, key));
+      const [updated] = await db.select().from(users).where(eq(users.email, key));
+      res.json({ email: updated.email, name: updated.name, isPremium: updated.isPremium, hasProTools: updated.hasProTools, picture: updated.picture ?? undefined });
+    } else {
+      const [user] = await db.insert(users).values({
+        email: key, name, password: "", isPremium: false, hasProTools: false, googleId, picture: picture ?? null,
+      }).returning();
+      res.status(201).json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture ?? undefined });
+    }
+  } catch (err) {
+    res.status(500).json({ error: "Server error during Google login." });
+  }
+});
+
+router.post("/activate-premium", async (req, res) => {
+  try {
+    const { email } = req.body as { email: string };
+    const key = email.toLowerCase().trim();
+    await db.update(users).set({ isPremium: true }).where(eq(users.email, key));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+router.post("/activate-protools", async (req, res) => {
+  try {
+    const { email } = req.body as { email: string };
+    const key = email.toLowerCase().trim();
+    await db.update(users).set({ hasProTools: true }).where(eq(users.email, key));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+router.post("/change-password", async (req, res) => {
+  try {
+    const { email, newPassword } = req.body as { email: string; newPassword: string };
+    if (!newPassword || newPassword.length < 6) { res.status(400).json({ error: "Password must be at least 6 characters." }); return; }
+    const key = email.toLowerCase().trim();
+    const [user] = await db.select().from(users).where(eq(users.email, key));
+    if (!user) { res.status(404).json({ error: "Account not found." }); return; }
+    await db.update(users).set({ password: newPassword }).where(eq(users.email, key));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+export default router;

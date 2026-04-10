@@ -19,13 +19,13 @@ export default function ForgotPasswordPage() {
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     if (newPass !== confirmPass) { setError("Passwords do not match."); return; }
     if (newPass.length < 6) { setError("Password must be at least 6 characters."); return; }
     setLoading(true);
-    const result = changePassword(email, newPass);
+    const result = await changePassword(email, newPass);
     setLoading(false);
     if (result.error) { setError(result.error); return; }
     setDone(true);

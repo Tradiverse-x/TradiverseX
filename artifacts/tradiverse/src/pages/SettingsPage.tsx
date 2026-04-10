@@ -20,7 +20,7 @@ function ChangePasswordForm({ onSuccess }: { onSuccess: () => void }) {
     setError("");
     if (newPass !== confirmPass) { setError("Passwords do not match."); return; }
     setLoading(true);
-    const result = changePassword(email, newPass);
+    const result = await changePassword(email, newPass);
     setLoading(false);
     if (result.error) { setError(result.error); return; }
     onSuccess();

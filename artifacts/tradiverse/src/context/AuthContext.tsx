@@ -19,171 +19,180 @@ interface AuthContextType {
   logout: () => void;
   activatePremium: () => void;
   activateProTools: () => void;
-  changePassword: (email: string, newPassword: string) => { error?: string };
+  changePassword: (email: string, newPassword: string) => Promise<{ error?: string }>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-const STORAGE_KEY = "tradiverse_user";
+const SESSION_KEY = "tradiverse_session_email";
+const DEMO_EMAIL  = "demo@tradiverse.x";
 
-type AccountRecord = { password?: string; name: string; isPremium: boolean; hasProTools: boolean; picture?: string; googleId?: string };
+function getSessionEmail(): string | null {
+  return localStorage.getItem(SESSION_KEY);
+}
+function setSessionEmail(email: string | null) {
+  if (email) localStorage.setItem(SESSION_KEY, email);
+  else localStorage.removeItem(SESSION_KEY);
+}
 
-function loadUser(): User | null {
+async function fetchUser(email: string): Promise<User | null> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as User;
-    return { ...parsed, hasProTools: parsed.hasProTools ?? false };
+    const res = await fetch(`/api/auth/user/${encodeURIComponent(email)}`);
+    if (!res.ok) return null;
+    return await res.json() as User;
   } catch {
     return null;
   }
 }
 
-function saveUser(user: User | null) {
-  if (user) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-  } else {
-    localStorage.removeItem(STORAGE_KEY);
-  }
-}
-
-function getAccounts(): Record<string, AccountRecord> {
-  try {
-    const raw = localStorage.getItem("tradiverse_accounts");
-    if (!raw) return {};
-    return JSON.parse(raw);
-  } catch {
-    return {};
-  }
-}
-
-function saveAccounts(accounts: Record<string, AccountRecord>) {
-  localStorage.setItem("tradiverse_accounts", JSON.stringify(accounts));
+// Demo account stored locally (never hits the server)
+function getDemoUser(): User {
+  return { email: DEMO_EMAIL, name: "Trader", isPremium: false, hasProTools: false };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // On mount: restore session
   useEffect(() => {
-    const stored = loadUser();
-    setUser(stored);
-    setIsLoading(false);
+    const email = getSessionEmail();
+    if (!email) { setIsLoading(false); return; }
+
+    if (email === DEMO_EMAIL) {
+      setUser(getDemoUser());
+      setIsLoading(false);
+      return;
+    }
+
+    // Re-fetch from server to get latest premium status
+    fetchUser(email).then(u => {
+      if (u) setUser(u);
+      else setSessionEmail(null); // stale session
+      setIsLoading(false);
+    });
   }, []);
 
+  const refreshUser = async () => {
+    if (!user || user.email === DEMO_EMAIL) return;
+    const fresh = await fetchUser(user.email);
+    if (fresh) setUser(fresh);
+  };
+
   const signup = async (email: string, password: string, name: string): Promise<{ error?: string }> => {
-    const accounts = getAccounts();
-    const key = email.toLowerCase().trim();
-    if (accounts[key]) return { error: "An account with this email already exists." };
-    accounts[key] = { password, name, isPremium: false, hasProTools: false };
-    saveAccounts(accounts);
-    // New members always get the tour
-    localStorage.removeItem("tradiverse_tour_done");
-    const newUser: User = { email: key, name, isPremium: false, hasProTools: false };
-    setUser(newUser);
-    saveUser(newUser);
-    return {};
+    try {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.toLowerCase().trim(), password, name }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { error: data.error ?? "Signup failed." };
+      const newUser = data as User;
+      setUser(newUser);
+      setSessionEmail(newUser.email);
+      localStorage.removeItem("tradiverse_tour_done");
+      return {};
+    } catch {
+      return { error: "Could not connect to server. Please try again." };
+    }
   };
 
   const login = async (email: string, password: string): Promise<{ error?: string }> => {
-    const accounts = getAccounts();
-    const key = email.toLowerCase().trim();
-    const account = accounts[key];
-    if (!account) return { error: "No account found with that email." };
-    if (account.password !== password) return { error: "Incorrect password." };
-    const loggedInUser: User = {
-      email: key,
-      name: account.name,
-      isPremium: account.isPremium,
-      hasProTools: account.hasProTools ?? false,
-    };
-    setUser(loggedInUser);
-    saveUser(loggedInUser);
-    return {};
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.toLowerCase().trim(), password }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { error: data.error ?? "Login failed." };
+      const loggedIn = data as User;
+      setUser(loggedIn);
+      setSessionEmail(loggedIn.email);
+      return {};
+    } catch {
+      return { error: "Could not connect to server. Please try again." };
+    }
+  };
+
+  const loginWithGoogle = async (gUser: { email: string; name: string; picture?: string; googleId: string }) => {
+    try {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(gUser),
+      });
+      if (!res.ok) return;
+      const data = await res.json() as User;
+      setUser(data);
+      setSessionEmail(data.email);
+    } catch {
+      // Silent fail for Google login
+    }
+  };
+
+  const quickLogin = () => {
+    const demo = getDemoUser();
+    setUser(demo);
+    setSessionEmail(DEMO_EMAIL);
+    localStorage.removeItem("tradiverse_tour_done");
+    localStorage.removeItem(`tradiverse_progress_${DEMO_EMAIL}`);
   };
 
   const logout = () => {
     setUser(null);
-    saveUser(null);
+    setSessionEmail(null);
   };
 
-  const activatePremium = () => {
+  const activatePremium = async () => {
     if (!user) return;
-    const accounts = getAccounts();
-    if (accounts[user.email]) {
-      accounts[user.email].isPremium = true;
-      saveAccounts(accounts);
+    if (user.email !== DEMO_EMAIL) {
+      try {
+        await fetch("/api/auth/activate-premium", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: user.email }),
+        });
+      } catch { /* best-effort */ }
     }
-    const updated: User = { ...user, isPremium: true };
-    setUser(updated);
-    saveUser(updated);
+    setUser(u => u ? { ...u, isPremium: true } : u);
   };
 
-  const activateProTools = () => {
+  const activateProTools = async () => {
     if (!user) return;
-    const accounts = getAccounts();
-    if (accounts[user.email]) {
-      accounts[user.email].hasProTools = true;
-      saveAccounts(accounts);
+    if (user.email !== DEMO_EMAIL) {
+      try {
+        await fetch("/api/auth/activate-protools", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: user.email }),
+        });
+      } catch { /* best-effort */ }
     }
-    const updated: User = { ...user, hasProTools: true };
-    setUser(updated);
-    saveUser(updated);
+    setUser(u => u ? { ...u, hasProTools: true } : u);
   };
 
-  const changePassword = (email: string, newPassword: string): { error?: string } => {
+  const changePassword = async (email: string, newPassword: string): Promise<{ error?: string }> => {
     if (!user) return { error: "Not logged in." };
     if (email.toLowerCase().trim() !== user.email) return { error: "Email does not match your account." };
-    if (newPassword.length < 6) return { error: "Password must be at least 6 characters." };
-    const accounts = getAccounts();
-    if (!accounts[user.email]) return { error: "Account not found." };
-    accounts[user.email].password = newPassword;
-    saveAccounts(accounts);
-    return {};
-  };
-
-  const quickLogin = () => {
-    const accounts = getAccounts();
-    const key = "demo@tradiverse.x";
-    // Demo account is a free (unpaid) subscriber
-    accounts[key] = { name: "Trader", isPremium: false, hasProTools: false };
-    saveAccounts(accounts);
-    // Clear all progress for the demo account
-    localStorage.removeItem(`tradiverse_progress_${key}`);
-    // Always show the tour for demo so new visitors get oriented
-    localStorage.removeItem("tradiverse_tour_done");
-    const loggedInUser: User = { email: key, name: "Trader", isPremium: false, hasProTools: false };
-    setUser(loggedInUser);
-    saveUser(loggedInUser);
-  };
-
-  const loginWithGoogle = async (gUser: { email: string; name: string; picture?: string; googleId: string }) => {
-    const accounts = getAccounts();
-    const key = gUser.email.toLowerCase().trim();
-    // Create account if first time, otherwise carry over existing plan status
-    if (!accounts[key]) {
-      accounts[key] = { name: gUser.name, isPremium: false, hasProTools: false, picture: gUser.picture, googleId: gUser.googleId };
-    } else {
-      // Update profile info from Google
-      accounts[key].name = gUser.name;
-      accounts[key].picture = gUser.picture;
-      accounts[key].googleId = gUser.googleId;
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: user.email, newPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { error: data.error ?? "Password change failed." };
+      return {};
+    } catch {
+      return { error: "Could not connect to server." };
     }
-    saveAccounts(accounts);
-    const loggedInUser: User = {
-      email: key,
-      name: accounts[key].name,
-      isPremium: accounts[key].isPremium,
-      hasProTools: accounts[key].hasProTools,
-      picture: gUser.picture,
-      googleId: gUser.googleId,
-    };
-    setUser(loggedInUser);
-    saveUser(loggedInUser);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, quickLogin, logout, activatePremium, activateProTools, changePassword }}>
+    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, quickLogin, logout, activatePremium, activateProTools, changePassword, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
