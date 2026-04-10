@@ -261,7 +261,7 @@ export default function LandingPage() {
               className="w-full py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{
                 background: GOLD,
-                boxShadow: "0 2px 16px rgba(196,145,42,0.45)",
+                boxShadow: "0 4px 24px rgba(196,145,42,0.7), 0 1px 0 rgba(255,220,100,0.3) inset",
                 fontFamily: "'Inter', sans-serif",
                 fontWeight: 900,
                 fontSize: "19px",
@@ -278,7 +278,7 @@ export default function LandingPage() {
               className="w-full py-3.5 rounded-xl flex items-center justify-center transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{
                 background: SILVER,
-                boxShadow: "0 2px 12px rgba(180,180,180,0.2)",
+                boxShadow: "0 4px 20px rgba(200,200,200,0.45), 0 1px 0 rgba(255,255,255,0.5) inset",
                 fontFamily: "'Inter', sans-serif",
                 fontWeight: 900,
                 fontSize: "19px",
