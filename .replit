@@ -44,4 +44,4 @@ externalPort = 3000
 [userenv.shared]
 ACTIVATION_SECRET = "03f16e2c835515ccb048d622a0ebd07719f660157c8727c2"
 APP_URL = "https://tradiversehq.com"
-FROM_EMAIL = "Tradiverse.X <noreply@tradiversehq.com>"
+FROM_EMAIL = "Tradiverse.X <security@tradiversehq.com>"
