@@ -195,10 +195,11 @@ export default function LandingPage() {
         alt="Tradiverse.X"
         className="w-[420px] sm:w-[540px] select-none"
         draggable={false}
+        style={{ position: "relative", zIndex: 1 }}
       />
 
       {/* Centered card */}
-      <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-80px]">
+      <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-80px]" style={{ position: "relative", zIndex: 1 }}>
 
         {/* Headline */}
         <h1 className="text-[28px] sm:text-[34px] font-black tracking-tight leading-tight mb-3" style={{ color: "#fff" }}>
