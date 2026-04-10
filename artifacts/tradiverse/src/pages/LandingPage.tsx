@@ -149,7 +149,6 @@ export default function LandingPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   // Email verification step
   const [verifyStep, setVerifyStep] = useState(false);
-  const [verifyCode, setVerifyCode] = useState("");
 
   const handleGoogleSuccess = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
@@ -190,40 +189,21 @@ export default function LandingPage() {
       if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
       if (password !== confirmPassword) { setError("Passwords don't match."); return; }
       setLoading(true);
-      const res = await fetch("/api/auth/send-verification", {
+      const res = await fetch("/api/auth/initiate-signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.toLowerCase().trim(), name: name || email.split("@")[0] }),
+        body: JSON.stringify({ email: email.toLowerCase().trim(), name: name.trim(), password }),
       });
       const data = await res.json();
       setLoading(false);
-      if (!res.ok) { setError(data.error ?? "Failed to send verification code."); return; }
+      if (!res.ok) { setError(data.error ?? "Something went wrong. Please try again."); return; }
       setVerifyStep(true);
-      setVerifyCode("");
     } else {
       setLoading(true);
       const result = await login(email, password);
       setLoading(false);
       if (result.error) { setError(result.error); } else { navigate("/"); }
     }
-  }
-
-  async function handleVerifyAndSignup(e: React.FormEvent) {
-    e.preventDefault();
-    if (verifyCode.trim().length !== 6) { setError("Enter the 6-digit code from your email."); return; }
-    setLoading(true);
-    setError("");
-    const res = await fetch("/api/auth/verify-and-signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email.toLowerCase().trim(), code: verifyCode.trim(), password, name: name || email.split("@")[0] }),
-    });
-    const data = await res.json();
-    if (!res.ok) { setLoading(false); setError(data.error ?? "Verification failed."); return; }
-    // Auto-login with the new account
-    const loginResult = await login(email, password);
-    setLoading(false);
-    if (loginResult.error) { setError("Account created! Please log in."); setMode("login"); } else { navigate("/"); }
   }
 
   return (
@@ -360,46 +340,33 @@ export default function LandingPage() {
               </button>
             </div>
 
-            {/* Step 2: Verification code entry */}
+            {/* Step 2: Check your email */}
             {verifyStep ? (
-              <form onSubmit={handleVerifyAndSignup} className="flex flex-col gap-3">
-                <div className="text-center mb-1">
-                  <p className="text-[13px] font-medium" style={{ color: "#bbb" }}>
-                    We sent a 6-digit code to
-                  </p>
-                  <p className="text-[13px] font-bold" style={{ color: "#C4912A" }}>{email}</p>
+              <div className="flex flex-col items-center gap-4 py-2 text-center">
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: "rgba(196,145,42,0.1)", border: "1px solid rgba(196,145,42,0.2)" }}>
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C4912A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                  </svg>
                 </div>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Enter 6-digit code"
-                  value={verifyCode}
-                  onChange={e => setVerifyCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  maxLength={6}
-                  autoFocus
-                  className="w-full px-4 py-3.5 rounded-xl text-[22px] font-bold tracking-[0.25em] text-center outline-none transition-colors"
-                  style={{ background: "#111", border: "1px solid #2a2a2a", color: "#C4912A" }}
-                  onFocus={e => (e.currentTarget.style.borderColor = "#C4912A")}
-                  onBlur={e => (e.currentTarget.style.borderColor = "#2a2a2a")}
-                />
-                {error && <p className="text-[12px] text-red-400 font-medium text-left px-1">{error}</p>}
-                <button
-                  type="submit"
-                  disabled={loading || verifyCode.length !== 6}
-                  className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] disabled:opacity-60"
-                  style={{ background: GOLD, boxShadow: "0 2px 12px rgba(196,145,42,0.25)" }}
-                >
-                  {loading ? "Creating account…" : "Verify & Create Account"}
-                </button>
+                <div>
+                  <p className="text-[16px] font-bold mb-1" style={{ color: "#fff" }}>Check your email</p>
+                  <p className="text-[13px] leading-relaxed" style={{ color: "#888" }}>
+                    We sent an activation link to<br/>
+                    <span style={{ color: "#C4912A", fontWeight: 600 }}>{email}</span>
+                  </p>
+                </div>
+                <p className="text-[12px] leading-relaxed" style={{ color: "#555" }}>
+                  Click the <strong style={{ color: "#888" }}>Activate My Account</strong> button in the email to finish setting up your account. The link expires in 30 minutes.
+                </p>
                 <button
                   type="button"
-                  onClick={() => { setVerifyStep(false); setVerifyCode(""); setError(""); }}
+                  onClick={() => { setVerifyStep(false); setVerifyCode(""); setError(""); setMode(null); }}
                   className="text-[12px] transition-colors mt-1"
                   style={{ color: "#666" }}
                 >
-                  ← Back
+                  ← Back to home
                 </button>
-              </form>
+              </div>
             ) : (
               /* Step 1: Signup / login form */
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -481,7 +448,7 @@ export default function LandingPage() {
                   className="w-full py-3.5 rounded-xl text-[15px] font-bold text-neutral-900 mt-1 transition-all hover:scale-[1.02] disabled:opacity-60"
                   style={{ background: GOLD, boxShadow: "0 2px 12px rgba(196,145,42,0.25)" }}
                 >
-                  {loading ? "Please wait…" : mode === "signup" ? "Send Verification Code" : "Log In"}
+                  {loading ? "Please wait…" : mode === "signup" ? "Sign Up" : "Log In"}
                 </button>
 
                 {mode === "signup" && (

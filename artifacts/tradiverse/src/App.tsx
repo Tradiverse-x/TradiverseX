@@ -41,6 +41,7 @@ import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import RefundPolicyPage from "@/pages/RefundPolicyPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
+import VerifySignupPage from "@/pages/VerifySignupPage";
 import AIChatBubble from "@/components/AIChatBubble";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "pending";
@@ -165,6 +166,9 @@ function Router() {
       </Route>
       <Route path="/reset-password">
         {user ? <Redirect to="/" /> : <ResetPasswordPage />}
+      </Route>
+      <Route path="/verify-signup">
+        <VerifySignupPage />
       </Route>
 
       {/* Public legal pages — accessible to everyone */}

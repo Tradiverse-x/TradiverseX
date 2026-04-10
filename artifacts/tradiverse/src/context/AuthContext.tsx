@@ -13,6 +13,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ error?: string }>;
+  loginDirect: (userData: User) => void;
   signup: (email: string, password: string, name: string) => Promise<{ error?: string }>;
   loginWithGoogle: (googleUser: { email: string; name: string; picture?: string; googleId: string }) => Promise<void>;
   quickLogin: () => void;
@@ -127,6 +128,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const loginDirect = (userData: User) => {
+    setUser(userData);
+    setSessionEmail(userData.email);
+  };
+
   const loginWithGoogle = async (gUser: { email: string; name: string; picture?: string; googleId: string }) => {
     try {
       const res = await fetch("/api/auth/google", {
@@ -205,7 +211,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, loginWithGoogle, quickLogin, logout, activatePremium, activateProTools, changePassword, refreshUser }}>
+    <AuthContext.Provider value={{ user, isLoading, login, loginDirect, signup, loginWithGoogle, quickLogin, logout, activatePremium, activateProTools, changePassword, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
