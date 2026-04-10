@@ -194,11 +194,22 @@ export default function SettingsPage() {
             <>
               <div className="h-px bg-neutral-100" />
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1">Cancel Subscription</p>
-                <p className="text-[12px] text-neutral-500 mb-2">Access continues until the end of your billing period.</p>
-                <a href="mailto:tradiverse.x@gmail.com?subject=Cancel Subscription" className="text-[12px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline transition-colors">
-                  Request cancellation via email →
-                </a>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1">Manage Subscription</p>
+                <p className="text-[12px] text-neutral-500 mb-2">Update billing, change plan, or cancel. Access continues until the end of your billing period.</p>
+                {import.meta.env.VITE_STRIPE_PORTAL_URL ? (
+                  <a
+                    href={import.meta.env.VITE_STRIPE_PORTAL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-2 rounded-lg bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors"
+                  >
+                    Manage Subscription →
+                  </a>
+                ) : (
+                  <a href="mailto:tradiverse.x@gmail.com?subject=Cancel Subscription" className="text-[12px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline transition-colors">
+                    Request cancellation via email →
+                  </a>
+                )}
               </div>
             </>
           )}
