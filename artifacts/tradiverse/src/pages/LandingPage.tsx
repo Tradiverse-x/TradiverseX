@@ -125,7 +125,7 @@ function StarfieldCanvas() {
 
 const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v3.png`;
 const GOLD = "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)";
-const SILVER = "linear-gradient(135deg, #e8e8e8 0%, #c0c0c0 30%, #909090 65%, #606060 100%)";
+const SILVER = "linear-gradient(135deg, #ffffff 0%, #ebebeb 25%, #d0d0d0 60%, #a8a8a8 100%)";
 
 type Mode = "login" | "signup" | null;
 
