@@ -301,7 +301,7 @@ export default function LandingPage() {
                   letterSpacing: "0.01em",
                 }}
               >
-                👁 View Demo
+                View Demo
               </button>
             )}
           </div>
