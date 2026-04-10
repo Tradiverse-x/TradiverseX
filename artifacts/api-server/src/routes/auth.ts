@@ -215,7 +215,7 @@ router.post("/initiate-signup", async (req, res) => {
 
       <!-- Header -->
       <tr><td style="background:#000;padding:32px 40px;text-align:center;border-bottom:1px solid #1a1a1a;">
-        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:80px;max-width:280px;" />
+        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:320px;max-width:600px;" />
       </td></tr>
 
       <!-- Body -->
@@ -372,7 +372,7 @@ router.post("/send-verification", async (req, res) => {
 
       <!-- Header -->
       <tr><td style="background:#000;padding:32px 40px;text-align:center;border-bottom:1px solid #1a1a1a;">
-        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:80px;max-width:280px;" />
+        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:320px;max-width:600px;" />
       </td></tr>
 
       <!-- Body -->
