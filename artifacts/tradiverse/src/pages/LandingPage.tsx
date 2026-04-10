@@ -292,7 +292,7 @@ export default function LandingPage() {
             {/* Demo access — owner only */}
             {showDemo && (
               <button
-                onClick={() => { quickLogin(); navigate("/"); }}
+                onClick={() => { quickLogin(); navigate("/today"); }}
                 className="w-full py-2.5 text-[12px] font-medium transition-colors"
                 style={{ color: "#555" }}
               >
