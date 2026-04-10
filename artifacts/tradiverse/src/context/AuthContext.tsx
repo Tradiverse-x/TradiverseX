@@ -48,7 +48,7 @@ async function fetchUser(email: string): Promise<User | null> {
 
 // Demo account stored locally (never hits the server)
 function getDemoUser(): User {
-  return { email: DEMO_EMAIL, name: "Trader", isPremium: false, hasProTools: false };
+  return { email: DEMO_EMAIL, name: "Trader", isPremium: true, hasProTools: true };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
