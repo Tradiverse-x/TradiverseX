@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { TrendingUp, TrendingDown, Target, Zap, BarChart2 } from "lucide-react";
+import { TrendingUp, TrendingDown, Target, Zap, BarChart2, ArrowLeft } from "lucide-react";
+import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import ProToolsGate from "@/components/ProToolsGate";
 import { cn, fmtDollar, fmtPnl } from "@/lib/utils";
@@ -142,6 +143,10 @@ export default function AnalyticsDashboardPage() {
 
   return (
     <div>
+      <Link href="/pro-tools" className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors mb-5">
+        <ArrowLeft className="w-4 h-4" />
+        Pro Tools
+      </Link>
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-2">
           <Zap className="w-4 h-4" style={{ color: "#D4A017" }} />

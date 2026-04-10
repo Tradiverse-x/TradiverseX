@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, Zap, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import ProToolsGate from "@/components/ProToolsGate";
 import { useProToolsModal } from "@/context/ProToolsContext";
 import { cn, fmtPnl } from "@/lib/utils";
@@ -161,6 +161,10 @@ export default function TradingCalendarPage() {
 
   return (
     <div>
+      <Link href="/pro-tools" className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors mb-5">
+        <ArrowLeft className="w-4 h-4" />
+        Pro Tools
+      </Link>
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-2">
           <Zap className="w-4 h-4" style={{ color: "#D4A017" }} />
