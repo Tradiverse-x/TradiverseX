@@ -191,6 +191,7 @@ function Router() {
         {user ? (
           <Layout>
             <Switch>
+              <Route path="/today" component={TodayPage} />
               <Route path="/lessons" component={LessonsPage} />
               <Route path="/start-here" component={StartHerePage} />
               <Route path="/lessons/:id/quiz" component={LessonQuizPage} />
