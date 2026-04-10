@@ -17,7 +17,6 @@ type CalDay = { pnl: number; trades: number };
 type CalData = Record<string, CalDay>;
 
 
-const CAL_DAYS = ["S","M","T","W","T","F","S"];
 const CAL_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 // Sample calendar data shown when no journal entries exist yet
@@ -511,81 +510,80 @@ export default function TodayPage() {
           </div>
         </div>
 
-        {/* Mini Trading Calendar */}
+        {/* Mini Trading Calendar — Today only */}
         {(() => {
           const now = new Date();
           const yr = now.getFullYear();
           const mo = now.getMonth();
-          const firstDay = new Date(yr, mo, 1).getDay();
-          const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+          const day = now.getDate();
           const todayStr = now.toISOString().split("T")[0];
           const hasProTools = user?.hasProTools ?? false;
+          const todayData = calData[todayStr];
+          const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+          const dayName = dayNames[now.getDay()];
 
           return (
             <div className="rounded-2xl border border-neutral-200 bg-white overflow-hidden relative">
-              {/* Header */}
-              <div className="px-4 pt-4 pb-3 flex items-center justify-between">
+              {/* Header — links to full calendar */}
+              <Link href="/calendar" className="block px-4 pt-4 pb-3 flex items-center justify-between hover:bg-neutral-50 transition-colors">
                 <div>
                   <p className="text-[15px] font-bold text-neutral-800 leading-none">Trading Calendar</p>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">{CAL_MONTHS[mo]} {yr}</p>
+                  <p className="text-[10px] text-neutral-400 mt-0.5">View full calendar →</p>
                 </div>
                 <div className="flex items-center gap-1.5 text-[9px] font-bold px-2 py-1 rounded-full" style={{ background: "rgba(196,145,42,0.08)", color: GOLD }}>
                   <Zap className="w-2.5 h-2.5" />
                   Pro Tools
                 </div>
-              </div>
+              </Link>
 
-              {/* Calendar grid — blurred when locked */}
-              <div className={cn("px-3 pb-4 relative", !hasProTools && "select-none")}>
-                {/* Day headers */}
-                <div className="grid grid-cols-7 mb-1">
-                  {CAL_DAYS.map((d, i) => (
-                    <div key={i} className="text-center text-[8px] font-bold text-neutral-400 py-0.5">{d}</div>
-                  ))}
+              {/* Today card */}
+              <div className={cn("px-4 pb-4 relative", !hasProTools && "select-none")}>
+                <div className={cn(
+                  "rounded-xl p-4 flex items-center gap-4",
+                  !hasProTools && "blur-[3px] pointer-events-none",
+                  todayData
+                    ? todayData.pnl >= 0 ? "bg-neutral-900" : "bg-red-50 border border-red-100"
+                    : "bg-neutral-50 border border-neutral-100"
+                )}>
+                  {/* Date badge */}
+                  <div className={cn(
+                    "w-12 h-12 rounded-xl flex flex-col items-center justify-center flex-shrink-0",
+                    todayData
+                      ? todayData.pnl >= 0 ? "bg-white/10" : "bg-red-100"
+                      : "bg-white border border-neutral-200"
+                  )}>
+                    <span className={cn("text-[9px] font-bold uppercase", todayData ? (todayData.pnl >= 0 ? "text-neutral-400" : "text-red-400") : "text-neutral-400")}>
+                      {CAL_MONTHS[mo]}
+                    </span>
+                    <span className={cn("text-[20px] font-extrabold leading-none", todayData ? (todayData.pnl >= 0 ? "text-white" : "text-red-600") : "text-neutral-800")}>
+                      {day}
+                    </span>
+                  </div>
+
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
+                    <p className={cn("text-[11px] font-semibold mb-1", todayData ? (todayData.pnl >= 0 ? "text-neutral-400" : "text-red-400") : "text-neutral-400")}>
+                      {dayName}
+                    </p>
+                    {todayData ? (
+                      <>
+                        <p className={cn("text-[18px] font-extrabold leading-none", todayData.pnl >= 0 ? "text-white" : "text-red-600")}>
+                          {todayData.pnl >= 0 ? "+" : ""}${todayData.pnl.toFixed(2)}
+                        </p>
+                        <p className={cn("text-[10px] mt-0.5", todayData.pnl >= 0 ? "text-neutral-500" : "text-red-400")}>
+                          {todayData.trades} trade{todayData.trades !== 1 ? "s" : ""} logged
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-[14px] font-bold text-neutral-700 leading-none">No trades yet</p>
+                        <p className="text-[10px] text-neutral-400 mt-0.5">Log a trade in your journal</p>
+                      </>
+                    )}
+                  </div>
                 </div>
 
-                {/* Day cells */}
-                <div className={cn("grid grid-cols-7 gap-0.5", !hasProTools && "blur-[3px] pointer-events-none")}>
-                  {Array(firstDay).fill(null).map((_, i) => <div key={`e${i}`} />)}
-                  {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
-                    const dateStr = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-                    const d = calData[dateStr];
-                    const isToday = dateStr === todayStr;
-                    return (
-                      <div
-                        key={day}
-                        className={cn(
-                          "rounded-md h-7 flex flex-col items-center justify-center transition-all",
-                          d
-                            ? d.pnl >= 0
-                              ? "bg-neutral-900"
-                              : "bg-red-100"
-                            : "bg-neutral-50",
-                          isToday && !d && "ring-1 ring-neutral-400"
-                        )}
-                      >
-                        <span className={cn(
-                          "text-[9px] font-bold leading-none",
-                          d ? (d.pnl >= 0 ? "text-neutral-300" : "text-red-500") : "text-neutral-400"
-                        )}>{day}</span>
-                        {d && (
-                          <span className={cn("text-[7px] font-bold leading-none mt-0.5", d.pnl >= 0 ? "text-neutral-500" : "text-red-400")}>
-                            {d.pnl >= 0 ? "+" : ""}${Math.abs(d.pnl) >= 1000 ? `${(d.pnl / 1000).toFixed(1)}k` : Math.abs(d.pnl).toFixed(0)}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Legend */}
-                <div className={cn("flex items-center gap-3 mt-2 pt-2 border-t border-neutral-100", !hasProTools && "blur-[3px] pointer-events-none")}>
-                  <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-neutral-900" /><span className="text-[8px] text-neutral-400">Win</span></div>
-                  <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-red-100" /><span className="text-[8px] text-neutral-400">Loss</span></div>
-                  <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-neutral-100" /><span className="text-[8px] text-neutral-400">No trades</span></div>
-                </div>
-
-                {/* Lock overlay — click → modal */}
+                {/* Lock overlay */}
                 {!hasProTools && (
                   <button
                     onClick={openModal}
