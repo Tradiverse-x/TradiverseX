@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Flame, TrendingUp, BookOpen, CalendarDays, Target,
-  Play, ChevronRight, Monitor, Check, Lock, Zap
+  Play, ChevronRight, Monitor, Check, Lock, Zap, Search, X, RefreshCw
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -177,6 +177,53 @@ export default function TodayPage() {
       .then(d => { if (d.items?.length) setNews(d.items); })
       .catch(() => {});
   }, []);
+
+  // ── Live Prices ──────────────────────────────────────────────────────────────
+  interface PriceQuote {
+    symbol: string;
+    name: string;
+    price: number;
+    change: number;
+    changePercent: number;
+    marketState: string;
+  }
+  const DEFAULT_TICKERS = ["SPY", "^DJI", "QQQ", "^IXIC"];
+  const [watchlist, setWatchlist] = useState<string[]>(DEFAULT_TICKERS);
+  const [quotes, setQuotes] = useState<PriceQuote[]>([]);
+  const [pricesLoading, setPricesLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchPrices = useCallback((tickers: string[]) => {
+    setPricesLoading(true);
+    fetch(`/api/prices?symbols=${tickers.join(",")}`)
+      .then(r => r.json())
+      .then(d => { if (d.quotes) setQuotes(d.quotes); })
+      .catch(() => {})
+      .finally(() => setPricesLoading(false));
+  }, []);
+
+  useEffect(() => {
+    fetchPrices(watchlist);
+    const interval = setInterval(() => fetchPrices(watchlist), 30000);
+    return () => clearInterval(interval);
+  }, [watchlist, fetchPrices]);
+
+  function handleTickerSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const sym = searchQuery.trim().toUpperCase();
+    if (!sym) return;
+    if (!watchlist.includes(sym)) {
+      const next = [...watchlist, sym];
+      setWatchlist(next);
+    }
+    setSearchQuery("");
+  }
+
+  function removeTicker(sym: string) {
+    setWatchlist(w => w.filter(s => s !== sym));
+    setQuotes(q => q.filter(quote => quote.symbol !== sym));
+  }
   const [selectedFocus, setSelectedFocus] = useState<string>(
     () => localStorage.getItem(FOCUS_KEY) ?? defaultFocus
   );
@@ -271,6 +318,91 @@ export default function TodayPage() {
         </div>
       </div>
     )}
+
+    {/* ── Live Prices Panel ────────────────────────────────────────── */}
+    <div className="w-full rounded-2xl border border-neutral-200 bg-white mb-3 overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-3 border-b border-neutral-100">
+        <div className="flex items-center gap-2">
+          <TrendingUp className="w-3.5 h-3.5 text-neutral-500" />
+          <span className="text-[13px] font-bold text-neutral-800">Live Prices</span>
+          <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full">LIVE</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => fetchPrices(watchlist)}
+            className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-neutral-100 transition-colors"
+            title="Refresh prices"
+          >
+            <RefreshCw className={cn("w-3 h-3 text-neutral-400", pricesLoading && "animate-spin")} />
+          </button>
+          {/* Search form */}
+          <form onSubmit={handleTickerSearch} className="flex items-center gap-1.5">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-neutral-400 pointer-events-none" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value.toUpperCase())}
+                placeholder="Add ticker…"
+                maxLength={10}
+                className="pl-7 pr-3 py-1.5 text-[11px] font-semibold bg-neutral-50 border border-neutral-200 rounded-lg w-28 focus:outline-none focus:border-neutral-400 focus:bg-white transition-colors placeholder:text-neutral-400 placeholder:font-normal uppercase"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!searchQuery.trim()}
+              className="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-neutral-900 text-white disabled:opacity-30 hover:bg-neutral-700 transition-colors"
+            >
+              Add
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Quotes row */}
+      <div className="flex overflow-x-auto gap-0 divide-x divide-neutral-100">
+        {pricesLoading && quotes.length === 0 ? (
+          <div className="px-6 py-4 text-[11px] text-neutral-400">Loading prices…</div>
+        ) : quotes.length === 0 ? (
+          <div className="px-6 py-4 text-[11px] text-neutral-400">No data available</div>
+        ) : (
+          quotes.map(q => {
+            const up = q.change >= 0;
+            const displaySymbol = q.symbol.startsWith("^") ? q.symbol.slice(1) : q.symbol;
+            const shortName = q.name.length > 22 ? q.name.slice(0, 22) + "…" : q.name;
+            const isDefault = DEFAULT_TICKERS.includes(q.symbol);
+            return (
+              <div key={q.symbol} className="group relative flex flex-col flex-shrink-0 px-5 py-3.5 min-w-[110px] hover:bg-neutral-50 transition-colors">
+                {/* Remove button for custom tickers */}
+                {!isDefault && (
+                  <button
+                    onClick={() => removeTicker(q.symbol)}
+                    className="absolute top-2 right-2 w-4 h-4 rounded-full bg-neutral-200 hidden group-hover:flex items-center justify-center"
+                  >
+                    <X className="w-2.5 h-2.5 text-neutral-600" />
+                  </button>
+                )}
+                <span className="text-[11px] font-black text-neutral-900 leading-none mb-0.5">{displaySymbol}</span>
+                <span className="text-[9px] text-neutral-400 leading-tight mb-2 truncate max-w-[90px]">{shortName}</span>
+                <span className="text-[16px] font-extrabold text-neutral-900 leading-none mb-1">
+                  {q.price < 100
+                    ? `$${q.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                    : `$${q.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                </span>
+                <span className={cn("text-[11px] font-bold", up ? "text-emerald-600" : "text-red-500")}>
+                  {up ? "▲" : "▼"} {Math.abs(q.changePercent).toFixed(2)}%
+                </span>
+                <span className={cn("text-[10px] font-medium mt-0.5", up ? "text-emerald-500" : "text-red-400")}>
+                  {up ? "+" : ""}{q.change.toFixed(2)}
+                </span>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
 
     <div className="grid grid-cols-1 lg:grid-cols-[3fr_minmax(0,290px)] gap-3 items-start">
 
