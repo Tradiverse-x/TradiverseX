@@ -274,7 +274,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10" style={{ background: "#000", position: "relative" }}>
-      <StarfieldCanvas />
       {/* Logo */}
       <img
         src={LOGO_URL}
