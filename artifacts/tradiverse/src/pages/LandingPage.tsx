@@ -23,34 +23,31 @@ function StarfieldCanvas() {
     resize();
     window.addEventListener("resize", resize);
 
-    // --- Stars ---
-    type Star = { x: number; y: number; r: number; base: number; phase: number; speed: number; gold: boolean };
+    // --- Background stars (white / blue-white only) ---
+    type Star = { x: number; y: number; r: number; base: number; phase: number; speed: number };
     const stars: Star[] = [];
-    const STAR_COUNT = 320;
+    const STAR_COUNT = 340;
     for (let i = 0; i < STAR_COUNT; i++) {
-      const gold = Math.random() < 0.12;
       stars.push({
         x: Math.random(),
         y: Math.random(),
-        r: gold ? 0.9 + Math.random() * 1.2 : 0.3 + Math.random() * 1.1,
-        base: 0.25 + Math.random() * 0.55,
+        r: 0.3 + Math.random() * 1.0,
+        base: 0.15 + Math.random() * 0.5,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.3 + Math.random() * 1.2,
-        gold,
+        speed: 0.3 + Math.random() * 1.1,
       });
     }
 
-    // --- Sparkle bright stars ---
-    type Sparkle = { x: number; y: number; r: number; phase: number; speed: number; gold: boolean };
+    // --- Sparkle bright stars (4-point cross, white only) ---
+    type Sparkle = { x: number; y: number; r: number; phase: number; speed: number };
     const sparkles: Sparkle[] = [];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 16; i++) {
       sparkles.push({
         x: Math.random(),
         y: Math.random(),
-        r: 1.4 + Math.random() * 1.6,
+        r: 1.3 + Math.random() * 1.5,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.6 + Math.random() * 1.0,
-        gold: Math.random() < 0.5,
+        speed: 0.5 + Math.random() * 0.9,
       });
     }
 
@@ -68,7 +65,6 @@ function StarfieldCanvas() {
       s.timer = 0;
     }
 
-    // stagger initial shoot timers
     shoots.forEach((s, i) => { s.timer = -(i * 90 + Math.random() * 60); });
 
     let t = 0;
@@ -78,74 +74,35 @@ function StarfieldCanvas() {
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
-      // --- Milky Way band ---
-      const bandY = H * 0.42;
-      const bandGrad = ctx.createLinearGradient(0, bandY - H * 0.28, 0, bandY + H * 0.28);
-      bandGrad.addColorStop(0,   "rgba(0,0,0,0)");
-      bandGrad.addColorStop(0.3, "rgba(30,20,8,0.18)");
-      bandGrad.addColorStop(0.5, "rgba(45,30,10,0.22)");
-      bandGrad.addColorStop(0.7, "rgba(30,20,8,0.18)");
-      bandGrad.addColorStop(1,   "rgba(0,0,0,0)");
-      ctx.fillStyle = bandGrad;
-      ctx.fillRect(0, bandY - H * 0.28, W, H * 0.56);
-
-      // A secondary cooler blue-white band
-      const bandGrad2 = ctx.createLinearGradient(0, bandY - H * 0.18, 0, bandY + H * 0.18);
-      bandGrad2.addColorStop(0,   "rgba(0,0,0,0)");
-      bandGrad2.addColorStop(0.5, "rgba(10,15,30,0.10)");
-      bandGrad2.addColorStop(1,   "rgba(0,0,0,0)");
-      ctx.fillStyle = bandGrad2;
-      ctx.fillRect(0, bandY - H * 0.18, W, H * 0.36);
-
       // --- Background stars ---
       for (const s of stars) {
         const alpha = s.base + (1 - s.base) * 0.5 * (1 + Math.sin(t * s.speed + s.phase));
-        const px = s.x * W;
-        const py = s.y * H;
-
-        if (s.gold) {
-          ctx.beginPath();
-          ctx.arc(px, py, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(212,168,40,${alpha * 0.85})`;
-          ctx.fill();
-          // soft glow
-          const grd = ctx.createRadialGradient(px, py, 0, px, py, s.r * 3.5);
-          grd.addColorStop(0, `rgba(220,175,50,${alpha * 0.35})`);
-          grd.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.beginPath();
-          ctx.arc(px, py, s.r * 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = grd;
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(px, py, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(220,230,255,${alpha * 0.75})`;
-          ctx.fill();
-        }
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(220,230,255,${alpha * 0.78})`;
+        ctx.fill();
       }
 
-      // --- Sparkle bright stars (4-point cross shape) ---
+      // --- Sparkle bright stars ---
       for (const sp of sparkles) {
         const alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
         const px = sp.x * W;
         const py = sp.y * H;
-        const color = sp.gold ? `rgba(230,185,55,${alpha})` : `rgba(240,245,255,${alpha})`;
-        const glowColor = sp.gold ? `rgba(220,170,40,${alpha * 0.4})` : `rgba(200,215,255,${alpha * 0.35})`;
 
-        // glow halo
+        // soft glow halo
         const grd = ctx.createRadialGradient(px, py, 0, px, py, sp.r * 5);
-        grd.addColorStop(0, glowColor);
+        grd.addColorStop(0, `rgba(200,215,255,${alpha * 0.35})`);
         grd.addColorStop(1, "rgba(0,0,0,0)");
         ctx.beginPath();
         ctx.arc(px, py, sp.r * 5, 0, Math.PI * 2);
         ctx.fillStyle = grd;
         ctx.fill();
 
-        // 4-point star cross
+        // 4-point cross
         const arm = sp.r * 3.5;
         ctx.save();
         ctx.translate(px, py);
-        ctx.fillStyle = color;
+        ctx.fillStyle = `rgba(240,245,255,${alpha})`;
         for (let a = 0; a < 4; a++) {
           ctx.save();
           ctx.rotate((a * Math.PI) / 2);
@@ -161,7 +118,7 @@ function StarfieldCanvas() {
         ctx.restore();
       }
 
-      // --- Shooting stars ---
+      // --- Shooting stars (pure white) ---
       for (const s of shoots) {
         if (!s.active) {
           s.timer++;
@@ -179,7 +136,7 @@ function StarfieldCanvas() {
         const y0 = y1 - s.len * W * 0.45;
         const grad = ctx.createLinearGradient(x0, y0, x1, y1);
         grad.addColorStop(0, "rgba(255,255,255,0)");
-        grad.addColorStop(0.6, `rgba(220,200,100,${s.opacity * 0.6})`);
+        grad.addColorStop(0.5, `rgba(210,220,255,${s.opacity * 0.5})`);
         grad.addColorStop(1, `rgba(255,255,255,${s.opacity})`);
         ctx.beginPath();
         ctx.moveTo(x0, y0);
@@ -274,6 +231,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10" style={{ background: "#000", position: "relative" }}>
+      <StarfieldCanvas />
       {/* Logo */}
       <img
         src={LOGO_URL}
