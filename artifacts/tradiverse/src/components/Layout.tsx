@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard, Settings, CreditCard, Library } from "lucide-react";
+import { BookOpen, GraduationCap, Search, Menu, X, ChevronRight, User, LogIn, Sparkles, Zap, BookMarked, CalendarDays, BarChart2, Lock, LayoutDashboard, Settings, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -10,10 +10,9 @@ const LOGO_URL = `${import.meta.env.BASE_URL}logo.jpeg`;
 const GOLD = "#D4A017";
 
 const navItems = [
-  { href: "/lessons",   label: "Lessons",   icon: BookOpen,      dataTour: "tour-lessons"  },
-  { href: "/glossary",  label: "Glossary",  icon: Search,         dataTour: "tour-glossary" },
-  { href: "/quizzes",   label: "Quizzes",   icon: GraduationCap, dataTour: "tour-quizzes"  },
-  { href: "/resources", label: "Resources", icon: Library,        dataTour: ""              },
+  { href: "/lessons",  label: "Lessons",  icon: BookOpen,      dataTour: "tour-lessons"  },
+  { href: "/glossary", label: "Glossary", icon: Search,         dataTour: "tour-glossary" },
+  { href: "/quizzes",  label: "Quizzes",  icon: GraduationCap, dataTour: "tour-quizzes"  },
 ];
 
 const toolItems = [

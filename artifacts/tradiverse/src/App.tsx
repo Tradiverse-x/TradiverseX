@@ -38,7 +38,6 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import RefundPolicyPage from "@/pages/RefundPolicyPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
-import ResourcesPage from "@/pages/ResourcesPage";
 import AIChatBubble from "@/components/AIChatBubble";
 import TourModal, { shouldShowTour } from "@/components/TourModal";
 
@@ -184,7 +183,6 @@ function Router() {
               <Route path="/glossary" component={GlossaryPage} />
               <Route path="/quizzes/:id" component={StandaloneQuizPage} />
               <Route path="/quizzes" component={QuizzesPage} />
-              <Route path="/resources" component={ResourcesPage} />
               <Route path="/programs/combine/firms" component={PropFirmsPage} />
               <Route path="/programs/combine/:lessonId" component={CombineLessonPage} />
               <Route path="/programs/combine" component={CombineProgramPage} />
