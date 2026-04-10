@@ -70,16 +70,62 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10" style={{ background: "#000" }}>
-      {/* Logo */}
-      <img
-        src={LOGO_URL}
-        alt="Tradiverse.X"
-        className="w-[420px] sm:w-[540px] select-none"
-        draggable={false}
-      />
+      {/* Logo with animated orbital ring */}
+      <div className="relative w-[420px] sm:w-[540px] select-none flex-shrink-0">
+        <img
+          src={LOGO_URL}
+          alt="Tradiverse.X"
+          className="w-full"
+          draggable={false}
+        />
+        {/* SVG ring overlay — matches the orbital ellipse in the logo */}
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          viewBox="0 0 1079 607"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <filter id="ringGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <style>{`
+              @keyframes orbitArc {
+                from { stroke-dashoffset: 0; }
+                to   { stroke-dashoffset: -1490; }
+              }
+            `}</style>
+          </defs>
+          {/* Faint full ellipse track */}
+          <ellipse
+            cx="500" cy="305"
+            rx="335" ry="44"
+            transform="rotate(-12 500 305)"
+            fill="none"
+            stroke="rgba(255,195,50,0.08)"
+            strokeWidth="2.5"
+          />
+          {/* Animated glowing arc comet */}
+          <ellipse
+            cx="500" cy="305"
+            rx="335" ry="44"
+            transform="rotate(-12 500 305)"
+            fill="none"
+            stroke="rgba(255,205,60,0.92)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="130 1360"
+            filter="url(#ringGlow)"
+            style={{ animation: "orbitArc 3s linear infinite" }}
+          />
+        </svg>
+      </div>
 
       {/* Centered card */}
-      <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-80px]">
+      <div className="w-full max-w-sm flex flex-col items-center text-center mt-[-80px]" style={{ position: "relative", zIndex: 1 }}>
 
         {/* Headline */}
         <h1 className="text-[28px] sm:text-[34px] font-black tracking-tight leading-tight mb-3" style={{ color: "#fff" }}>
