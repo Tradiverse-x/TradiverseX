@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, TrendingUp, TrendingDown, BookOpen, Zap, Clock, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Trash2, TrendingUp, TrendingDown, BookOpen, Zap, Clock, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { Link, useSearch } from "wouter";
 import ProToolsGate from "@/components/ProToolsGate";
 import { cn, fmtDollar, fmtPnl } from "@/lib/utils";
 
@@ -306,9 +307,94 @@ function JournalContent({ trades, onAdd, onDelete, session }: {
   );
 }
 
+// ─── Day View (from calendar click) ───────────────────────────────────────────
+function DayView({ trades, date }: { trades: Trade[]; date: string }) {
+  const dayTrades = trades.filter(t => t.date === date);
+  const totalPnl = dayTrades.reduce((s, t) => s + t.pnl, 0);
+  const wins = dayTrades.filter(t => t.pnl > 0).length;
+  const winRate = dayTrades.length ? Math.round((wins / dayTrades.length) * 100) : 0;
+
+  return (
+    <div>
+      {/* Back link */}
+      <Link href="/calendar" className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-neutral-900 transition-colors mb-5">
+        <ArrowLeft className="w-4 h-4" />
+        Back to Calendar
+      </Link>
+
+      {/* Date header */}
+      <div className="flex items-center gap-3 mb-5">
+        <div className="bg-neutral-900 rounded-2xl px-4 py-2">
+          <p className="text-white font-extrabold text-sm">{formatDate(date)}</p>
+        </div>
+        {dayTrades.length > 0 && (
+          <span className={cn("text-sm font-extrabold", totalPnl >= 0 ? "text-neutral-900" : "text-neutral-500")}>
+            {fmtPnl(totalPnl)}
+          </span>
+        )}
+      </div>
+
+      {/* Stats */}
+      {dayTrades.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          {[
+            { label: "Day P&L", value: fmtPnl(totalPnl), pos: totalPnl >= 0 },
+            { label: "Win Rate", value: `${winRate}%`, pos: winRate >= 50 },
+            { label: "Total Trades", value: dayTrades.length.toString(), pos: true },
+            { label: "Avg Win", value: wins ? `$${fmtDollar(dayTrades.filter(t => t.pnl > 0).reduce((s, t) => s + t.pnl, 0) / wins)}` : "—", pos: true },
+          ].map(s => (
+            <div key={s.label} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4">
+              <p className="text-[10px] font-semibold text-neutral-400 uppercase tracking-widest mb-1">{s.label}</p>
+              <p className={cn("text-xl font-extrabold", s.pos ? "text-neutral-900" : "text-neutral-500")}>{s.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Trade list */}
+      {dayTrades.length === 0 ? (
+        <div className="text-center py-12 text-neutral-400 bg-white rounded-2xl border border-neutral-200">
+          <BookOpen className="w-8 h-8 mx-auto mb-3 opacity-30" />
+          <p className="text-sm font-medium">No trades logged for this day.</p>
+          <p className="text-xs mt-1 text-neutral-300">Only days with journal entries appear here.</p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {[...dayTrades].reverse().map(trade => (
+            <div key={trade.id} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4">
+              <div className="flex items-center gap-4">
+                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0", trade.pnl >= 0 ? "bg-neutral-900" : "bg-neutral-200")}>
+                  {trade.pnl >= 0 ? <TrendingUp className="w-4 h-4 text-white" /> : <TrendingDown className="w-4 h-4 text-neutral-500" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                    <span className="text-sm font-bold text-neutral-900">{trade.instrument}</span>
+                    <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-full", trade.direction === "Long" ? "bg-neutral-100 text-neutral-600" : "bg-neutral-200 text-neutral-700")}>{trade.direction}</span>
+                    <span className="text-[10px] text-neutral-400">{trade.contracts} contract{trade.contracts !== 1 ? "s" : ""}</span>
+                  </div>
+                  <p className="text-xs text-neutral-500">{trade.notes || `Entry ${trade.entry} → Exit ${trade.exit}`}</p>
+                  {trade.notes && (
+                    <p className="text-[10px] text-neutral-300 mt-0.5">Entry {trade.entry} → Exit {trade.exit}</p>
+                  )}
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <p className={cn("text-sm font-extrabold", trade.pnl >= 0 ? "text-neutral-900" : "text-neutral-400")}>{fmtPnl(trade.pnl)}</p>
+                  <p className="text-[10px] text-neutral-400">{trade.pnl >= 0 ? "Win" : "Loss"}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function TradingJournalPage() {
   const { user } = useAuth();
+  const search = useSearch();
+  const filterDate = new URLSearchParams(search).get("date") ?? null;
   const [trades, setTrades] = useState<Trade[]>([]);
   const [session] = useState<SessionInfo>(getSession);
   const hasProTools = user?.hasProTools ?? false;
@@ -337,16 +423,20 @@ export default function TradingJournalPage() {
           <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#D4A017" }}>Pro Tools</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-1">Trading Journal</h1>
-        <p className="text-neutral-500 text-sm">Session: 4:00 AM – 4:00 PM · Resets daily.</p>
+        {!filterDate && <p className="text-neutral-500 text-sm">Session: 4:00 AM – 4:00 PM · Resets daily.</p>}
       </div>
 
       <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium}>
-        <JournalContent
-          trades={hasProTools ? trades : SAMPLE_TRADES}
-          onAdd={handleAdd}
-          onDelete={handleDelete}
-          session={session}
-        />
+        {filterDate ? (
+          <DayView trades={hasProTools ? trades : SAMPLE_TRADES} date={filterDate} />
+        ) : (
+          <JournalContent
+            trades={hasProTools ? trades : SAMPLE_TRADES}
+            onAdd={handleAdd}
+            onDelete={handleDelete}
+            session={session}
+          />
+        )}
       </ProToolsGate>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useLocation } from "wouter";
 import ProToolsGate from "@/components/ProToolsGate";
 import { useProToolsModal } from "@/context/ProToolsContext";
 import { cn, fmtPnl } from "@/lib/utils";
@@ -47,7 +48,7 @@ function buildCalendarFromJournal(email: string): CalendarData {
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function CalendarContent({ calData, onDayClick }: { calData: CalendarData; onDayClick: () => void }) {
+function CalendarContent({ calData, onDayClick }: { calData: CalendarData; onDayClick: (dateStr: string) => void }) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -108,7 +109,7 @@ function CalendarContent({ calData, onDayClick }: { calData: CalendarData; onDay
             return (
               <button
                 key={i}
-                onClick={onDayClick}
+                onClick={() => onDayClick(dateStr)}
                 className={cn(
                   "rounded-xl p-1.5 min-h-[52px] w-full flex flex-col items-center justify-start relative transition-all duration-150 cursor-pointer",
                   dayData
@@ -144,6 +145,7 @@ function CalendarContent({ calData, onDayClick }: { calData: CalendarData; onDay
 export default function TradingCalendarPage() {
   const { user } = useAuth();
   const { openModal } = useProToolsModal();
+  const [, navigate] = useLocation();
   const hasProTools = user?.hasProTools ?? false;
   const [calData, setCalData] = useState<CalendarData>({});
 
@@ -151,6 +153,11 @@ export default function TradingCalendarPage() {
     if (user && hasProTools) setCalData(buildCalendarFromJournal(user.email));
     else if (!hasProTools) setCalData(SAMPLE_DATA);
   }, [user?.email, hasProTools]);
+
+  const handleDayClick = (dateStr: string) => {
+    if (!hasProTools) { openModal(); return; }
+    navigate(`/journal?date=${dateStr}`);
+  };
 
   return (
     <div>
@@ -164,7 +171,7 @@ export default function TradingCalendarPage() {
       </div>
 
       <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium} featureName="trading calendar">
-        <CalendarContent calData={hasProTools ? calData : SAMPLE_DATA} onDayClick={hasProTools ? () => {} : openModal} />
+        <CalendarContent calData={hasProTools ? calData : SAMPLE_DATA} onDayClick={handleDayClick} />
       </ProToolsGate>
     </div>
   );
