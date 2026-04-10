@@ -1,8 +1,14 @@
 import { Router } from "express";
 import { db, users } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 const router = Router();
+const SALT_ROUNDS = 12;
+
+function isBcryptHash(val: string): boolean {
+  return val.startsWith("$2a$") || val.startsWith("$2b$") || val.startsWith("$2y$");
+}
 
 router.post("/signup", async (req, res) => {
   try {
@@ -10,15 +16,20 @@ router.post("/signup", async (req, res) => {
       email: string; password: string; name: string; googleId?: string; picture?: string;
     };
     if (!email || !name) { res.status(400).json({ error: "Email and name are required." }); return; }
+    if (!googleId && (!password || password.length < 6)) {
+      res.status(400).json({ error: "Password must be at least 6 characters." }); return;
+    }
 
     const key = email.toLowerCase().trim();
     const existing = await db.select().from(users).where(eq(users.email, key));
     if (existing.length > 0) { res.status(409).json({ error: "An account with this email already exists." }); return; }
 
+    const hashedPassword = password ? await bcrypt.hash(password, SALT_ROUNDS) : "";
+
     const [user] = await db.insert(users).values({
       email: key,
       name,
-      password: password ?? "",
+      password: hashedPassword,
       isPremium: false,
       hasProTools: false,
       googleId: googleId ?? null,
@@ -37,7 +48,19 @@ router.post("/login", async (req, res) => {
     const key = email.toLowerCase().trim();
     const [user] = await db.select().from(users).where(eq(users.email, key));
     if (!user) { res.status(401).json({ error: "No account found with that email." }); return; }
-    if (user.password && user.password !== password) { res.status(401).json({ error: "Incorrect password." }); return; }
+
+    if (user.password) {
+      if (isBcryptHash(user.password)) {
+        // Modern hashed password
+        const valid = await bcrypt.compare(password, user.password);
+        if (!valid) { res.status(401).json({ error: "Incorrect password." }); return; }
+      } else {
+        // Legacy plain-text password — verify then silently upgrade to hash
+        if (user.password !== password) { res.status(401).json({ error: "Incorrect password." }); return; }
+        const upgraded = await bcrypt.hash(password, SALT_ROUNDS);
+        await db.update(users).set({ password: upgraded }).where(eq(users.email, key));
+      }
+    }
 
     res.json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture ?? undefined });
   } catch (err) {
@@ -124,7 +147,8 @@ router.post("/change-password", async (req, res) => {
     const key = email.toLowerCase().trim();
     const [user] = await db.select().from(users).where(eq(users.email, key));
     if (!user) { res.status(404).json({ error: "Account not found." }); return; }
-    await db.update(users).set({ password: newPassword }).where(eq(users.email, key));
+    const hashed = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await db.update(users).set({ password: hashed }).where(eq(users.email, key));
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: "Server error." });
