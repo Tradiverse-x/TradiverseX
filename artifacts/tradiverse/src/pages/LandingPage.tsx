@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
 
-const LOGO_URL = `${import.meta.env.BASE_URL}logo-full.png`;
+const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v2.png`;
 const GOLD = "#C4912A";
 
 type Mode = "login" | "signup" | null;

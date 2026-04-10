@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const GOLD = "#C4912A";
 const GOLD_LIGHT = "#e8b84b";
-const LOGO_URL = `${import.meta.env.BASE_URL}logo-full.png`;
+const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v2.png`;
 
 export default function ForgotPasswordPage() {
   const { changePassword } = useAuth();
