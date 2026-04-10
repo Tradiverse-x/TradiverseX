@@ -325,30 +325,17 @@ export default function TodayPage() {
       </div>
     )}
 
-    {/* ── Live Prices Panel ────────────────────────────────────────── */}
+    {/* ── Recent Prices Panel ────────────────────────────────────────── */}
     <div className="w-full rounded-2xl border border-neutral-200 bg-white mb-3" style={{ overflow: "hidden", maxWidth: "100%" }}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-2.5 border-b border-neutral-100 gap-2">
-        {/* Left: title + badge + timestamp */}
+        {/* Left: title + timestamp */}
         <div className="flex items-center gap-2 min-w-0">
           <TrendingUp className="w-3.5 h-3.5 text-neutral-500 flex-shrink-0" />
           <span className="text-[13px] font-bold text-neutral-800">Recent Prices</span>
-          {quotes.length > 0 && (() => {
-            const ms = quotes[0].marketState?.toUpperCase() ?? "REGULAR";
-            const isLive = ms === "REGULAR";
-            return (
-              <span className={cn(
-                "text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0",
-                isLive ? "text-emerald-600 bg-emerald-50 border border-emerald-100"
-                       : "text-amber-600 bg-amber-50 border border-amber-100"
-              )}>
-                {isLive ? "LIVE" : ms === "PRE" ? "PRE-MARKET" : ms === "POST" ? "AFTER-HOURS" : "MARKET CLOSED"}
-              </span>
-            );
-          })()}
           {lastFetchedAt && (
-            <span className="text-[9px] text-neutral-400 truncate hidden xs:inline">
-              refreshed {lastFetchedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            <span className="text-[9px] text-neutral-400">
+              as of {lastFetchedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
             </span>
           )}
         </div>
@@ -356,11 +343,13 @@ export default function TodayPage() {
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             type="button"
-            onClick={() => fetchPrices(watchlist)}
-            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-neutral-100 transition-colors flex-shrink-0"
+            onClick={() => { fetchPrices(watchlist); }}
+            disabled={pricesLoading}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 transition-colors disabled:opacity-40 flex-shrink-0"
             title="Refresh prices"
           >
-            <RefreshCw className={cn("w-3 h-3 text-neutral-400", pricesLoading && "animate-spin")} />
+            <RefreshCw className={cn("w-3 h-3", pricesLoading && "animate-spin")} />
+            {pricesLoading ? "Loading…" : "Refresh"}
           </button>
           <form onSubmit={handleTickerSearch} className="flex items-center gap-1.5 flex-1 sm:flex-none">
             <div className="relative flex-1 sm:flex-none">
