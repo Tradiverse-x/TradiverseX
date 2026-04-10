@@ -1,0 +1,194 @@
+Do NOT rebuild the app.
+
+Only extend the existing Tradiverse.X system.
+
+Implement Stripe payment integration and bundle pricing logic using the provided links.
+
+Keep the current UI, layout, and design exactly the same.
+
+---
+
+## STRIPE LINKS (USE EXACTLY THESE)
+
+const STRIPE_LINKS = {
+  premium: "https://buy.stripe.com/4gM00i9yS48v1IRcybfbq00",
+  proFull: "https://buy.stripe.com/eVqbJ05iCawT2MVfKnfbq01",
+  proBundle: "https://buy.stripe.com/00wbJ0h1kbAXfzHcybfbq02"
+};
+
+---
+
+## USER STATE
+
+Track 2 key states:
+
+- isSubscribedPremium (boolean)
+- hasProTools (boolean)
+
+Store this in local storage or user account state.
+
+---
+
+## PRICING LOGIC
+
+### If user is NOT subscribed:
+Show Pro Tools price:
+$49.99 — Lifetime Access
+
+### If user IS subscribed but does NOT have Pro Tools:
+Show:
+Add Pro Tools for $39.99 — one-time
+Small text:
+Bundle offer for Premium members
+
+### If user already has Pro Tools:
+Hide all upgrade prompts.
+
+---
+
+## BUTTON BEHAVIOR
+
+### PREMIUM BUTTON (anywhere in app):
+Redirect to:
+STRIPE_LINKS.premium
+
+---
+
+### PRO TOOLS BUTTON LOGIC
+
+If NOT subscribed:
+→ redirect to:
+STRIPE_LINKS.proFull
+
+If subscribed:
+→ redirect to:
+STRIPE_LINKS.proBundle
+
+---
+
+## IMPLEMENT REDIRECT FUNCTION
+
+Create reusable function:
+
+function goToCheckout(type) {
+  if (type === "premium") {
+    window.location.href = STRIPE_LINKS.premium;
+  }
+
+  if (type === "pro") {
+    if (user.isSubscribedPremium) {
+      window.location.href = STRIPE_LINKS.proBundle;
+    } else {
+      window.location.href = STRIPE_LINKS.proFull;
+    }
+  }
+}
+
+---
+
+## UPDATE ALL UPGRADE BUTTONS
+
+Replace all buttons:
+
+- "Unlock Premium"
+→ goToCheckout("premium")
+
+- "Unlock Pro Tools"
+→ goToCheckout("pro")
+
+---
+
+## POST-PURCHASE DETECTION (IMPORTANT)
+
+When user returns from Stripe, detect success using URL:
+
+Example:
+?premium=true
+?pro=true
+
+---
+
+### If URL includes premium=true:
+Set:
+user.isSubscribedPremium = true
+
+Show modal:
+
+Title:
+Welcome to Tradiverse.X Premium
+
+---
+
+### If URL includes pro=true:
+Set:
+user.hasProTools = true
+
+Show:
+Pro Tools Activated
+
+---
+
+## BUNDLE UPSELL (CRITICAL FOR MONEY)
+
+When:
+user.isSubscribedPremium === true
+AND
+user.hasProTools === false
+
+Show modal:
+
+Title:
+Complete your Tradiverse.X setup
+
+Text:
+You now have Premium.
+Add Pro Tools for a discounted one-time price.
+
+Price:
+$39.99
+
+Button:
+Add Pro Tools
+
+→ goToCheckout("pro")
+
+Secondary:
+Not now
+
+---
+
+## WHERE TO APPLY THIS
+
+- Trading Journal page
+- Calendar page
+- Analytics page
+- Lessons page (unlock buttons)
+- Sidebar upgrade button
+- Any locked feature
+
+---
+
+## UI RULES
+
+- Keep luxury look
+- No loud discount banners
+- No “SAVE $10”
+- Clean, premium language only
+
+---
+
+## FINAL RESULT
+
+Your app now:
+
+- Sends users to correct Stripe links
+- Applies bundle pricing automatically
+- Upsells Pro after subscription
+- Feels like a real SaaS product
+- Maximizes conversion and revenue
+
+---
+
+Do NOT change styling.
+
+Only implement logic and button behavior.

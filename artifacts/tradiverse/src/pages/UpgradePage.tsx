@@ -94,7 +94,7 @@ export default function UpgradePage() {
         ) : (
           <div className="space-y-2.5">
             <p className="text-center text-xs text-neutral-400">Start your structured trading journey today.</p>
-            <a href={STRIPE_LINKS.premiumSubscription} target="_blank" rel="noopener noreferrer"
+            <a href={STRIPE_LINKS.premium} target="_blank" rel="noopener noreferrer"
               className="block w-full bg-white text-neutral-900 font-bold text-sm text-center rounded-2xl py-3.5 hover:bg-neutral-100 transition-colors shadow-sm">
               Subscribe for $29.99/month
             </a>

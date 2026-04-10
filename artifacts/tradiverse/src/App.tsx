@@ -10,6 +10,7 @@ import { ProToolsProvider, useProToolsModal } from "@/context/ProToolsContext";
 
 import ProToolsModal from "@/components/ProToolsModal";
 import PostSubscriptionModal from "@/components/PostSubscriptionModal";
+import PremiumWelcomeModal from "@/components/PremiumWelcomeModal";
 import Layout from "@/components/Layout";
 import LandingPage from "@/pages/LandingPage";
 import LessonsPage from "@/pages/LessonsPage";
@@ -45,25 +46,62 @@ function GlobalModal() {
   return <ProToolsModal isOpen={isModalOpen} onClose={closeModal} />;
 }
 
-function BundleUpsell() {
-  const { user } = useAuth();
-  const [show, setShow] = React.useState(false);
-  const [dismissed, setDismissed] = React.useState(false);
+function PostPurchaseHandler() {
+  const { user, activatePremium, activateProTools } = useAuth();
+  const [step, setStep] = React.useState<"welcome" | "bundle" | "pro" | null>(null);
+  const [handled, setHandled] = React.useState(false);
 
   React.useEffect(() => {
-    if (!user || dismissed) return;
+    if (!user || handled) return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("premium") === "true" && user.isPremium && !user.hasProTools) {
-      setShow(true);
-    }
-  }, [user, dismissed]);
+    const premiumParam = params.get("premium") === "true";
+    const proParam = params.get("pro") === "true";
 
-  if (!show) return null;
-  return (
-    <PostSubscriptionModal
-      onClose={() => { setShow(false); setDismissed(true); }}
-    />
-  );
+    if (premiumParam) {
+      if (!user.isPremium) activatePremium();
+      // Show welcome first; bundle follows on dismiss if no pro tools
+      setStep("welcome");
+      setHandled(true);
+      // Clean URL
+      const url = new URL(window.location.href);
+      url.searchParams.delete("premium");
+      window.history.replaceState({}, "", url.toString());
+    } else if (proParam) {
+      if (!user.hasProTools) activateProTools();
+      setStep("pro");
+      setHandled(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("pro");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, [user?.email, handled]);
+
+  function handleWelcomeClose() {
+    // After dismissing welcome, show bundle upsell if no pro tools
+    if (!user?.hasProTools) {
+      setStep("bundle");
+    } else {
+      setStep(null);
+    }
+  }
+
+  if (step === "welcome") {
+    return <PremiumWelcomeModal onClose={handleWelcomeClose} showBundleNext={!user?.hasProTools} />;
+  }
+  if (step === "bundle") {
+    return <PostSubscriptionModal onClose={() => setStep(null)} />;
+  }
+  if (step === "pro") {
+    return (
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-neutral-900 text-white text-[13px] font-semibold px-5 py-3 rounded-2xl shadow-xl"
+        style={{ animation: "premiumSlideUp 200ms ease-out" }}>
+        <span style={{ color: "#D4A017" }}>⚡</span>
+        Pro Tools activated — full access unlocked.
+        <button onClick={() => setStep(null)} className="ml-2 text-neutral-500 hover:text-neutral-300 text-xs">✕</button>
+      </div>
+    );
+  }
+  return null;
 }
 
 function Router() {
@@ -164,7 +202,7 @@ function App() {
                   <Router />
                 </WouterRouter>
                 <GlobalModal />
-                <BundleUpsell />
+                <PostPurchaseHandler />
                 <Toaster />
               </ProToolsProvider>
             </ProgressProvider>
