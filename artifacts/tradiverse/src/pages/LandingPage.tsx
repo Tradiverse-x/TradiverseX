@@ -23,49 +23,36 @@ function StarfieldCanvas() {
     resize();
     window.addEventListener("resize", resize);
 
-    // --- Background stars (white / blue-white only) ---
+    // Center-biased random: average of 3 gives bell-curve distribution around 0.5
+    const cb = () => (Math.random() + Math.random() + Math.random()) / 3;
+
     type Star = { x: number; y: number; r: number; base: number; phase: number; speed: number };
+
+    // Background stars — center-dense
     const stars: Star[] = [];
-    const STAR_COUNT = 340;
-    for (let i = 0; i < STAR_COUNT; i++) {
+    for (let i = 0; i < 180; i++) {
       stars.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 0.3 + Math.random() * 1.0,
-        base: 0.15 + Math.random() * 0.5,
+        x: cb(),
+        y: cb(),
+        r: 0.3 + Math.random() * 0.9,
+        base: 0.1 + Math.random() * 0.45,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.3 + Math.random() * 1.1,
+        speed: 0.25 + Math.random() * 0.9,
       });
     }
 
-    // --- Sparkle bright stars (4-point cross, white only) ---
+    // Sparkle 4-point stars — fewer, also center-biased
     type Sparkle = { x: number; y: number; r: number; phase: number; speed: number };
     const sparkles: Sparkle[] = [];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 10; i++) {
       sparkles.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 1.3 + Math.random() * 1.5,
+        x: cb(),
+        y: cb(),
+        r: 1.2 + Math.random() * 1.3,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.5 + Math.random() * 0.9,
+        speed: 0.4 + Math.random() * 0.8,
       });
     }
-
-    // --- Shooting stars ---
-    type Shoot = { x: number; y: number; len: number; speed: number; opacity: number; active: boolean; timer: number };
-    const shoots: Shoot[] = Array.from({ length: 3 }, () => ({ x: 0, y: 0, len: 0, speed: 0, opacity: 0, active: false, timer: 0 }));
-
-    function spawnShoot(s: Shoot) {
-      s.x = 0.1 + Math.random() * 0.6;
-      s.y = 0.05 + Math.random() * 0.4;
-      s.len = 0.06 + Math.random() * 0.1;
-      s.speed = 0.003 + Math.random() * 0.004;
-      s.opacity = 1;
-      s.active = true;
-      s.timer = 0;
-    }
-
-    shoots.forEach((s, i) => { s.timer = -(i * 90 + Math.random() * 60); });
 
     let t = 0;
 
@@ -74,31 +61,29 @@ function StarfieldCanvas() {
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
-      // --- Background stars ---
+      // Background stars — twinkling
       for (const s of stars) {
         const alpha = s.base + (1 - s.base) * 0.5 * (1 + Math.sin(t * s.speed + s.phase));
         ctx.beginPath();
         ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(220,230,255,${alpha * 0.78})`;
+        ctx.fillStyle = `rgba(220,230,255,${alpha * 0.75})`;
         ctx.fill();
       }
 
-      // --- Sparkle bright stars ---
+      // Sparkle stars — twinkling 4-point cross
       for (const sp of sparkles) {
-        const alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
+        const alpha = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
         const px = sp.x * W;
         const py = sp.y * H;
 
-        // soft glow halo
         const grd = ctx.createRadialGradient(px, py, 0, px, py, sp.r * 5);
-        grd.addColorStop(0, `rgba(200,215,255,${alpha * 0.35})`);
+        grd.addColorStop(0, `rgba(200,215,255,${alpha * 0.3})`);
         grd.addColorStop(1, "rgba(0,0,0,0)");
         ctx.beginPath();
         ctx.arc(px, py, sp.r * 5, 0, Math.PI * 2);
         ctx.fillStyle = grd;
         ctx.fill();
 
-        // 4-point cross
         const arm = sp.r * 3.5;
         ctx.save();
         ctx.translate(px, py);
@@ -116,34 +101,6 @@ function StarfieldCanvas() {
           ctx.restore();
         }
         ctx.restore();
-      }
-
-      // --- Shooting stars (pure white) ---
-      for (const s of shoots) {
-        if (!s.active) {
-          s.timer++;
-          if (s.timer > 160 + Math.random() * 200) spawnShoot(s);
-          continue;
-        }
-        s.x += s.speed;
-        s.y += s.speed * 0.45;
-        s.opacity -= 0.018;
-        if (s.x > 1 || s.opacity <= 0) { s.active = false; s.timer = 0; continue; }
-
-        const x1 = s.x * W;
-        const y1 = s.y * H;
-        const x0 = x1 - s.len * W;
-        const y0 = y1 - s.len * W * 0.45;
-        const grad = ctx.createLinearGradient(x0, y0, x1, y1);
-        grad.addColorStop(0, "rgba(255,255,255,0)");
-        grad.addColorStop(0.5, `rgba(210,220,255,${s.opacity * 0.5})`);
-        grad.addColorStop(1, `rgba(255,255,255,${s.opacity})`);
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
       }
 
       t += 0.012;
