@@ -143,12 +143,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const quickLogin = () => {
     const accounts = getAccounts();
     const key = "demo@tradiverse.x";
-    // Always reset demo account to a clean non-premium state
-    accounts[key] = { name: "Trader", isPremium: false, hasProTools: false };
+    // Demo account gets full premium + pro tools access
+    accounts[key] = { name: "Trader", isPremium: true, hasProTools: true };
     saveAccounts(accounts);
     // Clear all progress for the demo account
     localStorage.removeItem(`tradiverse_progress_${key}`);
-    const loggedInUser: User = { email: key, name: "Trader", isPremium: false, hasProTools: false };
+    const loggedInUser: User = { email: key, name: "Trader", isPremium: true, hasProTools: true };
     setUser(loggedInUser);
     saveUser(loggedInUser);
   };
