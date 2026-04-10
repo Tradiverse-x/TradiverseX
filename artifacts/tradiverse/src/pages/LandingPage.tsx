@@ -192,9 +192,9 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10" style={{ background: "#000", position: "relative" }}>
       {/* Top atmospheric glow */}
-      <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: "90px", background: "linear-gradient(to bottom, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.12) 35%, transparent 100%)", pointerEvents: "none", zIndex: 50 }} />
+      <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: "160px", background: "linear-gradient(to bottom, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.18) 15%, rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.01) 70%, transparent 100%)", pointerEvents: "none", zIndex: 50 }} />
       {/* Bottom atmospheric glow */}
-      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, height: "90px", background: "linear-gradient(to top, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.12) 35%, transparent 100%)", pointerEvents: "none", zIndex: 50 }} />
+      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, height: "160px", background: "linear-gradient(to top, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.18) 15%, rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.01) 70%, transparent 100%)", pointerEvents: "none", zIndex: 50 }} />
       <StarfieldCanvas />
       {/* Logo */}
       <img
