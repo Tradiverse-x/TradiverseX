@@ -28,6 +28,7 @@ import StartHerePage from "@/pages/StartHerePage";
 import ProgramsPage from "@/pages/ProgramsPage";
 import CombineProgramPage from "@/pages/CombineProgramPage";
 import CombineLessonPage from "@/pages/CombineLessonPage";
+import PropFirmsPage from "@/pages/PropFirmsPage";
 import TradingJournalPage from "@/pages/TradingJournalPage";
 import TradingCalendarPage from "@/pages/TradingCalendarPage";
 import AnalyticsDashboardPage from "@/pages/AnalyticsDashboardPage";
@@ -164,6 +165,7 @@ function Router() {
               <Route path="/glossary" component={GlossaryPage} />
               <Route path="/quizzes/:id" component={StandaloneQuizPage} />
               <Route path="/quizzes" component={QuizzesPage} />
+              <Route path="/programs/combine/firms" component={PropFirmsPage} />
               <Route path="/programs/combine/:lessonId" component={CombineLessonPage} />
               <Route path="/programs/combine" component={CombineProgramPage} />
               <Route path="/programs" component={ProgramsPage} />

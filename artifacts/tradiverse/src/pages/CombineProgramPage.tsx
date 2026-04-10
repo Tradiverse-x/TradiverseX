@@ -2,11 +2,38 @@ import { Link, useLocation } from "wouter";
 import { combineProgram } from "@/data/combineProgram";
 import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
-import { ArrowLeft, CheckCircle2, Lock, Clock, ChevronRight, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Lock, Clock, ChevronRight, Sparkles, Target, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
+
+const GROUPS = [
+  {
+    label: "General Lessons",
+    ids: [
+      "what-is-a-combine",
+      "daily-loss-limit",
+      "max-loss-limit",
+      "trailing-drawdown",
+      "contract-sizing",
+      "futures-basics",
+      "combine-strategies",
+    ],
+  },
+  {
+    label: "Why Traders Fail",
+    ids: ["how-traders-fail", "common-mistakes"],
+  },
+  {
+    label: "Risk & Reward",
+    ids: ["risk-reward-combine", "smart-risk-combine"],
+  },
+  {
+    label: "How to Succeed",
+    ids: ["how-to-pass"],
+  },
+];
 
 export default function CombineProgramPage() {
   const { user } = useAuth();
@@ -24,6 +51,13 @@ export default function CombineProgramPage() {
   };
 
   const completedCount = combineProgram.filter(l => isCombineLessonComplete(l.id)).length;
+  const allComplete = completedCount === combineProgram.length;
+
+  // Build a lookup index → lesson for ordering within groups
+  const lessonMap = Object.fromEntries(combineProgram.map(l => [l.id, l]));
+  let globalIndex = 0;
+  const indexMap: Record<string, number> = {};
+  combineProgram.forEach((l, i) => { indexMap[l.id] = i; });
 
   return (
     <div className="min-h-full" style={{ background: "#0a0a0a", borderRadius: "1rem", margin: "-2rem", padding: "2.5rem 2rem" }}>
@@ -42,7 +76,7 @@ export default function CombineProgramPage() {
             <Target className="w-6 h-6" style={{ color: GOLD }} />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Premium Program</p>
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Pro Tools Program</p>
             <h1 className="text-2xl font-extrabold text-white leading-tight">Pass Your Combine</h1>
           </div>
         </div>
@@ -71,60 +105,95 @@ export default function CombineProgramPage() {
         </div>
       </div>
 
-      {/* Lesson list */}
-      <div className="max-w-xl space-y-2">
-        {combineProgram.map((lesson, index) => {
-          const isComplete = isCombineLessonComplete(lesson.id);
-          const isAccessible = lesson.isFreePreview || user?.hasProTools;
+      {/* Grouped lesson list */}
+      <div className="max-w-xl space-y-8">
+        {GROUPS.map(group => {
+          const groupLessons = group.ids.map(id => lessonMap[id]).filter(Boolean);
+          if (!groupLessons.length) return null;
 
           return (
-            <div
-              key={lesson.id}
-              onClick={() => handleLessonClick(lesson.id, !!lesson.isFreePreview)}
-              className={cn("rounded-2xl overflow-hidden cursor-pointer transition-all duration-200")}
-              style={{
-                background: isComplete ? "rgba(212, 160, 23, 0.05)" : "rgba(255,255,255,0.03)",
-                border: isComplete ? `1px solid rgba(212,160,23,0.2)` : "1px solid rgba(255,255,255,0.06)",
-              }}
-            >
-              <div className="flex items-center gap-4 p-4">
-                {/* Number / status */}
-                <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
-                  style={{
-                    background: isComplete ? `rgba(212,160,23,0.15)` : isAccessible ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)",
-                    border: isComplete ? `1px solid rgba(212,160,23,0.3)` : "1px solid rgba(255,255,255,0.08)",
-                    color: isComplete ? GOLD : "#666",
-                  }}>
-                  {isComplete ? <CheckCircle2 className="w-4 h-4" style={{ color: GOLD }} /> : isAccessible ? <span>{index + 1}</span> : <Lock className="w-3.5 h-3.5" />}
-                </div>
+            <div key={group.label}>
+              {/* Section heading */}
+              <div className="flex items-center gap-3 mb-3">
+                <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>{group.label}</p>
+                <div className="flex-1 h-px" style={{ background: "rgba(212,160,23,0.15)" }} />
+              </div>
 
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <p className={cn("text-sm font-semibold", isAccessible ? "text-white" : "text-neutral-600")}>
-                      {lesson.title}
-                    </p>
-                    {lesson.isFreePreview && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.1)", color: GOLD, border: `1px solid rgba(212,160,23,0.2)` }}>
-                        Free Preview
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-neutral-600 flex items-center gap-1">
-                      <Clock className="w-2.5 h-2.5" />{lesson.duration}
-                    </span>
-                    <span className="text-[10px] text-neutral-700">{lesson.questions.length} questions</span>
-                  </div>
-                </div>
+              <div className="space-y-2">
+                {groupLessons.map(lesson => {
+                  const index = indexMap[lesson.id];
+                  const isComplete = isCombineLessonComplete(lesson.id);
+                  const isAccessible = lesson.isFreePreview || user?.hasProTools;
 
-                {isAccessible && !isComplete && <ChevronRight className="w-4 h-4 text-neutral-700 flex-shrink-0" />}
-                {isComplete && <span className="text-[10px] font-bold flex-shrink-0" style={{ color: GOLD }}>Done</span>}
+                  return (
+                    <div
+                      key={lesson.id}
+                      onClick={() => handleLessonClick(lesson.id, !!lesson.isFreePreview)}
+                      className={cn("rounded-2xl overflow-hidden cursor-pointer transition-all duration-200")}
+                      style={{
+                        background: isComplete ? "rgba(212, 160, 23, 0.05)" : "rgba(255,255,255,0.03)",
+                        border: isComplete ? `1px solid rgba(212,160,23,0.2)` : "1px solid rgba(255,255,255,0.06)",
+                      }}
+                    >
+                      <div className="flex items-center gap-4 p-4">
+                        {/* Number / status */}
+                        <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold"
+                          style={{
+                            background: isComplete ? `rgba(212,160,23,0.15)` : isAccessible ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)",
+                            border: isComplete ? `1px solid rgba(212,160,23,0.3)` : "1px solid rgba(255,255,255,0.08)",
+                            color: isComplete ? GOLD : "#666",
+                          }}>
+                          {isComplete ? <CheckCircle2 className="w-4 h-4" style={{ color: GOLD }} /> : isAccessible ? <span>{index + 1}</span> : <Lock className="w-3.5 h-3.5" />}
+                        </div>
+
+                        {/* Info */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <p className={cn("text-sm font-semibold", isAccessible ? "text-white" : "text-neutral-600")}>
+                              {lesson.title}
+                            </p>
+                            {lesson.isFreePreview && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.1)", color: GOLD, border: `1px solid rgba(212,160,23,0.2)` }}>
+                                Free Preview
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-neutral-600 flex items-center gap-1">
+                              <Clock className="w-2.5 h-2.5" />{lesson.duration}
+                            </span>
+                            <span className="text-[10px] text-neutral-700">{lesson.questions.length} questions</span>
+                          </div>
+                        </div>
+
+                        {isAccessible && !isComplete && <ChevronRight className="w-4 h-4 text-neutral-700 flex-shrink-0" />}
+                        {isComplete && <span className="text-[10px] font-bold flex-shrink-0" style={{ color: GOLD }}>Done</span>}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Ready for the Combine button — appears when all lessons complete */}
+      {allComplete && user?.hasProTools && (
+        <div className="max-w-xl mt-8">
+          <div className="h-px mb-6" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
+          <Link
+            href="/programs/combine/firms"
+            className="flex items-center justify-center gap-2.5 w-full font-extrabold text-[15px] rounded-2xl py-4 transition-all hover:opacity-90"
+            style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
+          >
+            <Target className="w-5 h-5" />
+            Ready for the Combine
+            <ArrowRight className="w-5 h-5" />
+          </Link>
+          <p className="text-center text-[11px] text-neutral-600 mt-2">Choose a prop firm and start your evaluation</p>
+        </div>
+      )}
 
       {/* Pro Tools upgrade CTA */}
       {!user?.hasProTools && (
