@@ -1,6 +1,7 @@
 import { Link } from "wouter";
-import { Lock, Sparkles, ArrowRight, Target, TrendingUp, Shield } from "lucide-react";
+import { Lock, Sparkles, ArrowRight, Target, TrendingUp, Shield, Zap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { goToCheckout } from "@/lib/stripeLinks";
 
 interface Program {
   id: string;
@@ -69,7 +70,7 @@ export default function ProgramsPage() {
       <div className="max-w-2xl mx-auto space-y-5">
         {programs.map((program) => {
           const Icon = program.icon;
-          const isAccessible = user?.isPremium;
+          const isAccessible = user?.hasProTools;
 
           return (
             <div
@@ -89,8 +90,8 @@ export default function ProgramsPage() {
                 {/* Premium badge */}
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full" style={{ background: "rgba(212, 160, 23, 0.15)", color: GOLD, border: `1px solid rgba(212, 160, 23, 0.3)` }}>
-                    <Sparkles className="w-3 h-3" />
-                    Premium Program
+                    <Zap className="w-3 h-3" />
+                    Pro Tools Program
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-neutral-500 font-medium">
                     <Lock className="w-3.5 h-3.5" />
@@ -140,19 +141,23 @@ export default function ProgramsPage() {
                         <Link href="/login" className="flex-1 flex items-center justify-center text-sm font-semibold rounded-2xl py-3 transition-colors" style={{ background: "rgba(255,255,255,0.06)", color: "#ccc", border: "1px solid rgba(255,255,255,0.1)" }}>
                           Log In
                         </Link>
-                        <Link href="/upgrade" className="flex-1 flex items-center justify-center gap-2 text-sm font-bold rounded-2xl py-3 transition-all" style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
-                          <Sparkles className="w-4 h-4" /> Unlock
-                        </Link>
+                        <button
+                          onClick={() => goToCheckout("pro", false)}
+                          className="flex-1 flex items-center justify-center gap-2 text-sm font-bold rounded-2xl py-3 transition-all"
+                          style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
+                        >
+                          <Zap className="w-4 h-4" /> Unlock
+                        </button>
                       </div>
                     ) : (
-                      <Link
-                        href="/upgrade"
+                      <button
+                        onClick={() => goToCheckout("pro", user?.isPremium ?? false)}
                         className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-2xl py-3.5 transition-all"
                         style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
                       >
-                        <Sparkles className="w-4 h-4" />
-                        Unlock Premium Access
-                      </Link>
+                        <Zap className="w-4 h-4" />
+                        {user?.isPremium ? "Add Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}
+                      </button>
                     )}
                     <Link
                       href="/programs/combine"
