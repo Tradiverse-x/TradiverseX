@@ -177,7 +177,6 @@ export default function LandingPage() {
     setName("");
     setError("");
     setVerifyStep(false);
-    setVerifyCode("");
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -360,7 +359,7 @@ export default function LandingPage() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => { setVerifyStep(false); setVerifyCode(""); setError(""); setMode(null); }}
+                  onClick={() => { setVerifyStep(false); setError(""); setMode(null); }}
                   className="text-[12px] transition-colors mt-1"
                   style={{ color: "#666" }}
                 >
