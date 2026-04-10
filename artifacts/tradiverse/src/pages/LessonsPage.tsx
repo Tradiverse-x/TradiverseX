@@ -122,8 +122,8 @@ export default function LessonsPage() {
                   isAccessible ? "border-neutral-200 hover:border-neutral-300" : "border-neutral-200 hover:border-yellow-200"
                 )}
               >
-                {/* Premium badge */}
-                {!isFree && (
+                {/* Premium badge — only shown when user can't access it */}
+                {!isFree && !user?.isPremium && (
                   <div className="absolute top-3 right-3 flex items-center gap-1 bg-neutral-900 text-white text-[9px] font-bold px-2 py-1 rounded-full z-10">
                     <Lock className="w-2.5 h-2.5" />
                     Premium
@@ -131,7 +131,7 @@ export default function LessonsPage() {
                 )}
 
                 <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex items-center gap-2 mb-3 pr-16">
+                  <div className={cn("flex items-center gap-2 mb-3", !isFree && !user?.isPremium ? "pr-16" : "")}>
                     <DifficultyBadge difficulty={lesson.difficulty} />
                     <span className="text-[11px] text-neutral-400 font-medium flex items-center gap-1">
                       <Clock className="w-3 h-3" />

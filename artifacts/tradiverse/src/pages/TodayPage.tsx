@@ -332,8 +332,8 @@ export default function TodayPage() {
         {/* Left: title + badge + timestamp */}
         <div className="flex items-center gap-2 min-w-0">
           <TrendingUp className="w-3.5 h-3.5 text-neutral-500 flex-shrink-0" />
-          <span className="text-[13px] font-bold text-neutral-800">Live Prices</span>
-          {quotes.length > 0 ? (() => {
+          <span className="text-[13px] font-bold text-neutral-800">Recent Prices</span>
+          {quotes.length > 0 && (() => {
             const ms = quotes[0].marketState?.toUpperCase() ?? "REGULAR";
             const isLive = ms === "REGULAR";
             return (
@@ -345,9 +345,7 @@ export default function TodayPage() {
                 {isLive ? "LIVE" : ms === "PRE" ? "PRE-MARKET" : ms === "POST" ? "AFTER-HOURS" : "MARKET CLOSED"}
               </span>
             );
-          })() : (
-            <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full flex-shrink-0">LIVE</span>
-          )}
+          })()}
           {lastFetchedAt && (
             <span className="text-[9px] text-neutral-400 truncate hidden xs:inline">
               refreshed {lastFetchedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
@@ -357,6 +355,7 @@ export default function TodayPage() {
         {/* Right: refresh + search */}
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
+            type="button"
             onClick={() => fetchPrices(watchlist)}
             className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-neutral-100 transition-colors flex-shrink-0"
             title="Refresh prices"

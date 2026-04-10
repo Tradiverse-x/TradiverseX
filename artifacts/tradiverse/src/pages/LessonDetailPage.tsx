@@ -108,9 +108,9 @@ export default function LessonDetailPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="mb-6">
-        <Link href="/start-here" className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-800 transition-colors mb-4">
+        <Link href="/lessons" className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-800 transition-colors mb-4">
           <ArrowLeft className="w-4 h-4" />
-          Beginner Path
+          All Lessons
         </Link>
 
         <div className="flex flex-wrap items-center gap-2 mb-3">
