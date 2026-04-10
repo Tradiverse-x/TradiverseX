@@ -1,9 +1,213 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "wouter";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowRight, Eye, EyeOff, X } from "lucide-react";
 import AppFooter from "@/components/AppFooter";
+
+function StarfieldCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId: number;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    // --- Stars ---
+    type Star = { x: number; y: number; r: number; base: number; phase: number; speed: number; gold: boolean };
+    const stars: Star[] = [];
+    const STAR_COUNT = 320;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const gold = Math.random() < 0.12;
+      stars.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: gold ? 0.9 + Math.random() * 1.2 : 0.3 + Math.random() * 1.1,
+        base: 0.25 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.3 + Math.random() * 1.2,
+        gold,
+      });
+    }
+
+    // --- Sparkle bright stars ---
+    type Sparkle = { x: number; y: number; r: number; phase: number; speed: number; gold: boolean };
+    const sparkles: Sparkle[] = [];
+    for (let i = 0; i < 18; i++) {
+      sparkles.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.4 + Math.random() * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.6 + Math.random() * 1.0,
+        gold: Math.random() < 0.5,
+      });
+    }
+
+    // --- Shooting stars ---
+    type Shoot = { x: number; y: number; len: number; speed: number; opacity: number; active: boolean; timer: number };
+    const shoots: Shoot[] = Array.from({ length: 3 }, () => ({ x: 0, y: 0, len: 0, speed: 0, opacity: 0, active: false, timer: 0 }));
+
+    function spawnShoot(s: Shoot) {
+      s.x = 0.1 + Math.random() * 0.6;
+      s.y = 0.05 + Math.random() * 0.4;
+      s.len = 0.06 + Math.random() * 0.1;
+      s.speed = 0.003 + Math.random() * 0.004;
+      s.opacity = 1;
+      s.active = true;
+      s.timer = 0;
+    }
+
+    // stagger initial shoot timers
+    shoots.forEach((s, i) => { s.timer = -(i * 90 + Math.random() * 60); });
+
+    let t = 0;
+
+    const draw = () => {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // --- Milky Way band ---
+      const bandY = H * 0.42;
+      const bandGrad = ctx.createLinearGradient(0, bandY - H * 0.28, 0, bandY + H * 0.28);
+      bandGrad.addColorStop(0,   "rgba(0,0,0,0)");
+      bandGrad.addColorStop(0.3, "rgba(30,20,8,0.18)");
+      bandGrad.addColorStop(0.5, "rgba(45,30,10,0.22)");
+      bandGrad.addColorStop(0.7, "rgba(30,20,8,0.18)");
+      bandGrad.addColorStop(1,   "rgba(0,0,0,0)");
+      ctx.fillStyle = bandGrad;
+      ctx.fillRect(0, bandY - H * 0.28, W, H * 0.56);
+
+      // A secondary cooler blue-white band
+      const bandGrad2 = ctx.createLinearGradient(0, bandY - H * 0.18, 0, bandY + H * 0.18);
+      bandGrad2.addColorStop(0,   "rgba(0,0,0,0)");
+      bandGrad2.addColorStop(0.5, "rgba(10,15,30,0.10)");
+      bandGrad2.addColorStop(1,   "rgba(0,0,0,0)");
+      ctx.fillStyle = bandGrad2;
+      ctx.fillRect(0, bandY - H * 0.18, W, H * 0.36);
+
+      // --- Background stars ---
+      for (const s of stars) {
+        const alpha = s.base + (1 - s.base) * 0.5 * (1 + Math.sin(t * s.speed + s.phase));
+        const px = s.x * W;
+        const py = s.y * H;
+
+        if (s.gold) {
+          ctx.beginPath();
+          ctx.arc(px, py, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(212,168,40,${alpha * 0.85})`;
+          ctx.fill();
+          // soft glow
+          const grd = ctx.createRadialGradient(px, py, 0, px, py, s.r * 3.5);
+          grd.addColorStop(0, `rgba(220,175,50,${alpha * 0.35})`);
+          grd.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.beginPath();
+          ctx.arc(px, py, s.r * 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = grd;
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220,230,255,${alpha * 0.75})`;
+          ctx.fill();
+        }
+      }
+
+      // --- Sparkle bright stars (4-point cross shape) ---
+      for (const sp of sparkles) {
+        const alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
+        const px = sp.x * W;
+        const py = sp.y * H;
+        const color = sp.gold ? `rgba(230,185,55,${alpha})` : `rgba(240,245,255,${alpha})`;
+        const glowColor = sp.gold ? `rgba(220,170,40,${alpha * 0.4})` : `rgba(200,215,255,${alpha * 0.35})`;
+
+        // glow halo
+        const grd = ctx.createRadialGradient(px, py, 0, px, py, sp.r * 5);
+        grd.addColorStop(0, glowColor);
+        grd.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.beginPath();
+        ctx.arc(px, py, sp.r * 5, 0, Math.PI * 2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+
+        // 4-point star cross
+        const arm = sp.r * 3.5;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.fillStyle = color;
+        for (let a = 0; a < 4; a++) {
+          ctx.save();
+          ctx.rotate((a * Math.PI) / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-sp.r * 0.25, arm * 0.15);
+          ctx.lineTo(0, arm);
+          ctx.lineTo(sp.r * 0.25, arm * 0.15);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // --- Shooting stars ---
+      for (const s of shoots) {
+        if (!s.active) {
+          s.timer++;
+          if (s.timer > 160 + Math.random() * 200) spawnShoot(s);
+          continue;
+        }
+        s.x += s.speed;
+        s.y += s.speed * 0.45;
+        s.opacity -= 0.018;
+        if (s.x > 1 || s.opacity <= 0) { s.active = false; s.timer = 0; continue; }
+
+        const x1 = s.x * W;
+        const y1 = s.y * H;
+        const x0 = x1 - s.len * W;
+        const y0 = y1 - s.len * W * 0.45;
+        const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(0.6, `rgba(220,200,100,${s.opacity * 0.6})`);
+        grad.addColorStop(1, `rgba(255,255,255,${s.opacity})`);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      t += 0.012;
+      animId = requestAnimationFrame(draw);
+    };
+
+    draw();
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 pointer-events-none"
+      style={{ zIndex: 0 }}
+    />
+  );
+}
 
 const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v3.png`;
 const GOLD = "linear-gradient(135deg, #e8b84b 0%, #C4912A 45%, #a3731a 100%)";
@@ -69,7 +273,8 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10" style={{ background: "#000" }}>
+    <div className="min-h-screen flex flex-col items-center justify-center gap-0 px-4 py-10" style={{ background: "#000", position: "relative" }}>
+      <StarfieldCanvas />
       {/* Logo */}
       <img
         src={LOGO_URL}
