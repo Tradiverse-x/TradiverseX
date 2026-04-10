@@ -1,5 +1,5 @@
 import React from "react";
-import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { Toaster } from "@/components/ui/toaster";
@@ -119,6 +119,14 @@ function PostPurchaseHandler() {
 }
 
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [location]);
+  return null;
+}
+
 function Router() {
   const { user, isLoading } = useAuth();
 
@@ -219,6 +227,7 @@ function App() {
             <ProgressProvider>
               <ProToolsProvider>
                 <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                  <ScrollToTop />
                   <Router />
                 </WouterRouter>
                 <GlobalModal />
