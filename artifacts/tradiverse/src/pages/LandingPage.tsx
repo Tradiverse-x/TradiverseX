@@ -253,7 +253,7 @@ export default function LandingPage() {
               className="w-full py-4 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
               style={{
                 background: GOLD,
-                boxShadow: "0 4px 0 #7a5210, 0 6px 20px rgba(196,145,42,0.35), inset 0 1px 0 rgba(255,255,255,0.25)",
+                boxShadow: "0 5px 0 #6b4610, 0 8px 24px rgba(196,145,42,0.65)",
               }}
             >
               Create Account <ArrowRight className="w-4 h-4" />
@@ -265,7 +265,7 @@ export default function LandingPage() {
               className="w-full py-4 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center transition-all duration-200 hover:scale-[1.025] active:scale-[0.98]"
               style={{
                 background: SILVER,
-                boxShadow: "0 4px 0 #404040, 0 6px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3)",
+                boxShadow: "0 5px 0 #888888, 0 8px 24px rgba(200,200,200,0.45)",
               }}
             >
               Log In
