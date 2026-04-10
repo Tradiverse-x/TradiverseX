@@ -323,43 +323,44 @@ export default function TodayPage() {
     {/* ── Live Prices Panel ────────────────────────────────────────── */}
     <div className="w-full rounded-2xl border border-neutral-200 bg-white mb-3 overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-neutral-100">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="w-3.5 h-3.5 text-neutral-500" />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-2.5 border-b border-neutral-100 gap-2">
+        {/* Left: title + badge + timestamp */}
+        <div className="flex items-center gap-2 min-w-0">
+          <TrendingUp className="w-3.5 h-3.5 text-neutral-500 flex-shrink-0" />
           <span className="text-[13px] font-bold text-neutral-800">Live Prices</span>
-          <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full">REAL-TIME</span>
+          <span className="text-[9px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full flex-shrink-0">REAL-TIME</span>
           {quotes.length > 0 && (
-            <span className="text-[9px] text-neutral-400">
-              as of {new Date(quotes[0].asOf).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short" })}
+            <span className="text-[9px] text-neutral-400 truncate hidden xs:inline">
+              as of {new Date(quotes[0].asOf).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" })}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        {/* Right: refresh + search */}
+        <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => fetchPrices(watchlist)}
-            className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-neutral-100 transition-colors"
+            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-neutral-100 transition-colors flex-shrink-0"
             title="Refresh prices"
           >
             <RefreshCw className={cn("w-3 h-3 text-neutral-400", pricesLoading && "animate-spin")} />
           </button>
-          {/* Search form */}
-          <form onSubmit={handleTickerSearch} className="flex items-center gap-1.5">
-            <div className="relative">
+          <form onSubmit={handleTickerSearch} className="flex items-center gap-1.5 flex-1 sm:flex-none">
+            <div className="relative flex-1 sm:flex-none">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-neutral-400 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value.toUpperCase())}
-                placeholder="Add ticker…"
+                placeholder="Search ticker…"
                 maxLength={10}
-                className="pl-7 pr-3 py-1.5 text-[11px] font-semibold bg-neutral-50 border border-neutral-200 rounded-lg w-28 focus:outline-none focus:border-neutral-400 focus:bg-white transition-colors placeholder:text-neutral-400 placeholder:font-normal uppercase"
+                className="pl-7 pr-3 py-1.5 text-[11px] font-semibold bg-neutral-50 border border-neutral-200 rounded-lg w-full sm:w-28 focus:outline-none focus:border-neutral-400 focus:bg-white transition-colors placeholder:text-neutral-400 placeholder:font-normal uppercase"
               />
             </div>
             <button
               type="submit"
               disabled={!searchQuery.trim()}
-              className="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-neutral-900 text-white disabled:opacity-30 hover:bg-neutral-700 transition-colors"
+              className="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-neutral-900 text-white disabled:opacity-30 hover:bg-neutral-700 transition-colors flex-shrink-0"
             >
               Add
             </button>
