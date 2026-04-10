@@ -170,9 +170,10 @@ router.post("/change-password", async (req, res) => {
 // Send a 6-digit email verification code (pre-signup)
 router.post("/send-verification", async (req, res) => {
   try {
-    const { email } = req.body as { email: string };
+    const { email, name } = req.body as { email: string; name?: string };
     if (!email) { res.status(400).json({ error: "Email required." }); return; }
     const key = email.toLowerCase().trim();
+    const firstName = (name ?? "Trader").split(" ")[0];
 
     const existing = await db.select().from(users).where(eq(users.email, key));
     if (existing.length > 0) { res.status(409).json({ error: "An account with this email already exists." }); return; }
@@ -184,24 +185,94 @@ router.post("/send-verification", async (req, res) => {
     const resend = getResend();
     if (resend) {
       await resend.emails.send({
-        from: FROM_EMAIL,
+        from: `Tradiverse.X <${FROM_EMAIL}>`,
         to: key,
-        subject: "Your Tradiverse.X verification code",
+        subject: `Welcome to Tradiverse.X, ${firstName} — verify your email`,
         html: `
-          <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#000;border-radius:16px;">
-            <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:48px;margin-bottom:24px;" />
-            <h2 style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px;">Verify your email</h2>
-            <p style="color:#888;font-size:14px;margin-bottom:24px;line-height:1.6;">
-              Enter this code to finish creating your Tradiverse.X account. It expires in <strong style="color:#C4912A;">10 minutes</strong>.
-            </p>
-            <div style="background:#111;border:1px solid #333;border-radius:12px;padding:24px;text-align:center;margin-bottom:24px;">
-              <span style="font-size:40px;font-weight:900;letter-spacing:0.18em;color:#C4912A;">${code}</span>
-            </div>
-            <p style="color:#555;font-size:12px;line-height:1.5;">
-              If you didn't request this, you can safely ignore this email.<br/>
-              Need help? <a href="mailto:support@tradiversehq.com" style="color:#C4912A;">support@tradiversehq.com</a>
-            </p>
-          </div>
+<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:0;background:#0a0a0a;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;padding:40px 16px;">
+  <tr><td align="center">
+    <table width="100%" style="max-width:520px;background:#111;border-radius:20px;border:1px solid #222;overflow:hidden;">
+
+      <!-- Header -->
+      <tr><td style="background:#000;padding:32px 40px;text-align:center;border-bottom:1px solid #1a1a1a;">
+        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:56px;" />
+      </td></tr>
+
+      <!-- Body -->
+      <tr><td style="padding:40px 40px 32px;">
+        <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#fff;line-height:1.2;">
+          Welcome, ${firstName}. 🎯
+        </h1>
+        <p style="margin:0 0 24px;font-size:15px;color:#888;line-height:1.7;">
+          You just made a great decision. Tradiverse.X is built for traders who are serious about learning the right way — no noise, no confusion, just a clear path from the basics all the way to advanced Smart Money concepts.
+        </p>
+
+        <!-- Highlights -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+          <tr><td style="padding:10px 14px;background:#181818;border-radius:10px;margin-bottom:8px;border-left:3px solid #C4912A;">
+            <p style="margin:0;font-size:14px;color:#ddd;font-weight:600;">📈 18 structured lessons</p>
+            <p style="margin:4px 0 0;font-size:13px;color:#666;">From candlestick basics to Order Blocks and Fair Value Gaps</p>
+          </td></tr>
+          <tr><td style="padding:6px 0;"></td></tr>
+          <tr><td style="padding:10px 14px;background:#181818;border-radius:10px;border-left:3px solid #C4912A;">
+            <p style="margin:0;font-size:14px;color:#ddd;font-weight:600;">🧠 Quizzes after every lesson</p>
+            <p style="margin:4px 0 0;font-size:13px;color:#666;">Reinforce what you learn before moving on</p>
+          </td></tr>
+          <tr><td style="padding:6px 0;"></td></tr>
+          <tr><td style="padding:10px 14px;background:#181818;border-radius:10px;border-left:3px solid #C4912A;">
+            <p style="margin:0;font-size:14px;color:#ddd;font-weight:600;">📊 Live market prices & daily news</p>
+            <p style="margin:4px 0 0;font-size:13px;color:#666;">Stay in tune with the market every single day</p>
+          </td></tr>
+          <tr><td style="padding:6px 0;"></td></tr>
+          <tr><td style="padding:10px 14px;background:#181818;border-radius:10px;border-left:3px solid #C4912A;">
+            <p style="margin:0;font-size:14px;color:#ddd;font-weight:600;">🗓 Trading journal & analytics</p>
+            <p style="margin:4px 0 0;font-size:13px;color:#666;">Track your trades and spot patterns in your performance</p>
+          </td></tr>
+        </table>
+
+        <!-- Divider -->
+        <hr style="border:none;border-top:1px solid #222;margin:0 0 28px;" />
+
+        <!-- Verification section -->
+        <p style="margin:0 0 6px;font-size:14px;color:#bbb;font-weight:600;">Your verification code</p>
+        <p style="margin:0 0 16px;font-size:13px;color:#666;line-height:1.6;">
+          Enter this code back on the Tradiverse.X signup page to activate your account. It expires in <strong style="color:#C4912A;">10 minutes</strong>.
+        </p>
+        <div style="background:#0a0a0a;border:1px solid #2a2a2a;border-radius:14px;padding:24px;text-align:center;margin-bottom:28px;">
+          <span style="font-size:44px;font-weight:900;letter-spacing:0.2em;color:#C4912A;font-family:monospace;">${code}</span>
+        </div>
+
+        <!-- CTA button -->
+        <div style="text-align:center;margin-bottom:28px;">
+          <a href="${APP_URL}" style="display:inline-block;background:linear-gradient(135deg,#e8b84b,#C4912A);color:#000;font-weight:800;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none;">
+            Open Tradiverse.X →
+          </a>
+        </div>
+
+        <p style="margin:0;font-size:14px;color:#555;line-height:1.7;">
+          Questions? Reply to this email or reach us at <a href="mailto:support@tradiversehq.com" style="color:#C4912A;text-decoration:none;">support@tradiversehq.com</a>
+        </p>
+      </td></tr>
+
+      <!-- Footer -->
+      <tr><td style="background:#0d0d0d;padding:20px 40px;border-top:1px solid #1a1a1a;text-align:center;">
+        <p style="margin:0 0 6px;font-size:11px;color:#444;line-height:1.6;">
+          You're receiving this because you signed up for Tradiverse.X at <a href="${APP_URL}" style="color:#555;text-decoration:none;">tradiversehq.com</a>.
+        </p>
+        <p style="margin:0;font-size:11px;color:#333;line-height:1.6;">
+          <a href="mailto:support@tradiversehq.com?subject=Unsubscribe" style="color:#444;text-decoration:underline;">Unsubscribe</a>
+          &nbsp;·&nbsp; © 2026 Tradiverse.X
+        </p>
+      </td></tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
         `,
       });
     }

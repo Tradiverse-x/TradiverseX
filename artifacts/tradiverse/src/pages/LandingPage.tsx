@@ -193,7 +193,7 @@ export default function LandingPage() {
       const res = await fetch("/api/auth/send-verification", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+        body: JSON.stringify({ email: email.toLowerCase().trim(), name: name || email.split("@")[0] }),
       });
       const data = await res.json();
       setLoading(false);
@@ -483,6 +483,12 @@ export default function LandingPage() {
                 >
                   {loading ? "Please wait…" : mode === "signup" ? "Send Verification Code" : "Log In"}
                 </button>
+
+                {mode === "signup" && (
+                  <p className="text-[10px] text-center leading-relaxed px-1" style={{ color: "#444" }}>
+                    By creating an account you agree to receive emails from Tradiverse.X including updates, tips, and platform news. You can unsubscribe at any time.
+                  </p>
+                )}
 
                 <button
                   type="button"
