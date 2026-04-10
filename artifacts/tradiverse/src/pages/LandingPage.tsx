@@ -258,22 +258,32 @@ export default function LandingPage() {
             {/* Create Account — gold gradient */}
             <button
               onClick={() => openMode("signup")}
-              className="w-full py-4 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              className="w-full py-5 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{
                 background: GOLD,
                 boxShadow: "0 2px 16px rgba(196,145,42,0.45)",
+                fontFamily: "'Rajdhani', sans-serif",
+                fontWeight: 700,
+                fontSize: "18px",
+                letterSpacing: "0.06em",
+                color: "#1a1000",
               }}
             >
-              Create Account <ArrowRight className="w-4 h-4" />
+              Create Account <ArrowRight className="w-5 h-5" />
             </button>
 
             {/* Log In — silver gradient background, dark text */}
             <button
               onClick={() => openMode("login")}
-              className="w-full py-4 rounded-xl text-[15px] font-bold text-neutral-900 flex items-center justify-center transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              className="w-full py-5 rounded-xl flex items-center justify-center transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{
                 background: SILVER,
                 boxShadow: "0 2px 12px rgba(180,180,180,0.2)",
+                fontFamily: "'Rajdhani', sans-serif",
+                fontWeight: 700,
+                fontSize: "18px",
+                letterSpacing: "0.06em",
+                color: "#111",
               }}
             >
               Log In
