@@ -258,7 +258,7 @@ export default function LandingPage() {
             {/* Create Account — gold gradient */}
             <button
               onClick={() => openMode("signup")}
-              className="w-full py-5 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              className="w-full py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{
                 background: GOLD,
                 boxShadow: "0 2px 16px rgba(196,145,42,0.45)",
@@ -275,7 +275,7 @@ export default function LandingPage() {
             {/* Log In — silver gradient background, dark text */}
             <button
               onClick={() => openMode("login")}
-              className="w-full py-5 rounded-xl flex items-center justify-center transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              className="w-full py-3 rounded-xl flex items-center justify-center transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{
                 background: SILVER,
                 boxShadow: "0 2px 12px rgba(180,180,180,0.2)",
