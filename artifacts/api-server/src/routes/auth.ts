@@ -79,9 +79,21 @@ router.post("/google", async (req, res) => {
   }
 });
 
+const ACTIVATION_SECRET = process.env.ACTIVATION_SECRET;
+
+function checkActivationToken(token: unknown): boolean {
+  if (!ACTIVATION_SECRET) return false;
+  if (typeof token !== "string" || !token) return false;
+  return token === ACTIVATION_SECRET;
+}
+
 router.post("/activate-premium", async (req, res) => {
   try {
-    const { email } = req.body as { email: string };
+    const { email, token } = req.body as { email: string; token?: string };
+    if (!checkActivationToken(token)) {
+      res.status(403).json({ error: "Invalid activation token." });
+      return;
+    }
     const key = email.toLowerCase().trim();
     await db.update(users).set({ isPremium: true }).where(eq(users.email, key));
     res.json({ ok: true });
@@ -92,7 +104,11 @@ router.post("/activate-premium", async (req, res) => {
 
 router.post("/activate-protools", async (req, res) => {
   try {
-    const { email } = req.body as { email: string };
+    const { email, token } = req.body as { email: string; token?: string };
+    if (!checkActivationToken(token)) {
+      res.status(403).json({ error: "Invalid activation token." });
+      return;
+    }
     const key = email.toLowerCase().trim();
     await db.update(users).set({ hasProTools: true }).where(eq(users.email, key));
     res.json({ ok: true });

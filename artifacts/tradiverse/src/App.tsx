@@ -62,30 +62,34 @@ function PostPurchaseHandler() {
     const premiumParam = params.get("premium") === "true";
     const proParam = params.get("pro") === "true";
     const bundleParam = params.get("bundle") === "true";
+    const token = params.get("token") ?? undefined;
 
     if (bundleParam) {
-      if (!user.isPremium) activatePremium();
-      if (!user.hasProTools) activateProTools();
+      if (!user.isPremium) activatePremium(token);
+      if (!user.hasProTools) activateProTools(token);
       setStep("fullBundle");
       setHandled(true);
       const url = new URL(window.location.href);
       url.searchParams.delete("bundle");
+      url.searchParams.delete("token");
       window.history.replaceState({}, "", url.toString());
     } else if (premiumParam) {
-      if (!user.isPremium) activatePremium();
+      if (!user.isPremium) activatePremium(token);
       // Show welcome first; bundle follows on dismiss if no pro tools
       setStep("welcome");
       setHandled(true);
       // Clean URL
       const url = new URL(window.location.href);
       url.searchParams.delete("premium");
+      url.searchParams.delete("token");
       window.history.replaceState({}, "", url.toString());
     } else if (proParam) {
-      if (!user.hasProTools) activateProTools();
+      if (!user.hasProTools) activateProTools(token);
       setStep("pro");
       setHandled(true);
       const url = new URL(window.location.href);
       url.searchParams.delete("pro");
+      url.searchParams.delete("token");
       window.history.replaceState({}, "", url.toString());
     }
   }, [user?.email, handled]);

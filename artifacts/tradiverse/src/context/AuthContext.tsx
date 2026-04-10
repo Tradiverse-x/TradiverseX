@@ -17,8 +17,8 @@ interface AuthContextType {
   loginWithGoogle: (googleUser: { email: string; name: string; picture?: string; googleId: string }) => Promise<void>;
   quickLogin: () => void;
   logout: () => void;
-  activatePremium: () => void;
-  activateProTools: () => void;
+  activatePremium: (token?: string) => void;
+  activateProTools: (token?: string) => void;
   changePassword: (email: string, newPassword: string) => Promise<{ error?: string }>;
   refreshUser: () => Promise<void>;
 }
@@ -146,29 +146,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionEmail(null);
   };
 
-  const activatePremium = async () => {
+  const activatePremium = async (token?: string) => {
     if (!user) return;
     if (user.email !== DEMO_EMAIL) {
       try {
-        await fetch("/api/auth/activate-premium", {
+        const res = await fetch("/api/auth/activate-premium", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: user.email }),
+          body: JSON.stringify({ email: user.email, token }),
         });
+        if (!res.ok) return;
       } catch { /* best-effort */ }
     }
     setUser(u => u ? { ...u, isPremium: true } : u);
   };
 
-  const activateProTools = async () => {
+  const activateProTools = async (token?: string) => {
     if (!user) return;
     if (user.email !== DEMO_EMAIL) {
       try {
-        await fetch("/api/auth/activate-protools", {
+        const res = await fetch("/api/auth/activate-protools", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: user.email }),
+          body: JSON.stringify({ email: user.email, token }),
         });
+        if (!res.ok) return;
       } catch { /* best-effort */ }
     }
     setUser(u => u ? { ...u, hasProTools: true } : u);
