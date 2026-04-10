@@ -136,8 +136,10 @@ export default function AnalyticsDashboardPage() {
   const hasProTools = user?.hasProTools ?? false;
   const [trades, setTrades] = useState<Trade[]>([]);
 
+  const isDemo = user?.email === "demo@tradiverse.x";
+
   useEffect(() => {
-    if (user && hasProTools) fetchTrades(user.email).then(setTrades);
+    if (user && hasProTools && !isDemo) fetchTrades(user.email).then(setTrades);
   }, [user?.email, hasProTools]);
 
   return (

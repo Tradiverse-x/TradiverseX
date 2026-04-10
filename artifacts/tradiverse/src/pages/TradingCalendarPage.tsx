@@ -147,9 +147,11 @@ export default function TradingCalendarPage() {
   const hasProTools = user?.hasProTools ?? false;
   const [calData, setCalData] = useState<CalendarData>({});
 
+  const isDemo = user?.email === "demo@tradiverse.x";
+
   useEffect(() => {
-    if (user && hasProTools) buildCalendarFromAPI(user.email).then(setCalData);
-    else if (!hasProTools) setCalData(SAMPLE_DATA);
+    if (user && hasProTools && !isDemo) buildCalendarFromAPI(user.email).then(setCalData);
+    else if (!hasProTools || isDemo) setCalData(SAMPLE_DATA);
   }, [user?.email, hasProTools]);
 
   const handleDayClick = (dateStr: string) => {

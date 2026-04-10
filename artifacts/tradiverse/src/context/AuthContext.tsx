@@ -61,6 +61,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!email) { setIsLoading(false); return; }
 
     if (email === DEMO_EMAIL) {
+      const storedDate = localStorage.getItem("tradiverse_demo_date");
+      const today = new Date().toISOString().split("T")[0];
+      if (storedDate !== today) {
+        // Demo session expired — clear everything
+        setSessionEmail(null);
+        localStorage.removeItem("tradiverse_demo_date");
+        localStorage.removeItem(`tradiverse_progress_${DEMO_EMAIL}`);
+        setIsLoading(false);
+        return;
+      }
       setUser(getDemoUser());
       setIsLoading(false);
       return;
@@ -139,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionEmail(DEMO_EMAIL);
     localStorage.removeItem("tradiverse_tour_done");
     localStorage.removeItem(`tradiverse_progress_${DEMO_EMAIL}`);
+    localStorage.setItem("tradiverse_demo_date", new Date().toISOString().split("T")[0]);
   };
 
   const logout = () => {

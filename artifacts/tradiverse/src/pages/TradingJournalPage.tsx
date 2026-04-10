@@ -410,8 +410,10 @@ export default function TradingJournalPage() {
   const [session] = useState<SessionInfo>(getSession);
   const hasProTools = user?.hasProTools ?? false;
 
+  const isDemo = user?.email === "demo@tradiverse.x";
+
   useEffect(() => {
-    if (user && hasProTools) {
+    if (user && hasProTools && !isDemo) {
       fetchTrades(user.email).then(setTrades);
     }
   }, [user?.email, hasProTools]);
@@ -419,12 +421,12 @@ export default function TradingJournalPage() {
   const handleAdd = async (t: Omit<Trade, "id">) => {
     const trade = { ...t, id: crypto.randomUUID() };
     setTrades(prev => [...prev, trade]);
-    if (user) await addTradeAPI(user.email, trade);
+    if (user && !isDemo) await addTradeAPI(user.email, trade);
   };
 
   const handleDelete = async (id: string) => {
     setTrades(prev => prev.filter(t => t.id !== id));
-    if (user) await deleteTradeAPI(user.email, id);
+    if (user && !isDemo) await deleteTradeAPI(user.email, id);
   };
 
   return (
