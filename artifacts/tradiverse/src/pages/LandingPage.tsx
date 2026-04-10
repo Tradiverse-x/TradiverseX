@@ -262,11 +262,10 @@ export default function LandingPage() {
               style={{
                 background: GOLD,
                 boxShadow: "0 2px 16px rgba(196,145,42,0.45)",
-                fontFamily: "'Oswald', sans-serif",
-                fontWeight: 700,
-                fontSize: "18px",
-                letterSpacing: "0.1em",
-                textTransform: "uppercase" as const,
+                fontFamily: "'Inter', sans-serif",
+                fontWeight: 900,
+                fontSize: "17px",
+                letterSpacing: "-0.01em",
                 color: "#1a1000",
               }}
             >
@@ -280,11 +279,10 @@ export default function LandingPage() {
               style={{
                 background: SILVER,
                 boxShadow: "0 2px 12px rgba(180,180,180,0.2)",
-                fontFamily: "'Oswald', sans-serif",
-                fontWeight: 700,
-                fontSize: "18px",
-                letterSpacing: "0.1em",
-                textTransform: "uppercase" as const,
+                fontFamily: "'Inter', sans-serif",
+                fontWeight: 900,
+                fontSize: "17px",
+                letterSpacing: "-0.01em",
                 color: "#111",
               }}
             >
