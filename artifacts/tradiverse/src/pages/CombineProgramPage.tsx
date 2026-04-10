@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useProgress } from "@/context/ProgressContext";
 import { ArrowLeft, CheckCircle2, Lock, Clock, ChevronRight, Sparkles, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { goToCheckout } from "@/lib/stripeLinks";
 
 const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
@@ -138,12 +139,17 @@ export default function CombineProgramPage() {
           <Sparkles className="w-6 h-6 mb-3" style={{ color: GOLD }} />
           <h3 className="text-lg font-bold text-white mb-1">Unlock the Full Program</h3>
           <p className="text-sm text-neutral-400 mb-4">Get full access to all 12 lessons, quizzes, and the complete Pass Your Combine system with Pro Tools.</p>
-          <p className="text-xs text-neutral-600 mb-4">Early access — $49.99 one-time (normally $99.99)</p>
-          <Link href="/pro-tools" className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-2xl py-3.5 transition-all"
-            style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
+          <p className="text-xs text-neutral-600 mb-4">
+            {user?.isPremium ? "Bundle offer for Premium members — $39.99 one-time" : "Early access — $49.99 one-time (normally $99.99)"}
+          </p>
+          <button
+            onClick={() => goToCheckout("pro", user?.isPremium ?? false)}
+            className="flex items-center justify-center gap-2 w-full font-bold text-sm rounded-2xl py-3.5 transition-all"
+            style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}
+          >
             <Sparkles className="w-4 h-4" />
-            Unlock Pro Tools — $49.99
-          </Link>
+            {user?.isPremium ? "Add Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}
+          </button>
         </div>
       )}
     </div>
