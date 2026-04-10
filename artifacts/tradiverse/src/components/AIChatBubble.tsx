@@ -137,7 +137,7 @@ export default function AIChatBubble() {
       setMessages(prev => [...prev, {
         id: crypto.randomUUID(),
         role: "assistant",
-        content: "Sorry, something went wrong. Please try again or email tradiverse.x@gmail.com for support.",
+        content: "Sorry, something went wrong. Please try again or email support@tradiversehq.com for support.",
       }]);
     } finally {
       setLoading(false);

@@ -63,7 +63,7 @@ router.post("/request", async (req, res) => {
             </a>
             <p style="color:#aaa;font-size:12px;line-height:1.5;">
               If you didn't request this, you can safely ignore this email — your password won't change.<br/>
-              Need help? Email us at <a href="mailto:tradiverse.x@gmail.com" style="color:#C4912A;">tradiverse.x@gmail.com</a>
+              Need help? Email us at <a href="mailto:support@tradiversehq.com" style="color:#C4912A;">support@tradiversehq.com</a>
             </p>
           </div>
         `,

@@ -31,7 +31,7 @@ export default function RefundPolicyPage() {
           <h2 className="text-sm font-bold text-neutral-900 uppercase tracking-widest mb-3">Issues or Concerns</h2>
           <p className="text-[13px] text-neutral-600 leading-relaxed">
             If you have a billing issue or concern, reach out and we'll do our best to help:{" "}
-            <a href="mailto:tradiverse.x@gmail.com" className="font-medium text-neutral-900 hover:underline">tradiverse.x@gmail.com</a>
+            <a href="mailto:support@tradiversehq.com" className="font-medium text-neutral-900 hover:underline">support@tradiversehq.com</a>
           </p>
         </section>
       </div>

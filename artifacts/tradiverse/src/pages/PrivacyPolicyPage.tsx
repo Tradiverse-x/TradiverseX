@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-sm font-bold text-neutral-900 uppercase tracking-widest mb-3">Contact</h2>
           <p className="text-[13px] text-neutral-600 leading-relaxed">
             For any privacy concerns, email us at{" "}
-            <a href="mailto:tradiverse.x@gmail.com" className="font-medium text-neutral-900 hover:underline">tradiverse.x@gmail.com</a>
+            <a href="mailto:support@tradiversehq.com" className="font-medium text-neutral-900 hover:underline">support@tradiversehq.com</a>
           </p>
         </section>
 

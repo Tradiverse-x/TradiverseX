@@ -206,7 +206,7 @@ export default function SettingsPage() {
                     Manage Subscription →
                   </a>
                 ) : (
-                  <a href="mailto:tradiverse.x@gmail.com?subject=Cancel Subscription" className="text-[12px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline transition-colors">
+                  <a href="mailto:support@tradiversehq.com?subject=Cancel Subscription" className="text-[12px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline transition-colors">
                     Request cancellation via email →
                   </a>
                 )}
@@ -271,8 +271,8 @@ export default function SettingsPage() {
         </div>
         <div className="px-5 py-4">
           <p className="text-sm text-neutral-600 mb-1">Need help? We're here anytime.</p>
-          <a href="mailto:tradiverse.x@gmail.com" className="text-sm font-semibold text-neutral-900 hover:underline">
-            tradiverse.x@gmail.com
+          <a href="mailto:support@tradiversehq.com" className="text-sm font-semibold text-neutral-900 hover:underline">
+            support@tradiversehq.com
           </a>
         </div>
       </section>
