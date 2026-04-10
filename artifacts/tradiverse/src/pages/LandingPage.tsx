@@ -293,10 +293,15 @@ export default function LandingPage() {
             {showDemo && (
               <button
                 onClick={() => { quickLogin(); navigate("/today"); }}
-                className="w-full py-2.5 text-[12px] font-medium transition-colors"
-                style={{ color: "#555" }}
+                className="w-full py-3 text-[13px] font-semibold rounded-xl transition-all"
+                style={{
+                  color: "#c8a84b",
+                  background: "rgba(200,168,75,0.08)",
+                  border: "1px solid rgba(200,168,75,0.25)",
+                  letterSpacing: "0.01em",
+                }}
               >
-                Continue with demo access →
+                👁 View Demo
               </button>
             )}
           </div>
