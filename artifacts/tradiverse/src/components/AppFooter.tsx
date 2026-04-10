@@ -16,9 +16,6 @@ export default function AppFooter({ dark = false }: { dark?: boolean }) {
           <Link href="/refund-policy" className={`text-[11px] transition-colors ${textLink}`}>Refund Policy</Link>
         </div>
 
-        <a href="mailto:tradiverse.x@gmail.com" className={`text-[11px] transition-colors ${textLink}`}>
-          tradiverse.x@gmail.com
-        </a>
       </div>
     </footer>
   );
