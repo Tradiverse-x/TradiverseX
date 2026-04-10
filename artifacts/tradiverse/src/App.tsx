@@ -12,6 +12,7 @@ import ProToolsModal from "@/components/ProToolsModal";
 import PostSubscriptionModal from "@/components/PostSubscriptionModal";
 import PremiumWelcomeModal from "@/components/PremiumWelcomeModal";
 import ProToolsWelcomeModal from "@/components/ProToolsWelcomeModal";
+import BundleWelcomeModal from "@/components/BundleWelcomeModal";
 import Layout from "@/components/Layout";
 import LandingPage from "@/pages/LandingPage";
 import LessonsPage from "@/pages/LessonsPage";
@@ -52,7 +53,7 @@ function GlobalModal() {
 
 function PostPurchaseHandler() {
   const { user, activatePremium, activateProTools } = useAuth();
-  const [step, setStep] = React.useState<"welcome" | "bundle" | "pro" | null>(null);
+  const [step, setStep] = React.useState<"welcome" | "bundle" | "pro" | "fullBundle" | null>(null);
   const [handled, setHandled] = React.useState(false);
 
   React.useEffect(() => {
@@ -60,8 +61,17 @@ function PostPurchaseHandler() {
     const params = new URLSearchParams(window.location.search);
     const premiumParam = params.get("premium") === "true";
     const proParam = params.get("pro") === "true";
+    const bundleParam = params.get("bundle") === "true";
 
-    if (premiumParam) {
+    if (bundleParam) {
+      if (!user.isPremium) activatePremium();
+      if (!user.hasProTools) activateProTools();
+      setStep("fullBundle");
+      setHandled(true);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("bundle");
+      window.history.replaceState({}, "", url.toString());
+    } else if (premiumParam) {
       if (!user.isPremium) activatePremium();
       // Show welcome first; bundle follows on dismiss if no pro tools
       setStep("welcome");
@@ -89,6 +99,9 @@ function PostPurchaseHandler() {
     }
   }
 
+  if (step === "fullBundle") {
+    return <BundleWelcomeModal onClose={() => setStep(null)} />;
+  }
   if (step === "welcome") {
     return <PremiumWelcomeModal onClose={handleWelcomeClose} showBundleNext={!user?.hasProTools} />;
   }
