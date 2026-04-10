@@ -178,8 +178,8 @@ export default function CombineProgramPage() {
         })}
       </div>
 
-      {/* Ready for the Combine button — appears when all lessons complete */}
-      {allComplete && user?.hasProTools && (
+      {/* Ready for the Combine button — appears when all lessons complete (or in demo) */}
+      {user?.hasProTools && (allComplete || user?.email === "demo@tradiverse.x") && (
         <div className="max-w-xl mt-8">
           <div className="h-px mb-6" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
           <Link
