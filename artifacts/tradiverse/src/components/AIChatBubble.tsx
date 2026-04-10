@@ -94,6 +94,14 @@ export default function AIChatBubble() {
         body: JSON.stringify({ content: text.trim() }),
       });
 
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const errMsg = err.error || "Something went wrong. Please try again.";
+        setMessages(prev => [...prev, { id: crypto.randomUUID(), role: "assistant", content: errMsg }]);
+        setLoading(false);
+        return;
+      }
+
       if (!res.body) throw new Error("No response body");
 
       const assistantId = crypto.randomUUID();
@@ -260,10 +268,11 @@ export default function AIChatBubble() {
               <input
                 ref={inputRef}
                 value={input}
-                onChange={e => setInput(e.target.value)}
+                onChange={e => setInput(e.target.value.slice(0, 1000))}
                 placeholder="Ask about lessons, strategies..."
                 className="flex-1 bg-transparent text-sm text-neutral-800 placeholder-neutral-400 outline-none"
                 disabled={loading}
+                maxLength={1000}
               />
               <button
                 type="submit"
@@ -274,7 +283,14 @@ export default function AIChatBubble() {
                 {loading ? <Loader2 className="w-3.5 h-3.5 text-white animate-spin" /> : <Send className="w-3.5 h-3.5 text-white" />}
               </button>
             </form>
-            <p className="text-center text-[9px] text-neutral-300 mt-1.5">Tradiverse AI · Education content only</p>
+            <div className="flex items-center justify-between mt-1.5 px-0.5">
+              <p className="text-[9px] text-neutral-300">Tradiverse AI · Education content only · Not financial advice</p>
+              {input.length > 800 && (
+                <p className={cn("text-[9px] font-medium", input.length >= 1000 ? "text-red-400" : "text-neutral-400")}>
+                  {input.length}/1000
+                </p>
+              )}
+            </div>
           </div>
         </div>
       )}
