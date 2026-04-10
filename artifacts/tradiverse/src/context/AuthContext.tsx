@@ -77,6 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (accounts[key]) return { error: "An account with this email already exists." };
     accounts[key] = { password, name, isPremium: false, hasProTools: false };
     saveAccounts(accounts);
+    // New members always get the tour
+    localStorage.removeItem("tradiverse_tour_done");
     const newUser: User = { email: key, name, isPremium: false, hasProTools: false };
     setUser(newUser);
     saveUser(newUser);
@@ -148,6 +150,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveAccounts(accounts);
     // Clear all progress for the demo account
     localStorage.removeItem(`tradiverse_progress_${key}`);
+    // Always show the tour for demo so new visitors get oriented
+    localStorage.removeItem("tradiverse_tour_done");
     const loggedInUser: User = { email: key, name: "Trader", isPremium: false, hasProTools: false };
     setUser(loggedInUser);
     saveUser(loggedInUser);

@@ -39,6 +39,7 @@ import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import RefundPolicyPage from "@/pages/RefundPolicyPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import AIChatBubble from "@/components/AIChatBubble";
+import TourModal, { shouldShowTour } from "@/components/TourModal";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "pending";
 const queryClient = new QueryClient();
@@ -104,6 +105,22 @@ function PostPurchaseHandler() {
     );
   }
   return null;
+}
+
+function TourHandler() {
+  const { user } = useAuth();
+  const [showTour, setShowTour] = React.useState(false);
+
+  React.useEffect(() => {
+    if (user && shouldShowTour()) {
+      // Small delay so the layout is fully rendered and data-tour elements are in the DOM
+      const t = setTimeout(() => setShowTour(true), 600);
+      return () => clearTimeout(t);
+    }
+  }, [user?.email]);
+
+  if (!showTour) return null;
+  return <TourModal onClose={() => setShowTour(false)} />;
 }
 
 function Router() {
@@ -206,6 +223,7 @@ function App() {
                 </WouterRouter>
                 <GlobalModal />
                 <PostPurchaseHandler />
+                <TourHandler />
                 <AIChatBubble />
                 <Toaster />
               </ProToolsProvider>
