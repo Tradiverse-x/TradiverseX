@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import { User, LogOut, Sparkles, CheckCircle2, Crown, Zap, Lock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -6,9 +5,8 @@ import { useAuth } from "@/context/AuthContext";
 const GOLD = "#D4A017";
 
 export default function AccountPage() {
-  const { user, logout, activatePremium, activateProTools } = useAuth();
+  const { user, logout } = useAuth();
   const [, navigate] = useLocation();
-  const [simMsg, setSimMsg] = useState("");
 
   if (!user) {
     navigate("/login");
@@ -127,27 +125,6 @@ export default function AccountPage() {
           ))}
         </div>
       )}
-
-      {/* Developer testing */}
-      <div className="bg-neutral-50 border border-dashed border-neutral-300 rounded-2xl p-4 mb-4">
-        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-2">Developer / Testing Mode</p>
-        <p className="text-xs text-neutral-500 mb-3">Simulate payments without real Stripe.</p>
-        <div className="flex gap-2 flex-wrap">
-          {!user.isPremium && (
-            <button onClick={() => { activatePremium(); setSimMsg("Subscription activated!"); }}
-              className="text-xs font-semibold px-3 py-1.5 bg-neutral-200 text-neutral-700 rounded-xl hover:bg-neutral-300 transition-colors">
-              Simulate Subscription
-            </button>
-          )}
-          {!user.hasProTools && (
-            <button onClick={() => { activateProTools(); setSimMsg("Pro Tools activated!"); }}
-              className="text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>
-              Simulate Pro Tools
-            </button>
-          )}
-        </div>
-        {simMsg && <p className="mt-2 text-xs text-neutral-600 font-medium">✓ {simMsg} Reload the page to see updated access.</p>}
-      </div>
 
       <button onClick={handleLogout} className="flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 transition-colors">
         <LogOut className="w-4 h-4" />
