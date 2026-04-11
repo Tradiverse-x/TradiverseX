@@ -662,10 +662,26 @@ router.post("/admin/grant", async (req, res) => {
     const key = targetEmail.toLowerCase().trim();
     const [existing] = await db.select().from(users).where(eq(users.email, key));
     if (!existing) { res.status(404).json({ error: "User not found." }); return; }
-    if (type === "premium" || type === "both") await db.update(users).set({ isPremium: true }).where(eq(users.email, key));
+    if (type === "premium" || type === "both") await db.update(users).set({ isPremium: true, premiumExpiresAt: null }).where(eq(users.email, key));
     if (type === "protools" || type === "both") await db.update(users).set({ hasProTools: true }).where(eq(users.email, key));
-    const [updated] = await db.select({ email: users.email, name: users.name, isPremium: users.isPremium, hasProTools: users.hasProTools }).from(users).where(eq(users.email, key));
-    res.json(updated);
+    const [updated] = await db.select({ email: users.email, name: users.name, isPremium: users.isPremium, hasProTools: users.hasProTools, premiumExpiresAt: users.premiumExpiresAt }).from(users).where(eq(users.email, key));
+    res.json({ ...updated, isPremium: updated.isPremium || (updated.premiumExpiresAt ? new Date(updated.premiumExpiresAt) > new Date() : false) });
+  } catch { res.status(500).json({ error: "Server error." }); }
+});
+
+// Grant a timed 24-hour premium trial
+router.post("/admin/grant-trial", async (req, res) => {
+  const { adminEmail, targetEmail } = req.body as { adminEmail: string; targetEmail: string };
+  if (!checkAdmin(adminEmail)) { res.status(403).json({ error: "Forbidden." }); return; }
+  if (!targetEmail) { res.status(400).json({ error: "targetEmail required." }); return; }
+  try {
+    const key = targetEmail.toLowerCase().trim();
+    const [existing] = await db.select().from(users).where(eq(users.email, key));
+    if (!existing) { res.status(404).json({ error: "User not found." }); return; }
+    const expiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await db.update(users).set({ premiumExpiresAt: expiry }).where(eq(users.email, key));
+    const [updated] = await db.select({ email: users.email, name: users.name, isPremium: users.isPremium, hasProTools: users.hasProTools, premiumExpiresAt: users.premiumExpiresAt }).from(users).where(eq(users.email, key));
+    res.json({ ...updated, isPremium: true, premiumExpiresAt: expiry });
   } catch { res.status(500).json({ error: "Server error." }); }
 });
 

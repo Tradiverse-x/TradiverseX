@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Search, Shield, Check, X, Sparkles, Wrench, Loader2, AlertCircle } from "lucide-react";
+import { Search, Shield, Check, X, Sparkles, Wrench, Loader2, AlertCircle, Clock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ interface UserRecord {
   name: string;
   isPremium: boolean;
   hasProTools: boolean;
+  premiumExpiresAt?: string | null;
 }
 
 const API = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -20,6 +21,19 @@ async function adminFetch(adminEmail: string, targetEmail: string, action: "gran
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ adminEmail, targetEmail, type }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error ?? "Request failed");
+  }
+  return res.json() as Promise<UserRecord>;
+}
+
+async function adminGrantTrial(adminEmail: string, targetEmail: string): Promise<UserRecord> {
+  const res = await fetch(`${API}/api/auth/admin/grant-trial`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ adminEmail, targetEmail }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -48,6 +62,17 @@ function StatusBadge({ active, label, icon: Icon }: { active: boolean; label: st
       {active ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
     </div>
   );
+}
+
+function formatExpiry(iso: string) {
+  const d = new Date(iso);
+  const now = new Date();
+  const diffMs = d.getTime() - now.getTime();
+  if (diffMs <= 0) return "Expired";
+  const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+  const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+  if (hrs > 0) return `${hrs}h ${mins}m remaining`;
+  return `${mins}m remaining`;
 }
 
 export default function AdminPage() {
@@ -101,6 +126,25 @@ export default function AdminPage() {
     }
   }
 
+  async function handleTrial() {
+    if (!found) return;
+    setLoading("trial");
+    setError("");
+    setSuccess("");
+    try {
+      const updated = await adminGrantTrial(user!.email, found.email);
+      setFound(updated);
+      setSuccess(`24-hour Premium trial granted to ${updated.email} — expires automatically.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Action failed");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  const hasTimedTrial = !!found?.premiumExpiresAt && !found?.isPremium;
+  const trialActive = hasTimedTrial && new Date(found!.premiumExpiresAt!) > new Date();
+
   return (
     <div className="max-w-xl mx-auto py-8">
       <div className="flex items-center gap-2 mb-1">
@@ -152,9 +196,15 @@ export default function AdminPage() {
           <div className="px-5 py-4 border-b border-neutral-100">
             <p className="font-bold text-neutral-900 text-sm">{found.name}</p>
             <p className="text-xs text-neutral-400 mt-0.5">{found.email}</p>
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex items-center gap-2 mt-3 flex-wrap">
               <StatusBadge active={found.isPremium} label="Premium" icon={Sparkles} />
               <StatusBadge active={found.hasProTools} label="Pro Tools" icon={Wrench} />
+              {trialActive && found.premiumExpiresAt && (
+                <div className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">
+                  <Clock className="w-3 h-3" />
+                  Trial: {formatExpiry(found.premiumExpiresAt)}
+                </div>
+              )}
             </div>
           </div>
 
@@ -162,9 +212,25 @@ export default function AdminPage() {
           <div className="px-5 py-4 space-y-3">
             <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-3">Actions</p>
 
+            {/* Promo trial */}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-neutral-600">Promo Trial</p>
+              <button
+                onClick={handleTrial}
+                disabled={!!loading}
+                className="flex items-center gap-1.5 text-xs font-bold bg-amber-500 text-white rounded-xl px-3 py-2 hover:bg-amber-600 disabled:opacity-50 transition-colors"
+              >
+                {loading === "trial" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Clock className="w-3 h-3" />}
+                Grant 24h Free Trial
+              </button>
+              <p className="text-[10px] text-neutral-400">Sets Premium access for exactly 24 hours. Cuts off automatically — no action needed.</p>
+            </div>
+
+            <div className="h-px bg-neutral-100" />
+
             {/* Grant section */}
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-neutral-600">Grant Access</p>
+              <p className="text-xs font-semibold text-neutral-600">Grant Permanent Access</p>
               <div className="flex flex-wrap gap-2">
                 {!found.isPremium && (
                   <button
