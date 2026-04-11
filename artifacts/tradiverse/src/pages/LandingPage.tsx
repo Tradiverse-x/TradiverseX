@@ -137,7 +137,19 @@ export default function LandingPage() {
   const { login, loginWithGoogle, quickLogin, user } = useAuth();
   const [, navigate] = useLocation();
   const [mode, setMode] = useState<Mode>(null);
-  const showDemo = new URLSearchParams(window.location.search).get("access") === DEMO_PARAM;
+  const params = new URLSearchParams(window.location.search);
+  const showDemo = params.get("access") === DEMO_PARAM;
+  const autoTo = params.get("to") ?? "/today";
+
+  // Auto-login when ?access=owner is in the URL
+  useEffect(() => {
+    if (showDemo && !user) {
+      quickLogin();
+      navigate(autoTo);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
