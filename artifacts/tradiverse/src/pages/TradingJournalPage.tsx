@@ -17,36 +17,71 @@ interface Trade {
   notes: string;
 }
 
-// ─── Session logic ────────────────────────────────────────────────────────────
+// ─── Session logic (CME Futures: 6 PM – 5 PM, maintenance 5–6 PM, closed Sat + Sun before 6 PM) ──
 interface SessionInfo {
   isActive: boolean;
   isPreMarket: boolean;
+  isMaintenance: boolean;
   sessionDate: string;
   timeLabel: string;
   nextOpenMs: number;
   closeTimeMs: number;
 }
 
+function localDateStr(d: Date) {
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 function getSession(): SessionInfo {
   const now = new Date();
+  const day = now.getDay(); // 0=Sun 1=Mon … 5=Fri 6=Sat
   const hours = now.getHours();
-  const minutes = now.getMinutes();
-  const seconds = now.getSeconds();
 
-  const isPreMarket = hours < 4;
-  const isActive = hours >= 4 && hours < 16;
+  // Maintenance break: 5:00 PM – 6:00 PM every day
+  const isMaintenance = hours === 17;
 
+  // Closed: all day Saturday, Sunday before 6 PM, Friday at/after 5 PM
+  const isWeekendClosed =
+    day === 6 ||
+    (day === 0 && hours < 18) ||
+    (day === 5 && hours >= 17);
+
+  const isActive = !isMaintenance && !isWeekendClosed;
+  const isPreMarket = false;
+
+  // Session date: evening start (>=18h) counts as the NEXT calendar day's session
   const sessionDate = new Date(now);
-  if (isPreMarket) sessionDate.setDate(sessionDate.getDate() - 1);
-  const sessionDateStr = sessionDate.toISOString().split("T")[0];
+  if (hours >= 18) sessionDate.setDate(sessionDate.getDate() + 1);
+  const sessionDateStr = localDateStr(sessionDate);
 
-  const closeMs = new Date(now);
-  closeMs.setHours(16, 0, 0, 0);
-  const closeTimeMs = closeMs.getTime() - now.getTime();
+  // Close time: 5 PM today (or tomorrow if we're in the evening session)
+  const closeTime = new Date(now);
+  if (hours >= 18) closeTime.setDate(closeTime.getDate() + 1);
+  closeTime.setHours(17, 0, 0, 0);
+  const closeTimeMs = closeTime.getTime() - now.getTime();
 
+  // Next open time
   const nextOpen = new Date(now);
-  if (hours >= 16) nextOpen.setDate(nextOpen.getDate() + 1);
-  nextOpen.setHours(4, 0, 0, 0);
+  if (isMaintenance) {
+    nextOpen.setHours(18, 0, 0, 0);
+  } else if (day === 5 && hours >= 17) {
+    // Friday close → Sunday 6 PM
+    nextOpen.setDate(nextOpen.getDate() + 2);
+    nextOpen.setHours(18, 0, 0, 0);
+  } else if (day === 6) {
+    // Saturday → Sunday 6 PM
+    nextOpen.setDate(nextOpen.getDate() + 1);
+    nextOpen.setHours(18, 0, 0, 0);
+  } else if (day === 0 && hours < 18) {
+    // Sunday before open → today 6 PM
+    nextOpen.setHours(18, 0, 0, 0);
+  } else {
+    nextOpen.setHours(18, 0, 0, 0);
+  }
   const nextOpenMs = nextOpen.getTime() - now.getTime();
 
   const formatHM = (ms: number) => {
@@ -57,9 +92,11 @@ function getSession(): SessionInfo {
 
   const timeLabel = isActive
     ? `Closes in ${formatHM(closeTimeMs)}`
+    : isMaintenance
+    ? `Reopens in ${formatHM(nextOpenMs)}`
     : `Opens in ${formatHM(nextOpenMs)}`;
 
-  return { isActive, isPreMarket, sessionDate: sessionDateStr, timeLabel, nextOpenMs, closeTimeMs };
+  return { isActive, isPreMarket, isMaintenance, sessionDate: sessionDateStr, timeLabel, nextOpenMs, closeTimeMs };
 }
 
 function formatDate(dateStr: string) {
@@ -99,7 +136,7 @@ const SAMPLE_TRADES: Trade[] = [
 
 // ─── Session banner ───────────────────────────────────────────────────────────
 function SessionBanner({ session }: { session: SessionInfo }) {
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setTick(n => n + 1), 60_000);
     return () => clearInterval(t);
@@ -115,10 +152,23 @@ function SessionBanner({ session }: { session: SessionInfo }) {
         </span>
         <div className="flex-1 flex items-center gap-2 flex-wrap">
           <span className="text-xs font-bold text-neutral-900">Session Active</span>
-          <span className="text-[10px] font-semibold px-2 py-0.5 bg-neutral-100 text-neutral-600 rounded-full">4:00 AM – 4:00 PM</span>
+          <span className="text-[10px] font-semibold px-2 py-0.5 bg-neutral-100 text-neutral-600 rounded-full">6:00 PM – 5:00 PM</span>
           <span className="text-[10px] text-neutral-400">{live.timeLabel}</span>
         </div>
         <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">{formatDate(live.sessionDate)}</span>
+      </div>
+    );
+  }
+
+  if (live.isMaintenance) {
+    return (
+      <div className="flex items-center gap-3 bg-neutral-900 rounded-xl px-4 py-2.5 mb-5 text-white">
+        <Clock className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" />
+        <div className="flex-1">
+          <span className="text-xs font-semibold">Maintenance Break</span>
+          <span className="text-[10px] text-neutral-500 ml-2">{live.timeLabel}</span>
+        </div>
+        <span className="text-[10px] font-medium px-2 py-0.5 bg-neutral-800 text-neutral-500 rounded-full">Reopens 6:00 PM</span>
       </div>
     );
   }
@@ -130,18 +180,19 @@ function SessionBanner({ session }: { session: SessionInfo }) {
         <span className="text-xs font-semibold">Market Closed</span>
         <span className="text-[10px] text-neutral-500 ml-2">{live.timeLabel}</span>
       </div>
-      <span className="text-[10px] font-medium px-2 py-0.5 bg-neutral-800 text-neutral-500 rounded-full">Next open 4:00 AM</span>
+      <span className="text-[10px] font-medium px-2 py-0.5 bg-neutral-800 text-neutral-500 rounded-full">Opens Sun 6:00 PM</span>
     </div>
   );
 }
 
 // ─── Journal content ──────────────────────────────────────────────────────────
-function JournalContent({ trades, onAdd, onDelete, session, isSample = false }: {
+function JournalContent({ trades, onAdd, onDelete, session, isSample = false, isOwner = false }: {
   trades: Trade[];
   onAdd: (t: Omit<Trade, "id">) => void;
   onDelete: (id: string) => void;
   session: SessionInfo;
   isSample?: boolean;
+  isOwner?: boolean;
 }) {
   const [showForm, setShowForm] = useState(false);
   const [viewAll, setViewAll] = useState(false);
@@ -198,7 +249,7 @@ function JournalContent({ trades, onAdd, onDelete, session, isSample = false }: 
 
       {/* Log Trade + View All */}
       <div className="flex items-center justify-between mb-4">
-        {session.isActive ? (
+        {(session.isActive || isOwner) ? (
           <button onClick={() => setShowForm(!showForm)} className="inline-flex items-center gap-2 text-sm font-bold px-4 py-2.5 bg-neutral-900 text-white rounded-xl hover:bg-neutral-700 transition-colors">
             <Plus className="w-4 h-4" />
             {showForm ? "Cancel" : "Log Trade"}
@@ -217,7 +268,7 @@ function JournalContent({ trades, onAdd, onDelete, session, isSample = false }: 
         )}
       </div>
 
-      {showForm && session.isActive && (
+      {showForm && (session.isActive || isOwner) && (
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5 mb-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-neutral-900">New Trade Entry</h3>
@@ -438,7 +489,7 @@ export default function TradingJournalPage() {
           <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#D4A017" }}>Pro Tools</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-1">Trading Journal</h1>
-        {!filterDate && <p className="text-neutral-500 text-sm">Session: 4:00 AM – 4:00 PM · Resets daily.</p>}
+        {!filterDate && <p className="text-neutral-500 text-sm">Futures: Sun 6:00 PM – Fri 5:00 PM · Daily break 5–6 PM.</p>}
       </div>
 
       <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium}>
@@ -451,6 +502,7 @@ export default function TradingJournalPage() {
             onDelete={handleDelete}
             session={session}
             isSample={!hasProTools}
+            isOwner={isDemo}
           />
         )}
       </ProToolsGate>
