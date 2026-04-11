@@ -287,10 +287,10 @@ export default function TodayPage() {
     setMission("focus");
   }
 
-  const missionsDone = [missions.learn, missions.focus, missions.task].filter(Boolean).length;
-
   // Follow Beginner Path order, not raw lessons array order
   const nextLesson = pathLessons.find(l => !completedLessons.includes(l.id)) ?? pathLessons[0];
+  const learnDone = completedLessons.includes(nextLesson?.id ?? "");
+  const missionsDone = [learnDone, missions.focus].filter(Boolean).length;
   const overallPct = lessons.length ? Math.round((completedLessons.length / lessons.length) * 100) : 0;
 
   // Auto-detect current level
@@ -475,11 +475,11 @@ export default function TodayPage() {
             <p className="text-base font-bold text-neutral-700">Today's Mission</p>
             <span className={cn(
               "text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors",
-              missionsDone === 3
+              missionsDone === 2
                 ? "text-green-700 bg-green-50 border border-green-200"
                 : "text-neutral-500 bg-neutral-100"
             )}>
-              {missionsDone === 3 ? "✓ Complete!" : `${missionsDone}/3 done`}
+              {missionsDone === 2 ? "✓ Complete!" : `${missionsDone}/2 done`}
             </span>
           </div>
 
@@ -488,24 +488,24 @@ export default function TodayPage() {
           <div
             className={cn(
               "mx-4 mb-1.5 rounded-xl border px-4 py-3.5 flex items-center gap-3 transition-colors",
-              missions.learn ? "bg-green-50 border-green-200" : "bg-white border-neutral-200"
+              learnDone ? "bg-green-50 border-green-200" : "bg-white border-neutral-200"
             )}
           >
             <div className={cn(
               "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
-              missions.learn ? "border-green-500 bg-green-500" : "border-neutral-300"
+              learnDone ? "border-green-500 bg-green-500" : "border-neutral-300"
             )}>
-              {missions.learn && <Check className="w-3 h-3 text-white" />}
+              {learnDone && <Check className="w-3 h-3 text-white" />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.learn ? "text-green-600" : "text-neutral-400")}>
+              <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", learnDone ? "text-green-600" : "text-neutral-400")}>
                 Learn · {nextLesson.duration}
               </p>
-              <p className={cn("text-[13px] font-bold leading-tight truncate", missions.learn ? "text-green-700 line-through opacity-60" : "text-neutral-900")}>
+              <p className={cn("text-[13px] font-bold leading-tight truncate", learnDone ? "text-green-700" : "text-neutral-900")}>
                 {nextLesson.title}
               </p>
             </div>
-            <BookOpen className={cn("w-4 h-4 flex-shrink-0", missions.learn ? "text-green-400" : "text-neutral-400")} />
+            <BookOpen className={cn("w-4 h-4 flex-shrink-0", learnDone ? "text-green-400" : "text-neutral-400")} />
           </div>
 
           {/* 2. Focus — interactive dropdown */}
@@ -546,34 +546,11 @@ export default function TodayPage() {
             )}
           </div>
 
-          {/* 3. Daily task */}
-          <div className="mx-4 mb-4">
-            <button
-              onClick={() => setMission("task")}
-              disabled={missions.task}
-              className={cn(
-                "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border text-left transition-colors",
-                missions.task ? "bg-green-50 border-green-200 cursor-default" : "bg-white border-neutral-200 hover:bg-neutral-50"
-              )}
-            >
-              <div className={cn(
-                "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
-                missions.task ? "border-green-500 bg-green-500" : "border-neutral-300"
-              )}>
-                {missions.task && <Check className="w-3 h-3 text-white" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.task ? "text-green-600" : "text-neutral-400")}>Task</p>
-                <p className={cn("text-[13px] font-semibold truncate", missions.task ? "text-green-700 opacity-70" : "text-neutral-800")}>{dailyTask}</p>
-              </div>
-              <Target className={cn("w-4 h-4 flex-shrink-0", missions.task ? "text-green-400" : "text-neutral-400")} />
-            </button>
-          </div>
 
           {/* Start Today button */}
           <div className="px-6 pb-6">
             <button
-              onClick={() => { setMission("learn"); navigate(`/lessons/${nextLesson.id}`); }}
+              onClick={() => { navigate(`/lessons/${nextLesson.id}`); }}
               className="group flex items-center justify-center gap-2 w-full text-[15px] font-bold rounded-xl px-6 py-3.5 transition-all duration-200"
               style={{
                 background: "linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%)",
@@ -583,7 +560,7 @@ export default function TodayPage() {
               onMouseEnter={e => (e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.32)")}
               onMouseLeave={e => (e.currentTarget.style.boxShadow = "0 2px 12px rgba(0,0,0,0.18)")}
             >
-              {missions.learn ? "Continue Lesson" : "Start Today"}
+              {learnDone ? "Continue Lesson" : "Start Today"}
               <ChevronRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
           </div>
