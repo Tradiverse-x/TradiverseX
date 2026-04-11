@@ -41,12 +41,15 @@ function saveLabState(s: LabState) {
 // ── Random candle engine ──────────────────────────────────────────────────────
 // ES realistic: 1m candle body ~0.5-2pts, full range ~1-4pts
 function makeCandle(prevClose: number, trendBias: number, ts: number): Candle {
-  const vol = prevClose * 0.00035;              // ~1.75pts max body noise on 5000
-  const drift = trendBias * prevClose * 0.00008; // gentle trend drift
+  // Randomise per-candle regime: 50% quiet, 35% normal, 15% hot
+  const r = Math.random();
+  const volBase = r < 0.50 ? 0.00012 : r < 0.85 ? 0.00022 : 0.00042;
+  const vol = prevClose * volBase;              // quiet≈0.6pt, normal≈1.1pt, hot≈2.1pt
+  const drift = trendBias * prevClose * 0.000025; // gentle drift
   const body = (Math.random() - 0.48) * vol + drift;
   const open = roundToTick(prevClose);
   const close = roundToTick(open + body);
-  const wickMult = 0.2 + Math.random() * 0.5;   // smaller wicks
+  const wickMult = 0.15 + Math.random() * 0.35;
   const highWick = Math.random() * vol * wickMult;
   const lowWick = Math.random() * vol * wickMult;
   return {
@@ -118,6 +121,9 @@ export default function SimulatorPage() {
   const trendLifeRef = useRef(0);
   const tickCountRef = useRef(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Market regime: quiet = battle/freeze, normal = steady drift, hot = momentum
+  const regimeRef = useRef<"quiet" | "normal" | "hot">("normal");
+  const regimeLifeRef = useRef(0);
 
   // Load persisted state
   const _saved = loadLabState();
@@ -225,17 +231,42 @@ export default function SimulatorPage() {
       tickCountRef.current += 1;
       const prev = liveRef.current!;
 
+      // ── Market regime transitions ────────────────────────────────────────
+      regimeLifeRef.current -= 1;
+      if (regimeLifeRef.current <= 0) {
+        const r = Math.random();
+        if (r < 0.50) {
+          regimeRef.current = "quiet";     // 50%: consolidation / battle zone
+          regimeLifeRef.current = Math.floor(Math.random() * 18 + 8);
+        } else if (r < 0.85) {
+          regimeRef.current = "normal";    // 35%: slow directional drift
+          regimeLifeRef.current = Math.floor(Math.random() * 12 + 5);
+        } else {
+          regimeRef.current = "hot";       // 15%: momentum push
+          regimeLifeRef.current = Math.floor(Math.random() * 6 + 3);
+        }
+      }
+
       // Update trend occasionally
       trendLifeRef.current -= 1;
       if (trendLifeRef.current <= 0) {
-        trendRef.current = (Math.random() - 0.5) * 2;
-        trendLifeRef.current = Math.floor(Math.random() * 10 + 5);
+        trendRef.current = (Math.random() - 0.5) * 1.2;
+        trendLifeRef.current = Math.floor(Math.random() * 15 + 8);
       }
 
-      // Generate new tick
-      const vol = prev.close * 0.0004;
-      const drift = trendRef.current * prev.close * 0.00008;
-      const tick = (Math.random() - 0.48) * vol + drift;
+      // ── Per-regime volatility ────────────────────────────────────────────
+      // ES realistic: quiet ≈ 0-1 tick, normal ≈ 1-2 ticks, hot ≈ 2-4 ticks
+      const volMap = { quiet: 0.000022, normal: 0.000075, hot: 0.00018 };
+      const driftMap = { quiet: 0.000005, normal: 0.000018, hot: 0.000045 };
+      const vol = prev.close * volMap[regimeRef.current];
+      const drift = trendRef.current * prev.close * driftMap[regimeRef.current];
+
+      // In quiet regime: occasionally produce a flat tick (no movement)
+      let tick = (Math.random() - 0.49) * vol + drift;
+      if (regimeRef.current === "quiet" && Math.random() < 0.35) {
+        tick = 0; // price freeze tick — the bid/ask battle
+      }
+
       const newClose = roundToTick(prev.close + tick);
 
       const updated: Candle = {
@@ -269,7 +300,7 @@ export default function SimulatorPage() {
         const nextTime = updated.time + tfSecs;
         liveRef.current = { time: nextTime, open: newClose, high: newClose, low: newClose, close: newClose };
       }
-    }, 800);
+    }, 1200);
 
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
