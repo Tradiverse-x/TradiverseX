@@ -319,12 +319,14 @@ function BreathingGuide({
   accent,
   onComplete,
   onStart,
+  onStop,
   startBtnRef,
 }: {
   cycle: typeof ROOMS["zone"]["breathCycle"];
   accent: string;
   onComplete?: () => void;
   onStart?: () => void;
+  onStop?: () => void;
   startBtnRef?: React.RefObject<HTMLButtonElement | null>;
 }) {
   const totalDuration = cycle.reduce((s, c) => s + c.duration, 0);
@@ -439,6 +441,7 @@ function BreathingGuide({
             const next = !running;
             setRunning(next);
             if (next) onStart?.();
+            else onStop?.();
           }}
           className="px-6 py-2.5 rounded-full text-sm font-bold transition-all"
           style={running
@@ -486,37 +489,37 @@ function getMaleVoice(): SpeechSynthesisVoice | null {
 const TOUR_STEPS = {
   zone: [
     {
-      title: "Sound is on",
-      body: "Brown noise is already playing — a steady sound proven to reduce distractions and quiet mental chatter. You can turn it off anytime.",
+      title: "Press Start — everything begins at once",
+      body: "One tap starts it all: brown noise to block distraction, box breathing to lock you in, and voice affirmations. All three run together for 30 seconds.",
     },
     {
-      title: "Box Breathing — the Navy SEAL method",
-      body: "4 seconds in, hold 4, out 4, hold 4. Navy SEALs and special forces use this exact pattern before high-pressure decisions. Press Start.",
+      title: "Brown noise",
+      body: "A steady low-frequency sound shown to reduce mental chatter and sharpen focus. It plays during your session — you can toggle it off here if you prefer silence.",
     },
     {
       title: "Voice affirmations",
-      body: "Enable Voice to hear trading affirmations read aloud while you breathe. Both run for 30 seconds automatically.",
+      body: "A calm voice reads trading mindset cues while you breathe. You can also toggle this on or off independently here.",
     },
   ],
   recovery: [
     {
-      title: "Singing bowls are on",
-      body: "Resonant tones already playing to shift your nervous system out of fight-or-flight mode. Turn them off anytime.",
+      title: "Press Start — everything begins at once",
+      body: "One tap starts it all: singing bowls to calm your nervous system, 4-7-8 breathing to reset stress, and recovery affirmations. All three for 30 seconds.",
     },
     {
-      title: "4-7-8 Breathing",
-      body: "Inhale 4s, hold 7s, exhale 8s. The extended exhale activates your body's natural calm response — used by therapists for trauma reset. Press Start.",
+      title: "Singing bowls",
+      body: "Resonant tones that shift your nervous system from fight-or-flight to rest. Plays during your session — toggle off here if you want quiet.",
     },
     {
-      title: "Recovery affirmations",
-      body: "Turn on Voice to hear short, grounding reminders while you breathe. Runs automatically for 30 seconds.",
+      title: "Voice affirmations",
+      body: "A calm voice reads grounding recovery cues while you breathe. Toggle on or off independently here.",
     },
   ],
 } as const;
 
 function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) {
   const room = ROOMS[roomId];
-  const [soundOn, setSoundOn] = useState(true);   // starts on
+  const [soundOn, setSoundOn] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
   const [quotesActive, setQuotesActive] = useState(false);
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * room.quotes.length));
@@ -531,25 +534,14 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
   const startBtnRef = useRef<HTMLButtonElement>(null);
   const voiceBtnRef = useRef<HTMLButtonElement>(null);
 
-  const tourRefs = [soundBtnRef, startBtnRef, voiceBtnRef] as React.RefObject<HTMLElement | null>[];
+  const tourRefs = [startBtnRef, soundBtnRef, voiceBtnRef] as React.RefObject<HTMLElement | null>[];
   const tourSteps = TOUR_STEPS[roomId];
 
-  // Auto-start sound on room entry
+  // Cleanup on unmount only
   useEffect(() => {
-    const ctx = new AudioContext();
-    audioCtxRef.current = ctx;
-    const source = roomId === "zone" ? createBrownNoise(ctx) : createYogaAmbience(ctx);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
-    source.connect(gain);
-    gain.connect(ctx.destination);
-    gainRef.current = gain;
     return () => {
-      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
-      setTimeout(() => ctx.close(), 500);
+      if (audioCtxRef.current) audioCtxRef.current.close();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Session timer
@@ -667,19 +659,50 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
     });
   }, [roomId]);
 
-  // handleBreathStart — called when the Start Breathing button is pressed
-  const handleBreathStart = useCallback(() => {
-    if (!voiceOn) {
-      setVoiceOn(true);
-      setQuotesActive(true);
-      if (quoteAutoStopRef.current) clearTimeout(quoteAutoStopRef.current);
-      quoteAutoStopRef.current = setTimeout(() => {
-        window.speechSynthesis?.cancel();
-        setVoiceOn(false);
-        setQuotesActive(false);
-      }, 30000);
+  // startSession — starts sound, voice, and quotes all at once
+  const startSession = useCallback(() => {
+    // Start sound
+    if (!audioCtxRef.current) {
+      const ctx = new AudioContext();
+      audioCtxRef.current = ctx;
+      const source = roomId === "zone" ? createBrownNoise(ctx) : createYogaAmbience(ctx);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      gainRef.current = gain;
+      setSoundOn(true);
     }
-  }, [voiceOn]);
+    // Start voice + quotes
+    setVoiceOn(true);
+    setQuotesActive(true);
+    if (quoteAutoStopRef.current) clearTimeout(quoteAutoStopRef.current);
+    quoteAutoStopRef.current = setTimeout(() => {
+      window.speechSynthesis?.cancel();
+      setVoiceOn(false);
+      setQuotesActive(false);
+    }, 30000);
+  }, [roomId]);
+
+  // stopSession — stops sound and voice together
+  const stopSession = useCallback(() => {
+    // Stop sound
+    const ctx = audioCtxRef.current;
+    const gain = gainRef.current;
+    if (ctx && gain) {
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+      setTimeout(() => ctx.close(), 1200);
+    }
+    audioCtxRef.current = null;
+    gainRef.current = null;
+    setSoundOn(false);
+    // Stop voice
+    if (quoteAutoStopRef.current) clearTimeout(quoteAutoStopRef.current);
+    window.speechSynthesis?.cancel();
+    setVoiceOn(false);
+    setQuotesActive(false);
+  }, []);
 
   const accent = room.accent;
 
@@ -730,7 +753,9 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
             cycle={room.breathCycle}
             accent={accent}
             startBtnRef={startBtnRef}
-            onStart={handleBreathStart}
+            onStart={startSession}
+            onStop={stopSession}
+            onComplete={stopSession}
           />
           <div className="flex gap-3 mt-1">
             {room.breathCycle.map((c, i) => (
