@@ -606,10 +606,10 @@ router.post("/referral/redeem", async (req, res) => {
     // Mark new user's referredBy
     await db.update(users).set({ referredBy: code }).where(eq(users.email, key));
 
-    // If this is the 3rd referral, grant exactly 3 days of premium (no stacking)
+    // If this is the 3rd referral, grant exactly 24 hours of premium (no stacking)
     if (currentCount + 1 >= 3) {
       const now = new Date();
-      const newExpiry = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+      const newExpiry = new Date(now.getTime() + 24 * 60 * 60 * 1000);
       await db.update(users).set({ premiumExpiresAt: newExpiry }).where(eq(users.email, referrer.email));
     }
 
