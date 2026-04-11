@@ -246,14 +246,9 @@ export default function TodayPage() {
     setEodOpen(false);
   }
 
-  // First-time user: send to Beginner Path, then mark as visited
+  // Show the app tour once on desktop only (sidebar is hidden on mobile)
   useEffect(() => {
-    if (!localStorage.getItem(VISITED_KEY)) {
-      localStorage.setItem(VISITED_KEY, "1");
-      navigate("/start-here");
-      return;
-    }
-    // Show the app tour once on desktop only (sidebar is hidden on mobile)
+    localStorage.setItem(VISITED_KEY, "1"); // mark visited so reset=1 stays on Today
     const t = setTimeout(() => {
       if (shouldShowTour() && window.innerWidth >= 768) setShowTour(true);
     }, 400);
