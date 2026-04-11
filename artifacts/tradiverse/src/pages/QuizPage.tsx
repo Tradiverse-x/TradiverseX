@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { ArrowLeft, CheckCircle2, XCircle, ChevronRight, Trophy, RotateCcw, ArrowRight } from "lucide-react";
 import { lessons } from "@/data/lessons";
 import { quizzes } from "@/data/quizzes";
+import { startHerePath } from "@/data/startHerePath";
 import type { QuizQuestion } from "@/data/lessons";
 import { cn } from "@/lib/utils";
 import { useProgress } from "@/context/ProgressContext";
@@ -244,8 +245,13 @@ function QuizEngine({ title, questions, backHref, nextLessonId, lessonId, quizId
 export function LessonQuizPage() {
   const params = useParams<{ id: string }>();
   const lesson = lessons.find((l) => l.id === params.id);
-  const lessonIndex = lessons.findIndex((l) => l.id === params.id);
-  const nextLesson = lessons[lessonIndex + 1];
+
+  // Build flat ordered lesson list from the beginner path
+  const pathLessonIds = startHerePath.flatMap(s => s.lessonIds);
+  const pathIndex = pathLessonIds.indexOf(params.id ?? "");
+  const nextLessonInPath = pathIndex !== -1
+    ? lessons.find(l => l.id === pathLessonIds[pathIndex + 1])
+    : undefined;
 
   if (!lesson) {
     return (
@@ -273,7 +279,7 @@ export function LessonQuizPage() {
         questions={lesson.questions}
         onFinish={() => {}}
         backHref="/"
-        nextLessonId={nextLesson?.id}
+        nextLessonId={nextLessonInPath?.id}
         lessonId={lesson.id}
       />
     </div>
