@@ -381,12 +381,14 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
   const room = ROOMS[roomId];
   const [soundOn, setSoundOn] = useState(false);
   const [voiceOn, setVoiceOn] = useState(false);
+  const [quotesActive, setQuotesActive] = useState(false);
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * room.quotes.length));
   const [elapsed, setElapsed] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
+  const quoteAutoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Timer
+  // Session timer
   useEffect(() => {
     const id = setInterval(() => setElapsed(s => s + 1), 1000);
     return () => clearInterval(id);
@@ -394,13 +396,14 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
 
   const formatTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-  // Rotate quote every 5s
+  // Rotate quote every 5s — only while quotesActive
   useEffect(() => {
+    if (!quotesActive) return;
     const id = setInterval(() => {
       setQuoteIndex(i => (i + 1) % room.quotes.length);
     }, 5000);
     return () => clearInterval(id);
-  }, [room.quotes.length]);
+  }, [quotesActive, room.quotes.length]);
 
   // Voice: speak only from the effect (never call directly) to prevent double-speak
   const voiceOnRef = useRef(false);
@@ -441,12 +444,34 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
   }, [quoteIndex, voiceOn]);
 
   const toggleVoice = useCallback(() => {
-    setVoiceOn(v => !v);
+    setVoiceOn(v => {
+      const next = !v;
+      if (next) {
+        // Start quote rotation
+        setQuotesActive(true);
+        // Auto-stop both voice + quotes after 30 seconds
+        if (quoteAutoStopRef.current) clearTimeout(quoteAutoStopRef.current);
+        quoteAutoStopRef.current = setTimeout(() => {
+          window.speechSynthesis?.cancel();
+          setVoiceOn(false);
+          setQuotesActive(false);
+        }, 30000);
+      } else {
+        // Manual off — cancel timer too
+        if (quoteAutoStopRef.current) clearTimeout(quoteAutoStopRef.current);
+        setQuotesActive(false);
+        window.speechSynthesis?.cancel();
+      }
+      return next;
+    });
   }, []);
 
-  // Stop speech on unmount
+  // Stop speech and timers on unmount
   useEffect(() => {
-    return () => { window.speechSynthesis?.cancel(); };
+    return () => {
+      window.speechSynthesis?.cancel();
+      if (quoteAutoStopRef.current) clearTimeout(quoteAutoStopRef.current);
+    };
   }, []);
 
   const toggleSound = useCallback(() => {
