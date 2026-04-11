@@ -66,7 +66,8 @@ type RoomId = keyof typeof ROOMS;
 // ─── Audio engine ──────────────────────────────────────────────────────────────
 
 function createBrownNoise(ctx: AudioContext): AudioNode {
-  const bufferSize = 2 * ctx.sampleRate;
+  // 10-second buffer — long enough to sound seamless, restarts on end
+  const bufferSize = 10 * ctx.sampleRate;
   const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   let lastOut = 0;
@@ -76,14 +77,21 @@ function createBrownNoise(ctx: AudioContext): AudioNode {
     lastOut = data[i];
     data[i] *= 3.5;
   }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  source.loop = true;
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
   filter.frequency.value = 400;
-  source.connect(filter);
-  source.start();
+
+  // Restart pattern — AudioBufferSourceNode can only play once, so recreate on each end
+  function startSource() {
+    if (ctx.state === "closed") return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(filter);
+    source.start();
+    source.onended = () => startSource();
+  }
+
+  startSource();
   return filter;
 }
 
@@ -393,6 +401,9 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
               </div>
             ))}
           </div>
+          <p className="text-[11px] text-neutral-600 text-center mt-1">
+            Aim for at least <span style={{ color: accent }} className="font-semibold">30 seconds</span> — 3 to 4 full cycles
+          </p>
         </div>
 
         {/* Divider */}
