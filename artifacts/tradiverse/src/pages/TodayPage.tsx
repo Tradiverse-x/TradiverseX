@@ -457,7 +457,7 @@ export default function TodayPage() {
               {greetEmoji()} {greetWord(user?.name)}
             </p>
             <p className="text-[13px] text-neutral-500 leading-snug">
-              {getMotivationalMsg(streak, stats.totalTrades, completedLessons.length)}
+              {getMotivationalMsg(user?.isPremium ? streak : 0, stats.totalTrades, completedLessons.length)}
             </p>
           </div>
 
@@ -616,7 +616,7 @@ export default function TodayPage() {
           {/* Streak */}
           <div className="flex items-center gap-2 mb-3">
             <span className="text-lg">🔥</span>
-            <span className="text-[13px] font-bold text-neutral-800">{completedLessons.length > 0 ? streak : 0} Days</span>
+            <span className="text-[13px] font-bold text-neutral-800">{user?.isPremium && completedLessons.length > 0 ? streak : 0} Days</span>
           </div>
 
           {/* P&L + Win Rate side by side */}
