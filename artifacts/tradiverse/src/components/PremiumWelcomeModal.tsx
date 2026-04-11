@@ -6,6 +6,7 @@ const PERKS = [
   "All quizzes & knowledge tests available",
   "Guided Beginner Path — step-by-step",
   "Full trading glossary access",
+  "Trading Journal — log & review every trade",
 ];
 
 interface Props {

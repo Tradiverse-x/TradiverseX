@@ -1,4 +1,4 @@
-import { X, Zap, BookMarked, CalendarDays, BarChart2, Target, Lock, CreditCard } from "lucide-react";
+import { X, Zap, CalendarDays, BarChart2, Target, Lock, CreditCard } from "lucide-react";
 import { STRIPE_LINKS } from "@/lib/stripeLinks";
 import { useEffect } from "react";
 
@@ -6,7 +6,6 @@ const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
 
 const items = [
-  { icon: BookMarked, label: "Trading Journal — log every trade" },
   { icon: CalendarDays, label: "Trading Calendar — P&L by day" },
   { icon: BarChart2, label: "Analytics Dashboard — win rate & more" },
   { icon: Target, label: "Pass Your Combine — all 12 modules" },
@@ -62,7 +61,7 @@ export default function ProToolsModal({ isOpen, onClose }: Props) {
 
           <h2 className="text-xl font-extrabold text-white mb-1">Unlock Tradiverse.X Pro Tools</h2>
           <p className="text-sm text-neutral-500 mb-5 leading-relaxed">
-            Access your trading journal, analytics, calendar, and combine system.
+            Calendar, analytics, and combine program — one payment, yours forever.
           </p>
 
           {/* Feature list */}

@@ -16,7 +16,6 @@ const navItems = [
 ];
 
 const toolItems = [
-  { href: "/journal", label: "Trading Journal", icon: BookMarked },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/analytics", label: "Analytics", icon: BarChart2 },
   { href: "/simulator", label: "Simulator", icon: Activity },
@@ -74,6 +73,20 @@ export default function Layout({ children }: LayoutProps) {
             </Link>
           );
         })}
+        {/* Trading Journal — Premium */}
+        {(() => {
+          const isActive = location === "/journal" || location.startsWith("/journal");
+          const isPremium = user?.isPremium ?? false;
+          return (
+            <Link href="/journal" onClick={onLinkClick} data-tour="tour-journal"
+              className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
+              <BookMarked className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
+              <span>Trading Journal</span>
+              {!isPremium && !isActive && <Lock className="w-3 h-3 ml-auto text-neutral-300" />}
+              {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
+            </Link>
+          );
+        })()}
       </div>
 
       {/* Pro Tools */}

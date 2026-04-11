@@ -20,10 +20,10 @@ Tradiverse.X (tradiversehq.com) is a futures trading education platform covering
 - 18 quizzes — one matched to every lesson (from basic chart reading to Smart Money Concepts)
 - Full Glossary of trading terms
 - Beginner Path (structured step-by-step learning journey)
+- Trading Journal: log daily trades, track P&L, session stats, win rate — follows CME futures hours (6 PM – 5 PM, Mon–Fri)
 - Lessons cover: candlesticks, support/resistance, RSI, MACD, moving averages, volume, trendlines, Fibonacci, market structure, risk management, Smart Money Concepts, order blocks, liquidity, and more
 
 ━━━ PRO TOOLS — $49.99 one-time (or $39.99 when bundled with Premium) ━━━
-- Trading Journal: log daily trades, track P&L, session stats, win rate — follows CME futures hours (6 PM – 5 PM, Mon–Fri)
 - Trading Calendar: visualize P&L patterns by day, week, and month
 - Analytics Dashboard: performance metrics and charts
 - Pass Your Combine: dedicated step-by-step course for passing prop firm evaluations

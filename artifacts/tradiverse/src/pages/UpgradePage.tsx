@@ -10,7 +10,7 @@ const benefits = [
   "RSI, MACD, Bollinger Bands, Fibonacci & more",
   "Guided Start Here learning path",
   "Full glossary — including futures terms",
-  "Premium curated resources & guides",
+  "Trading Journal — log & review every trade",
 ];
 
 const freeBenefits = [
@@ -48,7 +48,7 @@ export default function UpgradePage() {
               </div>
               <h3 className="text-[15px] font-extrabold text-white mb-1">Add Pro Tools for $39.99 one-time</h3>
               <p className="text-[12px] text-neutral-400 mb-4 leading-relaxed">
-                Journal, Calendar, Analytics, and the full Combine program.
+                Calendar, Analytics, and the full Combine program.
               </p>
               <a
                 href={STRIPE_LINKS.proBundle}

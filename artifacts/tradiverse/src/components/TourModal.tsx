@@ -38,7 +38,7 @@ const STEPS = [
   {
     target: "tour-protools",
     title: "Pro Tools",
-    desc: "Trading Journal, Calendar, and Analytics Dashboard. Log every trade, track your patterns, and review performance data. One-time unlock.",
+    desc: "Trading Calendar, Analytics Dashboard, and Pass Your Combine. Visualize your P&L, track performance metrics, and work through combine prep. One-time unlock.",
   },
   {
     target: "tour-mission",

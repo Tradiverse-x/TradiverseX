@@ -6,7 +6,7 @@ const FEATURES = [
   "Full lesson library — all 18 lessons",
   "All quizzes unlocked",
   "Structured beginner → advanced path",
-  "Continuous new content",
+  "Trading Journal — log every trade",
 ];
 
 interface PremiumUpgradeModalProps {

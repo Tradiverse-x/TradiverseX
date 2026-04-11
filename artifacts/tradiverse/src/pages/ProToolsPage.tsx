@@ -1,4 +1,4 @@
-import { CheckCircle2, Sparkles, Zap, BookOpen, BarChart2, CalendarDays, Target, ArrowRight, Lock, CreditCard } from "lucide-react";
+import { CheckCircle2, Sparkles, Zap, BarChart2, CalendarDays, Target, ArrowRight, Lock, CreditCard } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 
@@ -8,7 +8,6 @@ const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
 
 const features = [
-  { icon: BookOpen, title: "Trading Journal", desc: "Log every trade with price, direction, contracts, and notes. Build accountability and review your edge." },
   { icon: CalendarDays, title: "Trading Calendar", desc: "Visualize P&L by day with a color-coded monthly view. Spot your best and worst days instantly." },
   { icon: BarChart2, title: "Analytics Dashboard", desc: "Win rate, profit factor, avg win/loss, instrument breakdown — everything you need to improve." },
   { icon: Target, title: "Pass Your Combine", desc: "Full access to all 12 combine program lessons with quizzes, visuals, and certification-style progression." },
@@ -24,10 +23,10 @@ export default function ProToolsPage() {
           <Sparkles className="w-8 h-8" style={{ color: GOLD }} />
         </div>
         <h1 className="text-2xl font-bold text-neutral-900 mb-2">Pro Tools Active</h1>
-        <p className="text-neutral-500 text-sm mb-6">You have full access to the journal, calendar, analytics, and combine program.</p>
+        <p className="text-neutral-500 text-sm mb-6">You have full access to the calendar, analytics, and combine program.</p>
         <div className="flex flex-col gap-3">
-          <Link href="/journal" className="flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
-            Open Trading Journal <ArrowRight className="w-4 h-4" />
+          <Link href="/calendar" className="flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
+            Open Trading Calendar <ArrowRight className="w-4 h-4" />
           </Link>
           <Link href="/programs/combine" className="flex items-center justify-center gap-2 border border-neutral-200 text-neutral-700 font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-50 transition-colors">
             Pass Your Combine <ArrowRight className="w-4 h-4" />
@@ -94,7 +93,7 @@ export default function ProToolsPage() {
         </div>
 
         <div className="space-y-2.5 mb-7">
-          {["Trading Journal — log every trade", "Trading Calendar — visualize P&L by day", "Analytics Dashboard — win rate, profit factor & more", "Pass Your Combine — all 12 modules unlocked", "All future Pro Tools features included"].map(b => (
+          {["Trading Calendar — visualize P&L by day", "Analytics Dashboard — win rate, profit factor & more", "Pass Your Combine — all 12 modules unlocked", "All future Pro Tools features included"].map(b => (
             <div key={b} className="flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: GOLD }} />
               <span className="text-sm text-neutral-300">{b}</span>

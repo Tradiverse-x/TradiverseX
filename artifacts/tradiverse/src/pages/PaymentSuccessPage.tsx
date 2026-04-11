@@ -10,10 +10,10 @@ const PREMIUM_PERKS = [
   "All quizzes & knowledge tests available",
   "Guided Beginner Path — step-by-step",
   "Full trading glossary access",
+  "Trading Journal — log & review every trade",
 ];
 
 const PRO_PERKS = [
-  "Trading Journal — log & review every trade",
   "Trading Calendar — visualize P&L by day",
   "Analytics Dashboard — win rate, profit factor & more",
   "Pass Your Combine — all 12 modules unlocked",

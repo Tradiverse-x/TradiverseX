@@ -5,7 +5,6 @@ const GOLD = "#D4A017";
 const GOLD_LIGHT = "#F0C040";
 
 const FEATURES = [
-  "Trading Journal — log and review every trade",
   "Trading Calendar — visualize P&L by day",
   "Analytics Dashboard — win rate, profit factor & more",
   "Pass Your Combine — all 12 modules unlocked",

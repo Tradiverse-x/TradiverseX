@@ -1,4 +1,4 @@
-import { Zap, Sparkles } from "lucide-react";
+import { Zap, Sparkles, Crown } from "lucide-react";
 import type { ReactNode } from "react";
 import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
@@ -10,12 +10,14 @@ interface ProToolsGateProps {
   enabled: boolean;
   isPremium?: boolean;
   featureName?: string;
+  gateType?: "protools" | "premium";
 }
 
-export default function ProToolsGate({ children, enabled, isPremium = false }: ProToolsGateProps) {
+export default function ProToolsGate({ children, enabled, isPremium = false, gateType = "protools" }: ProToolsGateProps) {
   if (enabled) return <>{children}</>;
 
-  const isBundleOffer = isPremium;
+  const isPremiumGate = gateType === "premium";
+  const isBundleOffer = !isPremiumGate && isPremium;
 
   return (
     <div className="relative">
@@ -32,27 +34,37 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
         <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
 
         <div className="flex items-center gap-3 px-4 py-3">
-          {/* Gold icon */}
+          {/* Icon */}
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
             style={{ background: "rgba(212,160,23,0.15)", border: `1px solid rgba(212,160,23,0.35)` }}
           >
-            {isBundleOffer
-              ? <Sparkles className="w-3.5 h-3.5" style={{ color: GOLD }} />
-              : <Zap className="w-3.5 h-3.5" style={{ color: GOLD }} />}
+            {isPremiumGate
+              ? <Crown className="w-3.5 h-3.5" style={{ color: GOLD }} />
+              : isBundleOffer
+                ? <Sparkles className="w-3.5 h-3.5" style={{ color: GOLD }} />
+                : <Zap className="w-3.5 h-3.5" style={{ color: GOLD }} />}
           </div>
 
           <div className="flex-1 min-w-0">
             <p className="text-white font-bold text-sm leading-tight">
-              {isBundleOffer ? "Unlock Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}
+              {isPremiumGate
+                ? "Unlock Premium — $29.99/month"
+                : isBundleOffer
+                  ? "Unlock Pro Tools — $39.99"
+                  : "Unlock Pro Tools — $49.99"}
             </p>
             <p className="text-neutral-500 text-[11px] mt-0.5">
-              {isBundleOffer ? "Member rate · One-time · Lifetime access" : "One-time · Lifetime access · No subscription"}
+              {isPremiumGate
+                ? "All lessons, quizzes & Trading Journal included"
+                : isBundleOffer
+                  ? "Member rate · One-time · Lifetime access"
+                  : "One-time · Lifetime access · No subscription"}
             </p>
           </div>
 
           <a
-            href={isBundleOffer ? STRIPE_LINKS.proBundle : STRIPE_LINKS.proFull}
+            href={isPremiumGate ? STRIPE_LINKS.premium : isBundleOffer ? STRIPE_LINKS.proBundle : STRIPE_LINKS.proFull}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-shrink-0 font-bold text-sm rounded-xl px-4 py-2.5 transition-all whitespace-nowrap"

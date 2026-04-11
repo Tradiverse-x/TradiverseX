@@ -114,9 +114,9 @@ export default function AccountPage() {
             )}
           </div>
           {user.hasProTools ? (
-            <p className="text-[10px] mt-1.5" style={{ color: "#aaa" }}>Journal · Calendar · Analytics · Combine Program</p>
+            <p className="text-[10px] mt-1.5" style={{ color: "#aaa" }}>Calendar · Analytics · Combine Program</p>
           ) : (
-            <p className="text-[10px] text-neutral-400 mt-1.5">Journal, calendar, analytics & combine — $49.99 one-time</p>
+            <p className="text-[10px] text-neutral-400 mt-1.5">Calendar, analytics & combine — $49.99 one-time</p>
           )}
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function AccountPage() {
             <Sparkles className="w-5 h-5 text-neutral-300" />
             <p className="font-bold">Subscription includes</p>
           </div>
-          {["All 18 lessons with visual charts", "All quizzes available", "Guided Start Here path", "Full glossary access"].map((item) => (
+          {["All 18 lessons with visual charts", "All quizzes available", "Guided Start Here path", "Full glossary access", "Trading Journal — log every trade"].map((item) => (
             <div key={item} className="flex items-center gap-2 py-0.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" />
               <span className="text-xs text-neutral-300">{item}</span>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, TrendingUp, TrendingDown, BookOpen, Zap, Clock, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, TrendingUp, TrendingDown, BookOpen, Sparkles, Clock, ChevronDown, ChevronUp, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Link, useSearch } from "wouter";
 import ProToolsGate from "@/components/ProToolsGate";
@@ -460,15 +460,15 @@ export default function TradingJournalPage() {
   const filterDate = new URLSearchParams(search).get("date") ?? null;
   const [trades, setTrades] = useState<Trade[]>([]);
   const [session] = useState<SessionInfo>(getSession);
-  const hasProTools = user?.hasProTools ?? false;
+  const isPremium = user?.isPremium ?? false;
 
   const isDemo = user?.email === "demo@tradiverse.x";
 
   useEffect(() => {
-    if (user && hasProTools && !isDemo) {
+    if (user && isPremium && !isDemo) {
       fetchTrades(user.email).then(setTrades);
     }
-  }, [user?.email, hasProTools]);
+  }, [user?.email, isPremium]);
 
   const handleAdd = async (t: Omit<Trade, "id">) => {
     const trade = { ...t, id: crypto.randomUUID() };
@@ -485,23 +485,23 @@ export default function TradingJournalPage() {
     <div>
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-2">
-          <Zap className="w-4 h-4" style={{ color: "#D4A017" }} />
-          <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#D4A017" }}>Pro Tools</span>
+          <Sparkles className="w-4 h-4" style={{ color: "#D4A017" }} />
+          <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "#D4A017" }}>Premium</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-1">Trading Journal</h1>
         {!filterDate && <p className="text-neutral-500 text-sm">Futures: Sun 6:00 PM – Fri 5:00 PM · Daily break 5–6 PM.</p>}
       </div>
 
-      <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium}>
+      <ProToolsGate enabled={isPremium} isPremium={isPremium} gateType="premium">
         {filterDate ? (
-          <DayView trades={hasProTools ? trades : SAMPLE_TRADES} date={filterDate} />
+          <DayView trades={isPremium ? trades : SAMPLE_TRADES} date={filterDate} />
         ) : (
           <JournalContent
-            trades={hasProTools ? trades : SAMPLE_TRADES}
+            trades={isPremium ? trades : SAMPLE_TRADES}
             onAdd={handleAdd}
             onDelete={handleDelete}
             session={session}
-            isSample={!hasProTools}
+            isSample={!isPremium}
             isOwner={isDemo}
           />
         )}

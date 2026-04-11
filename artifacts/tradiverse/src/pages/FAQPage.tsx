@@ -39,11 +39,11 @@ const FAQ_SECTIONS: FAQSection[] = [
       },
       {
         q: "What does Premium include?",
-        a: "Premium ($29.99/month) unlocks all 18 lessons across Beginner, Intermediate, and Advanced levels, all 18 quizzes matched to each lesson, the full glossary of trading terms, and the structured Beginner Path.",
+        a: "Premium ($29.99/month) unlocks all 18 lessons across Beginner, Intermediate, and Advanced levels, all 18 quizzes matched to each lesson, the full glossary of trading terms, the structured Beginner Path, and the Trading Journal — so you can log and review every trade.",
       },
       {
         q: "What does Pro Tools include?",
-        a: "Pro Tools ($49.99 one-time) unlocks the Trading Journal, Trading Calendar, Analytics Dashboard, and the Pass Your Combine program. It's a one-time purchase — pay once, use forever.",
+        a: "Pro Tools ($49.99 one-time) unlocks the Trading Calendar, Analytics Dashboard, and the Pass Your Combine program. It's a one-time purchase — pay once, use forever. The Trading Journal is included in Premium.",
       },
       {
         q: "Can I get both Premium and Pro Tools?",

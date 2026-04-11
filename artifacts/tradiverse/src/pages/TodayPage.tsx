@@ -258,7 +258,7 @@ export default function TodayPage() {
   useEffect(() => {
     if (!user) return;
     setStreak(updateStreak(user.email));
-    if (user.hasProTools && user.email !== "demo@tradiverse.x") {
+    if (user.isPremium && user.email !== "demo@tradiverse.x") {
       fetch(`/api/trades/${encodeURIComponent(user.email)}`)
         .then(r => r.ok ? r.json() : [])
         .then((trades: Array<{ date: string; pnl: number }>) => {
@@ -280,7 +280,7 @@ export default function TodayPage() {
           setStats({ weeklyPnl, winRate, totalTrades: trades.length, lastLesson: null });
         })
         .catch(() => {});
-    } else if (user.hasProTools && user.email === "demo@tradiverse.x") {
+    } else if (user.isPremium && user.email === "demo@tradiverse.x") {
       setCalData({});
       setStats({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null });
     }
@@ -683,7 +683,7 @@ export default function TodayPage() {
           {/* P&L + Win Rate side by side */}
           <div className="flex gap-3 mb-3">
             <div className="flex-1">
-              {user?.hasProTools && stats.totalTrades > 0 ? (
+              {user?.isPremium && stats.totalTrades > 0 ? (
                 <>
                   <div className="flex items-start justify-between">
                     <p className="text-xl font-extrabold text-neutral-900 leading-none">
@@ -703,7 +703,7 @@ export default function TodayPage() {
               )}
             </div>
             <div className="flex-1">
-              {user?.hasProTools && stats.totalTrades > 0 ? (
+              {user?.isPremium && stats.totalTrades > 0 ? (
                 <>
                   <div className="flex items-start justify-between">
                     <p className="text-xl font-extrabold text-neutral-900 leading-none">{stats.winRate}%</p>
