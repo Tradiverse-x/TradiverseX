@@ -118,8 +118,10 @@ export default function LessonsPage() {
               <div
                 key={lesson.id}
                 className={cn(
-                  "bg-white rounded-2xl border shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col group overflow-hidden relative",
-                  isAccessible ? "border-neutral-200 hover:border-neutral-300" : "border-neutral-200 hover:border-yellow-200"
+                  "bg-white rounded-2xl border transition-all duration-200 flex flex-col group overflow-hidden relative",
+                  isAccessible
+                    ? "border-neutral-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-neutral-300"
+                    : "border-neutral-100 opacity-75"
                 )}
               >
                 {/* Premium badge — only shown when user can't access it */}
