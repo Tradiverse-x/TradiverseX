@@ -5,7 +5,7 @@ const TOUR_DONE_KEY = "tradiverse_tour_done";
 const GOLD = "#C4912A";
 const PAD = 7;
 const TOOLTIP_W = 272;
-const TOOLTIP_H_EST = 195;
+const TOOLTIP_H_EST = 200;
 
 export function markTourDone() {
   localStorage.setItem(TOUR_DONE_KEY, "1");
@@ -71,6 +71,7 @@ export default function TourModal({ onClose }: TourModalProps) {
   const [vw, setVw] = useState(window.innerWidth);
   const [vh, setVh] = useState(window.innerHeight);
 
+  const isMobile = vw < 1024;
   const isLast = step === STEPS.length - 1;
 
   function handleClose() {
@@ -90,8 +91,7 @@ export default function TourModal({ onClose }: TourModalProps) {
       setRect(el ? el.getBoundingClientRect() : null);
     };
     measure();
-    // slight delay to let layout settle
-    const t = setTimeout(measure, 60);
+    const t = setTimeout(measure, 80);
     return () => clearTimeout(t);
   }, [step, vw, vh]);
 
@@ -109,33 +109,52 @@ export default function TourModal({ onClose }: TourModalProps) {
     return () => document.removeEventListener("keydown", handler);
   }, []);
 
-  // Spotlight rect
+  // On mobile, if target isn't visible, show a bottom-anchored card (no spotlight)
+  const hasTarget = rect !== null;
+  const showSpotlight = hasTarget && (!isMobile || hasTarget);
+
+  // Spotlight bounds
   const sx = rect ? rect.left - PAD : vw / 2 - 80;
   const sy = rect ? rect.top - PAD : vh / 2 - 20;
   const sw = rect ? rect.width + PAD * 2 : 160;
   const sh = rect ? rect.height + PAD * 2 : 40;
 
-  // For wide elements (main content cards), position below; for narrow elements (sidebar), position right/left
-  const isWideElement = sw > vw * 0.4;
-  const gapX = 14;
-  const gapY = 10;
+  // Tooltip width — shrinks on small screens
+  const tooltipW = Math.min(TOOLTIP_W, vw - 24);
+
+  // Tooltip position
   let tx: number;
   let ty: number;
 
-  if (isWideElement) {
-    // Place tooltip below the element, centered on it
-    tx = sx + sw / 2 - TOOLTIP_W / 2;
-    tx = Math.max(12, Math.min(tx, vw - TOOLTIP_W - 12));
-    const belowY = sy + sh + gapY;
-    const aboveY = sy - TOOLTIP_H_EST - gapY;
-    ty = belowY + TOOLTIP_H_EST < vh - 12 ? belowY : aboveY;
+  if (isMobile && !hasTarget) {
+    // Mobile with no visible target: center horizontally, anchor near bottom
+    tx = (vw - tooltipW) / 2;
+    ty = vh - TOOLTIP_H_EST - 80; // above the browser chrome
+  } else if (!hasTarget) {
+    // Desktop fallback: center in viewport
+    tx = (vw - tooltipW) / 2;
+    ty = (vh - TOOLTIP_H_EST) / 2;
   } else {
-    // Sidebar: prefer right of spotlight, else left
-    tx = sx + sw + gapX;
-    const flippedLeft = tx + TOOLTIP_W > vw - 12;
-    if (flippedLeft) tx = sx - TOOLTIP_W - gapX;
-    ty = sy + sh / 2 - TOOLTIP_H_EST / 2;
-    ty = Math.max(12, Math.min(ty, vh - TOOLTIP_H_EST - 12));
+    // Has a visible target element — position relative to it
+    const isWideElement = sw > vw * 0.4;
+    const gapX = 14;
+    const gapY = 10;
+
+    if (isWideElement || isMobile) {
+      // Wide or mobile: place below, then above if no room
+      tx = sx + sw / 2 - tooltipW / 2;
+      tx = Math.max(12, Math.min(tx, vw - tooltipW - 12));
+      const belowY = sy + sh + gapY;
+      const aboveY = sy - TOOLTIP_H_EST - gapY;
+      ty = belowY + TOOLTIP_H_EST < vh - 12 ? belowY : aboveY;
+    } else {
+      // Sidebar: prefer right, flip left if no room
+      tx = sx + sw + gapX;
+      if (tx + tooltipW > vw - 12) tx = sx - tooltipW - gapX;
+      tx = Math.max(12, tx);
+      ty = sy + sh / 2 - TOOLTIP_H_EST / 2;
+      ty = Math.max(12, Math.min(ty, vh - TOOLTIP_H_EST - 12));
+    }
   }
 
   return (
@@ -146,41 +165,48 @@ export default function TourModal({ onClose }: TourModalProps) {
           50%       { box-shadow: 0 0 0 3.5px ${GOLD}, 0 0 14px rgba(196,145,42,0.35); }
         }
         @keyframes tourFadeIn {
-          from { opacity: 0; transform: scale(0.97); }
-          to   { opacity: 1; transform: scale(1); }
+          from { opacity: 0; transform: translateY(6px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
         }
       `}</style>
 
-      {/* SVG spotlight overlay — clicking it closes tour */}
-      <svg
-        style={{ position: "fixed", inset: 0, width: vw, height: vh, zIndex: 50, cursor: "default" }}
-        onClick={handleClose}
-      >
-        <defs>
-          <mask id="tour-mask">
-            <rect width={vw} height={vh} fill="white" />
-            <rect x={sx} y={sy} width={sw} height={sh} rx={7} fill="black" />
-          </mask>
-        </defs>
-        <rect width={vw} height={vh} fill="rgba(0,0,0,0.58)" mask="url(#tour-mask)" />
-      </svg>
+      {/* Overlay — full dim when no target, spotlight cutout when there is one */}
+      {showSpotlight ? (
+        <svg
+          style={{ position: "fixed", inset: 0, width: vw, height: vh, zIndex: 50, cursor: "default" }}
+          onClick={handleClose}
+        >
+          <defs>
+            <mask id="tour-mask">
+              <rect width={vw} height={vh} fill="white" />
+              <rect x={sx} y={sy} width={sw} height={sh} rx={7} fill="black" />
+            </mask>
+          </defs>
+          <rect width={vw} height={vh} fill="rgba(0,0,0,0.58)" mask="url(#tour-mask)" />
+        </svg>
+      ) : (
+        <div
+          style={{ position: "fixed", inset: 0, zIndex: 50, background: "rgba(0,0,0,0.55)", cursor: "default" }}
+          onClick={handleClose}
+        />
+      )}
 
-      {/* Gold pulse ring around highlighted element */}
-      <div
-        style={{
-          position: "fixed",
-          left: sx,
-          top: sy,
-          width: sw,
-          height: sh,
-          borderRadius: 7,
-          zIndex: 51,
-          pointerEvents: "none",
-          animation: "tourPulse 1.8s ease-in-out infinite",
-        }}
-      />
+      {/* Gold pulse ring around highlighted element (only when target visible) */}
+      {showSpotlight && (
+        <div
+          style={{
+            position: "fixed",
+            left: sx, top: sy,
+            width: sw, height: sh,
+            borderRadius: 7,
+            zIndex: 51,
+            pointerEvents: "none",
+            animation: "tourPulse 1.8s ease-in-out infinite",
+          }}
+        />
+      )}
 
-      {/* Tooltip card — key={step} forces remount so animation replays */}
+      {/* Tooltip card */}
       <div
         key={step}
         onClick={e => e.stopPropagation()}
@@ -188,9 +214,9 @@ export default function TourModal({ onClose }: TourModalProps) {
           position: "fixed",
           left: tx,
           top: ty,
-          width: TOOLTIP_W,
+          width: tooltipW,
           zIndex: 52,
-          animation: `tourFadeIn 0.18s ease-out forwards`,
+          animation: "tourFadeIn 0.2s ease-out forwards",
           boxShadow: "0 20px 60px rgba(0,0,0,0.22), 0 4px 16px rgba(0,0,0,0.10)",
         }}
         className="bg-white rounded-2xl overflow-hidden"
