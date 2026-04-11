@@ -39,6 +39,9 @@ import SettingsPage from "@/pages/SettingsPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import TermsOfServicePage from "@/pages/TermsOfServicePage";
 import RefundPolicyPage from "@/pages/RefundPolicyPage";
+import ContactPage from "@/pages/ContactPage";
+import FAQPage from "@/pages/FAQPage";
+import NotFoundPage from "@/pages/NotFoundPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import VerifySignupPage from "@/pages/VerifySignupPage";
@@ -165,7 +168,7 @@ function Router() {
         <VerifySignupPage />
       </Route>
 
-      {/* Public legal pages — accessible to everyone */}
+      {/* Public legal & support pages — accessible to everyone */}
       <Route path="/privacy-policy">
         {user ? <Layout><PrivacyPolicyPage /></Layout> : <PrivacyPolicyPage />}
       </Route>
@@ -174,6 +177,12 @@ function Router() {
       </Route>
       <Route path="/refund-policy">
         {user ? <Layout><RefundPolicyPage /></Layout> : <RefundPolicyPage />}
+      </Route>
+      <Route path="/contact">
+        {user ? <Layout><ContactPage /></Layout> : <ContactPage />}
+      </Route>
+      <Route path="/faq">
+        {user ? <Layout><FAQPage /></Layout> : <FAQPage />}
       </Route>
 
       {/* All other routes require auth */}
@@ -201,11 +210,9 @@ function Router() {
               <Route path="/settings" component={SettingsPage} />
               <Route path="/upgrade" component={UpgradePage} />
               <Route path="/payment-success" component={PaymentSuccessPage} />
-              <Route>
-                <div className="text-center py-16">
-                  <p className="text-neutral-500">Page not found.</p>
-                </div>
-              </Route>
+              <Route path="/contact" component={ContactPage} />
+              <Route path="/faq" component={FAQPage} />
+              <Route component={NotFoundPage} />
             </Switch>
           </Layout>
         ) : (
