@@ -7,14 +7,13 @@ import DifficultyBadge from "@/components/DifficultyBadge";
 import type { Difficulty } from "@/data/lessons";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
+import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
 export default function LessonsPage() {
   const [query, setQuery] = useState("");
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | null>(null);
-  const [showPremiumModal, setShowPremiumModal] = useState(false);
   const { user } = useAuth();
   const [, navigate] = useLocation();
 
@@ -41,7 +40,7 @@ export default function LessonsPage() {
     } else if (!user) {
       navigate("/signup");
     } else {
-      setShowPremiumModal(true);
+      window.location.href = STRIPE_LINKS.premium;
     }
   };
 
@@ -194,9 +193,6 @@ export default function LessonsPage() {
         </div>
       )}
 
-      {showPremiumModal && (
-        <PremiumUpgradeModal onClose={() => setShowPremiumModal(false)} />
-      )}
     </div>
   );
 }
