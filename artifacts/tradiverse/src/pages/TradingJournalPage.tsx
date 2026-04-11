@@ -136,11 +136,12 @@ function SessionBanner({ session }: { session: SessionInfo }) {
 }
 
 // ─── Journal content ──────────────────────────────────────────────────────────
-function JournalContent({ trades, onAdd, onDelete, session }: {
+function JournalContent({ trades, onAdd, onDelete, session, isSample = false }: {
   trades: Trade[];
   onAdd: (t: Omit<Trade, "id">) => void;
   onDelete: (id: string) => void;
   session: SessionInfo;
+  isSample?: boolean;
 }) {
   const [showForm, setShowForm] = useState(false);
   const [viewAll, setViewAll] = useState(false);
@@ -154,7 +155,7 @@ function JournalContent({ trades, onAdd, onDelete, session }: {
     notes: "",
   });
 
-  const sessionTrades = trades.filter(t => t.date === session.sessionDate);
+  const sessionTrades = isSample ? trades : trades.filter(t => t.date === session.sessionDate);
   const displayTrades = viewAll ? trades : sessionTrades;
 
   const wins = sessionTrades.filter(t => t.pnl > 0).length;
@@ -449,6 +450,7 @@ export default function TradingJournalPage() {
             onAdd={handleAdd}
             onDelete={handleDelete}
             session={session}
+            isSample={!hasProTools}
           />
         )}
       </ProToolsGate>
