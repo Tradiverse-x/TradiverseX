@@ -89,15 +89,21 @@ export default function Layout({ children }: LayoutProps) {
         {toolItems.map(({ href, label, icon: Icon }) => {
           const isActive = location === href;
           const isSimulator = href === "/simulator";
+          if (isSimulator) {
+            return (
+              <div key={href} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium cursor-not-allowed text-neutral-400 select-none">
+                <Icon className="w-4 h-4 flex-shrink-0 text-neutral-300" strokeWidth={1.8} />
+                <span>{label}</span>
+                <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>COMING SOON</span>
+              </div>
+            );
+          }
           return (
             <Link key={href} href={href} onClick={onLinkClick}
               className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
               <Icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
               <span>{label}</span>
-              {isSimulator && !isActive && (
-                <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>COMING SOON</span>
-              )}
-              {!isSimulator && !hasProTools && !isActive && <Lock className="w-3 h-3 ml-auto text-neutral-300" />}
+              {!hasProTools && !isActive && <Lock className="w-3 h-3 ml-auto text-neutral-300" />}
               {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
             </Link>
           );
@@ -107,12 +113,11 @@ export default function Layout({ children }: LayoutProps) {
       {/* Mind Room */}
       <div className="pt-3">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2">Mental Edge</p>
-        <Link href="/mindset" onClick={onLinkClick}
-          className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", location === "/mindset" ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
-          <Brain className={cn("w-4 h-4 flex-shrink-0", location === "/mindset" ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
+        <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium cursor-not-allowed text-neutral-400 select-none">
+          <Brain className="w-4 h-4 flex-shrink-0 text-neutral-300" strokeWidth={1.8} />
           <span>Mind Room</span>
-          {location === "/mindset" && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
-        </Link>
+          <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>COMING SOON</span>
+        </div>
       </div>
 
       {/* Programs */}
