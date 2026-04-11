@@ -10,6 +10,7 @@ import { useProToolsModal } from "@/context/ProToolsContext";
 import { lessons } from "@/data/lessons";
 import { startHerePath } from "@/data/startHerePath";
 import { cn } from "@/lib/utils";
+import TourModal, { shouldShowTour } from "@/components/TourModal";
 
 
 // ─── Mini calendar data ────────────────────────────────────────────────────────
@@ -152,6 +153,7 @@ export default function TodayPage() {
   const { openModal } = useProToolsModal();
   const [, navigate] = useLocation();
   const [streak, setStreak] = useState(0);
+  const [showTour, setShowTour] = useState(false);
   const [calData, setCalData] = useState<CalData>({});
   const [stats, setStats] = useState({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null as string | null });
   const [news, setNews] = useState<{ title: string; link: string }[]>([]);
@@ -251,6 +253,11 @@ export default function TodayPage() {
       navigate("/start-here");
       return;
     }
+    // Show the app tour once, after layout has settled
+    const t = setTimeout(() => {
+      if (shouldShowTour()) setShowTour(true);
+    }, 400);
+    return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
@@ -849,6 +856,8 @@ export default function TodayPage() {
 
       </div>
     </div>
+
+    {showTour && <TourModal onClose={() => setShowTour(false)} />}
     </>
   );
 }
