@@ -141,10 +141,10 @@ export default function LandingPage() {
   const showDemo = params.get("access") === DEMO_PARAM;
   const autoTo = params.get("to") ?? "/today";
 
-  // ?reset=1 clears first-time flags so the demo shows as a fresh signup
+  // ?reset=1 clears the tour flag so the tour fires again on the Today dashboard
   if (params.get("reset") === "1") {
-    localStorage.removeItem("tradiverse_visited");
     localStorage.removeItem("tradiverse_tour_done");
+    localStorage.setItem("tradiverse_visited", "1"); // keep visited so Today doesn't redirect to /start-here
   }
 
   // Auto-login when ?access=owner is in the URL
