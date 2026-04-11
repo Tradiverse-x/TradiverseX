@@ -54,6 +54,18 @@ const pathLessons = pathLessonIds
 
 const SILVER = "#7a7a85";
 
+// ─── Market status helper (US Eastern time) ───────────────────────────────────
+function getMarketStatus(): "open" | "closed" | "premarket" | "afterhours" {
+  const etStr = new Date().toLocaleString("en-US", { timeZone: "America/New_York" });
+  const et = new Date(etStr);
+  const day = et.getDay(); // 0=Sun, 6=Sat
+  const mins = et.getHours() * 60 + et.getMinutes();
+  if (day === 0 || day === 6) return "closed";
+  if (mins >= 570 && mins < 960) return "open";   // 9:30–16:00
+  if (mins >= 960) return "afterhours";             // 16:00+
+  return "premarket";
+}
+
 // ─── Daily rotating content ───────────────────────────────────────────────────
 const FOCUSES = [
   "Patience and risk management",
@@ -211,7 +223,11 @@ export default function TodayPage() {
 
   useEffect(() => {
     fetchPrices(watchlist);
-    const interval = setInterval(() => fetchPrices(watchlist), 30000);
+    const status = getMarketStatus();
+    if (status !== "open") return; // no auto-refresh outside market hours
+    const interval = setInterval(() => {
+      if (getMarketStatus() === "open") fetchPrices(watchlist);
+    }, 30000);
     return () => clearInterval(interval);
   }, [watchlist, fetchPrices]);
 
@@ -329,10 +345,23 @@ export default function TodayPage() {
     <div className="w-full rounded-2xl border border-neutral-200 bg-white mb-3" style={{ overflow: "hidden", maxWidth: "100%" }}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-2.5 border-b border-neutral-100 gap-2">
-        {/* Left: title + timestamp */}
-        <div className="flex items-center gap-2 min-w-0">
+        {/* Left: title + timestamp + market status */}
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <TrendingUp className="w-3.5 h-3.5 text-neutral-500 flex-shrink-0" />
           <span className="text-[13px] font-bold text-neutral-800">Recent Prices</span>
+          {(() => {
+            const ms = getMarketStatus();
+            if (ms === "open") return (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+                Delayed
+              </span>
+            );
+            return (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-neutral-100 text-neutral-500 border border-neutral-200">
+                {ms === "premarket" ? "Pre-Market" : "Market Closed"}
+              </span>
+            );
+          })()}
           {lastFetchedAt && (
             <span className="text-[9px] text-neutral-400">
               as of {lastFetchedAt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
