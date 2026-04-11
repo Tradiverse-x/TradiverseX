@@ -17,6 +17,7 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [expired, setExpired] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -31,7 +32,11 @@ export default function ResetPasswordPage() {
         body: JSON.stringify({ token, newPassword: newPass }),
       });
       const data = await res.json();
-      if (!res.ok) { setError((data as { error?: string }).error ?? "Something went wrong."); return; }
+      if (!res.ok) {
+        const msg = (data as { error?: string }).error ?? "Something went wrong.";
+        if (res.status === 400) { setExpired(true); return; }
+        setError(msg); return;
+      }
       setDone(true);
     } catch {
       setError("Network error. Please try again.");
@@ -56,19 +61,25 @@ export default function ResetPasswordPage() {
         >
           <div className="h-0.5 rounded-full mb-6" style={{ background: `linear-gradient(90deg, ${GOLD}, ${GOLD_LIGHT}, ${GOLD})` }} />
 
-          {!token ? (
+          {!token || expired ? (
             <div className="text-center">
               <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 bg-neutral-100">
                 <AlertTriangle className="w-6 h-6 text-neutral-500" />
               </div>
-              <h2 className="text-lg font-bold text-neutral-900 mb-2">Invalid link</h2>
-              <p className="text-[13px] text-neutral-500 mb-6">This reset link is missing or invalid. Please request a new one.</p>
+              <h2 className="text-lg font-bold text-neutral-900 mb-2">
+                {expired ? "Link expired" : "Invalid link"}
+              </h2>
+              <p className="text-[13px] text-neutral-500 mb-6">
+                {expired
+                  ? "This reset link has expired. Request a new one and try again."
+                  : "This reset link is missing or invalid. Please request a new one."}
+              </p>
               <Link
                 href="/forgot-password"
                 className="inline-block w-full text-center py-3 rounded-xl text-[14px] font-bold text-neutral-900 transition-all hover:opacity-90"
                 style={{ background: `linear-gradient(135deg, ${GOLD_LIGHT} 0%, ${GOLD} 100%)` }}
               >
-                Request Reset Link
+                Request New Link
               </Link>
             </div>
           ) : done ? (
@@ -143,7 +154,7 @@ export default function ResetPasswordPage() {
           )}
         </div>
 
-        {!done && token && (
+        {!done && token && !expired && (
           <Link href="/forgot-password" className="flex items-center justify-center gap-1.5 mt-5 text-[12px] text-neutral-400 hover:text-neutral-600 transition-colors">
             <ArrowLeft className="w-3.5 h-3.5" />
             Request a new link
