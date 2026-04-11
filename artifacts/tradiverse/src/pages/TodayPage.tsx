@@ -253,9 +253,9 @@ export default function TodayPage() {
       navigate("/start-here");
       return;
     }
-    // Show the app tour once, after layout has settled
+    // Show the app tour once on desktop only (sidebar is hidden on mobile)
     const t = setTimeout(() => {
-      if (shouldShowTour()) setShowTour(true);
+      if (shouldShowTour() && window.innerWidth >= 768) setShowTour(true);
     }, 400);
     return () => clearTimeout(t);
   }, []);
