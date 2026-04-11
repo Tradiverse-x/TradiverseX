@@ -19,7 +19,7 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
 
   return (
     <div className="relative">
-      {/* Upgrade banner — top of page */}
+      {/* Upgrade banner — compact bar */}
       <div
         className="relative rounded-2xl overflow-hidden mb-4"
         style={{
@@ -29,35 +29,34 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
         }}
       >
         <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
-        <div className="flex items-center gap-4 px-5 py-4">
+
+        <div className="flex items-center gap-3 px-4 py-3">
+          {/* Icon */}
           <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+            className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
             style={{ background: "rgba(212,160,23,0.15)", border: `1px solid rgba(212,160,23,0.35)` }}
           >
             {isBundleOffer
-              ? <Sparkles className="w-4 h-4" style={{ color: GOLD }} />
-              : <Zap className="w-4 h-4" style={{ color: GOLD }} />}
+              ? <Sparkles className="w-3.5 h-3.5" style={{ color: GOLD }} />
+              : <Zap className="w-3.5 h-3.5" style={{ color: GOLD }} />}
           </div>
+
+          {/* Text — two tight lines */}
           <div className="flex-1 min-w-0">
-            {isBundleOffer ? (
-              <>
-                <p className="text-[15px] font-bold text-white leading-tight">Complete your setup</p>
-                <p className="text-[13px] leading-tight mt-1" style={{ color: GOLD }}>Add Pro Tools for $39.99 — bundle offer for Premium members</p>
-                <p className="text-xs text-neutral-400 mt-1 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
-              </>
-            ) : (
-              <>
-                <p className="text-[15px] font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
-                <p className="text-[13px] leading-tight mt-1" style={{ color: GOLD }}>Unlock your full trading system</p>
-                <p className="text-xs text-neutral-400 mt-1 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
-              </>
-            )}
+            <p className="text-[13px] font-bold text-white leading-tight">
+              {isBundleOffer ? "Complete your setup" : "Unlock Pro Tools"}
+            </p>
+            <p className="text-[11px] text-neutral-400 leading-tight mt-0.5">
+              Journal · Analytics · Calendar · Combine
+            </p>
           </div>
+
+          {/* Button */}
           <a
             href={isBundleOffer ? STRIPE_LINKS.proBundle : STRIPE_LINKS.proFull}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-shrink-0 text-[13px] font-bold rounded-xl px-4 py-2.5 transition-all whitespace-nowrap"
+            className="flex-shrink-0 text-[12px] font-bold rounded-xl px-3.5 py-2 transition-all whitespace-nowrap"
             style={{
               background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
               color: "#0a0a0a",
