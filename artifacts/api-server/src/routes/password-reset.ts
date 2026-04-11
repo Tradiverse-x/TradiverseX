@@ -50,22 +50,60 @@ router.post("/request", async (req, res) => {
         to: key,
         subject: "Reset your Tradiverse.X password",
         html: `
-          <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;">
-            <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:40px;margin-bottom:24px;" />
-            <h2 style="font-size:22px;font-weight:800;color:#111;margin-bottom:8px;">Reset your password</h2>
-            <p style="color:#555;font-size:14px;margin-bottom:24px;line-height:1.6;">
-              We received a request to reset your Tradiverse.X password. Click the button below to set a new one.
-              This link expires in <strong>1 hour</strong>.
-            </p>
-            <a href="${resetLink}"
-               style="display:inline-block;background:#C4912A;color:#fff;font-weight:700;font-size:15px;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:24px;">
-              Reset Password
-            </a>
-            <p style="color:#aaa;font-size:12px;line-height:1.5;">
-              If you didn't request this, you can safely ignore this email — your password won't change.<br/>
-              Need help? Email us at <a href="mailto:support@tradiversehq.com" style="color:#C4912A;">support@tradiversehq.com</a>
-            </p>
-          </div>
+<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:0;background:#0a0a0a;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;padding:40px 16px;">
+  <tr><td align="center">
+    <table width="100%" style="max-width:520px;background:#111;border-radius:20px;border:1px solid #222;overflow:hidden;">
+
+      <!-- Header -->
+      <tr><td style="background:#000;padding:32px 40px;text-align:center;border-bottom:1px solid #1a1a1a;">
+        <img src="${APP_URL}/logo-full-v3.png" alt="Tradiverse.X" style="height:320px;max-width:600px;" />
+      </td></tr>
+
+      <!-- Body -->
+      <tr><td style="padding:40px 40px 32px;">
+        <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#fff;line-height:1.2;">
+          Password Reset 🔐
+        </h1>
+        <p style="margin:0 0 28px;font-size:15px;color:#888;line-height:1.7;">
+          We received a request to reset your Tradiverse.X password. Click the button below to set a new one. This link expires in <strong style="color:#C4912A;">1 hour</strong>.
+        </p>
+
+        <!-- CTA button -->
+        <div style="text-align:center;margin-bottom:28px;">
+          <a href="${resetLink}" style="display:inline-block;background:linear-gradient(135deg,#e8b84b,#C4912A);color:#000;font-weight:800;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none;">
+            Reset My Password →
+          </a>
+        </div>
+
+        <!-- Divider -->
+        <hr style="border:none;border-top:1px solid #222;margin:0 0 24px;" />
+
+        <p style="margin:0 0 8px;font-size:13px;color:#555;line-height:1.7;">
+          If you didn't request a password reset, you can safely ignore this email — your password won't change.
+        </p>
+        <p style="margin:0;font-size:13px;color:#555;line-height:1.7;">
+          Need help? Reach us at <a href="mailto:support@tradiversehq.com" style="color:#C4912A;text-decoration:none;">support@tradiversehq.com</a>
+        </p>
+      </td></tr>
+
+      <!-- Footer -->
+      <tr><td style="background:#0d0d0d;padding:20px 40px;border-top:1px solid #1a1a1a;text-align:center;">
+        <p style="margin:0 0 6px;font-size:11px;color:#444;line-height:1.6;">
+          You're receiving this because a password reset was requested for your account at <a href="${APP_URL}" style="color:#555;text-decoration:none;">tradiversehq.com</a>.
+        </p>
+        <p style="margin:0;font-size:11px;color:#333;line-height:1.6;">
+          © 2026 Tradiverse.X
+        </p>
+      </td></tr>
+
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
         `,
       });
     }
