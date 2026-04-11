@@ -41,9 +41,6 @@ export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white px-4">
       <div className="w-full max-w-sm">
-        <div className="flex justify-center mb-8">
-          <img src={LOGO_URL} alt="Tradiverse.X" className="h-12 object-contain" />
-        </div>
 
         <div
           className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-7"
