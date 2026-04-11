@@ -276,7 +276,7 @@ export default function TodayPage() {
     if (user.hasProTools) {
       setStats(loadJournalStats(user.email));
       const live = buildCalFromJournal(user.email);
-      setCalData(Object.keys(live).length > 0 ? live : CAL_SAMPLE);
+      setCalData(live);
     }
   }, [user?.email]);
 
