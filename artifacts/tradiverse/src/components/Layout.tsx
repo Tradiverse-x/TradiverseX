@@ -123,14 +123,27 @@ export default function Layout({ children }: LayoutProps) {
         })}
       </div>
 
-      {/* Mind Room */}
+      {/* Mental Edge */}
       <div className="pt-3">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2">Mental Edge</p>
+        {/* Mind Room — coming soon */}
         <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium cursor-not-allowed text-neutral-400 select-none">
           <Brain className="w-4 h-4 flex-shrink-0 text-neutral-300" strokeWidth={1.8} />
           <span>Mind Room</span>
           <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>COMING SOON</span>
         </div>
+        {/* Daily Reflections */}
+        {(() => {
+          const isActive = location === "/reflections";
+          return (
+            <Link href="/reflections" onClick={onLinkClick}
+              className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
+              <BookOpen className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
+              <span>Daily Reflections</span>
+              {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
+            </Link>
+          );
+        })()}
       </div>
 
       {/* Programs */}

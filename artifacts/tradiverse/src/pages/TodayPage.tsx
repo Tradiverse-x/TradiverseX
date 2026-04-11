@@ -570,9 +570,9 @@ export default function TodayPage() {
                 {missions.journal && <Check className="w-3 h-3 text-white" />}
               </div>
               <div className="flex-1 min-w-0">
-                <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.journal ? "text-green-600" : "text-neutral-400")}>End of Day</p>
+                <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.journal ? "text-green-600" : "text-neutral-400")}>Daily Reflection</p>
                 <p className={cn("text-[13px] font-semibold truncate", missions.journal ? "text-green-700 opacity-70" : "text-neutral-800")}>
-                  {missions.journal ? "Thoughts saved" : "Write your end of day reflection"}
+                  {missions.journal ? "Reflection saved" : "Write your daily reflection"}
                 </p>
               </div>
               {!missions.journal && <ChevronRight className={cn("w-4 h-4 text-neutral-300 flex-shrink-0 transition-transform", eodOpen && "rotate-90")} />}

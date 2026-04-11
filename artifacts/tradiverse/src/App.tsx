@@ -32,6 +32,7 @@ import CombineProgramPage from "@/pages/CombineProgramPage";
 import CombineLessonPage from "@/pages/CombineLessonPage";
 import PropFirmsPage from "@/pages/PropFirmsPage";
 import TradingJournalPage from "@/pages/TradingJournalPage";
+import DailyReflectionsPage from "@/pages/DailyReflectionsPage";
 import TradingCalendarPage from "@/pages/TradingCalendarPage";
 import AnalyticsDashboardPage from "@/pages/AnalyticsDashboardPage";
 import TodayPage from "@/pages/TodayPage";
@@ -227,6 +228,7 @@ function Router() {
               <Route path="/programs/combine" component={CombineProgramPage} />
               <Route path="/programs" component={ProgramsPage} />
               <Route path="/journal" component={TradingJournalPage} />
+              <Route path="/reflections" component={DailyReflectionsPage} />
               <Route path="/calendar" component={TradingCalendarPage} />
               <Route path="/analytics" component={AnalyticsDashboardPage} />
               <Route path="/pro-tools" component={ProToolsPage} />
