@@ -57,7 +57,7 @@ const ROOMS = {
       "Rest is part of the process. Give yourself permission.",
       "Losing is data. What does it tell you?",
     ],
-    soundLabel: "Piano Ambience",
+    soundLabel: "Singing Bowls",
   },
 } as const;
 
@@ -87,75 +87,98 @@ function createBrownNoise(ctx: AudioContext): AudioNode {
   return filter;
 }
 
-function createCalmPiano(ctx: AudioContext): AudioNode {
+function createYogaAmbience(ctx: AudioContext): AudioNode {
   const output = ctx.createGain();
   output.gain.value = 1;
 
-  // Simple room reverb using delay
-  const delay = ctx.createDelay(2);
-  delay.delayTime.value = 0.25;
-  const delayGain = ctx.createGain();
-  delayGain.gain.value = 0.28;
-  const feedback = ctx.createGain();
-  feedback.gain.value = 0.35;
-  delay.connect(feedback);
-  feedback.connect(delay);
-  delay.connect(delayGain);
-  delayGain.connect(output);
+  // Multi-tap reverb for deep, spacious room sound
+  const reverbOut = ctx.createGain();
+  reverbOut.gain.value = 0.38;
+  reverbOut.connect(output);
+  [0.11, 0.23, 0.37, 0.53, 0.71].forEach(t => {
+    const d = ctx.createDelay(1);
+    d.delayTime.value = t;
+    const dg = ctx.createGain();
+    dg.gain.value = 0.13;
+    output.connect(d);
+    d.connect(dg);
+    dg.connect(reverbOut);
+  });
 
-  // Pentatonic scale in C major (Hz) — peaceful, no tension
-  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+  // Slow breathing drone pad — sustained root + fifth
+  const droneBase = 65.41; // C2
+  [1, 1.5, 2, 3].forEach((ratio, i) => {
+    const freq = droneBase * ratio;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = "sine";
+    osc2.type = "sine";
+    osc1.frequency.value = freq;
+    osc2.frequency.value = freq * 1.0025; // micro-detune for shimmer
+    const dg = ctx.createGain();
+    dg.gain.setValueAtTime(0, ctx.currentTime);
+    dg.gain.linearRampToValueAtTime(0.055 - i * 0.01, ctx.currentTime + 4 + i * 1.5);
+    // Very slow LFO breath effect
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.04 + i * 0.015;
+    const lg = ctx.createGain();
+    lg.gain.value = 0.018;
+    lfo.connect(lg);
+    lg.connect(dg.gain);
+    lfo.start();
+    osc1.connect(dg);
+    osc2.connect(dg);
+    dg.connect(output);
+    osc1.start();
+    osc2.start();
+  });
 
-  // Gentle ambient melody pattern — rises and falls slowly
-  const melody = [0, 2, 4, 5, 4, 7, 5, 4, 2, 0, 1, 2, 4, 5, 4, 2, 3, 4, 5, 7, 5, 4, 2, 0];
+  // Crystal / singing bowl strikes — ring out slowly like real bowls
+  // Bowl harmonic series differs from standard — inharmonic partials
+  const bowlFreqs = [523.25, 392.0, 659.25, 440.0, 587.33, 349.23];
+  const bowlSpacing = 6.5;
+  const totalBowls = Math.ceil(360 / bowlSpacing);
 
-  // Pre-schedule 6 minutes of notes — when AudioContext closes, all stop automatically
-  const noteSpacing = 2.6;
-  const totalNotes = Math.ceil(360 / noteSpacing);
+  for (let i = 0; i < totalBowls; i++) {
+    const freq = bowlFreqs[i % bowlFreqs.length];
+    const t = ctx.currentTime + 1.5 + i * bowlSpacing;
+    const ringDuration = 9;
 
-  for (let i = 0; i < totalNotes; i++) {
-    const noteIdx = melody[i % melody.length];
-    const freq = scale[noteIdx];
-    const startTime = ctx.currentTime + 0.3 + i * noteSpacing;
-    const duration = noteSpacing * 1.4;
+    const bowlGain = ctx.createGain();
+    bowlGain.gain.setValueAtTime(0, t);
+    bowlGain.gain.linearRampToValueAtTime(0.22, t + 0.015); // instant strike
+    bowlGain.gain.exponentialRampToValueAtTime(0.001, t + ringDuration);
+    bowlGain.connect(output);
 
-    // Occasionally add a soft bass note an octave below for warmth
-    const addBass = i % 4 === 0;
+    // Real singing bowl partials (inharmonic series)
+    ([
+      [1,     1.0],
+      [2.756, 0.28],
+      [5.404, 0.13],
+      [8.933, 0.06],
+    ] as [number, number][]).forEach(([mult, vol]) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = freq * mult;
+      const og = ctx.createGain();
+      og.gain.value = vol;
+      osc.connect(og);
+      og.connect(bowlGain);
+      osc.start(t);
+      osc.stop(t + ringDuration + 0.1);
+    });
 
-    const playTone = (f: number, vol: number) => {
-      const noteGain = ctx.createGain();
-      // Piano envelope: very fast attack, quick decay to sustain, long release
-      noteGain.gain.setValueAtTime(0, startTime);
-      noteGain.gain.linearRampToValueAtTime(vol, startTime + 0.04);
-      noteGain.gain.exponentialRampToValueAtTime(vol * 0.4, startTime + 0.4);
-      noteGain.gain.setValueAtTime(vol * 0.4, startTime + duration - 0.6);
-      noteGain.gain.linearRampToValueAtTime(0, startTime + duration);
-      noteGain.connect(output);
-      noteGain.connect(delay);
-
-      // Harmonics that give piano its character
-      const harmonics: [number, number, OscillatorType][] = [
-        [1, 1.0, "sine"],
-        [2, 0.45, "sine"],
-        [3, 0.2, "sine"],
-        [4, 0.1, "sine"],
-        [6, 0.04, "sine"],
-      ];
-      harmonics.forEach(([mult, gain, type]) => {
-        const osc = ctx.createOscillator();
-        osc.type = type;
-        osc.frequency.value = f * mult;
-        const oscGain = ctx.createGain();
-        oscGain.gain.value = gain;
-        osc.connect(oscGain);
-        oscGain.connect(noteGain);
-        osc.start(startTime);
-        osc.stop(startTime + duration + 0.1);
-      });
-    };
-
-    playTone(freq, 0.14);
-    if (addBass) playTone(freq / 2, 0.06);
+    // Soft shimmer twin slightly detuned
+    const shimOsc = ctx.createOscillator();
+    shimOsc.type = "sine";
+    shimOsc.frequency.value = freq * 1.004;
+    const shimGain = ctx.createGain();
+    shimGain.gain.setValueAtTime(0.07, t);
+    shimGain.gain.exponentialRampToValueAtTime(0.001, t + ringDuration * 0.6);
+    shimOsc.connect(shimGain);
+    shimGain.connect(output);
+    shimOsc.start(t);
+    shimOsc.stop(t + ringDuration);
   }
 
   return output;
@@ -290,7 +313,7 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
     if (!soundOn) {
       const ctx = new AudioContext();
       audioCtxRef.current = ctx;
-      const source = roomId === "zone" ? createBrownNoise(ctx) : createCalmPiano(ctx);
+      const source = roomId === "zone" ? createBrownNoise(ctx) : createYogaAmbience(ctx);
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, ctx.currentTime);
       gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
