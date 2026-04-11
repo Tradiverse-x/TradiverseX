@@ -192,23 +192,68 @@ function createYogaAmbience(ctx: AudioContext): AudioNode {
   return output;
 }
 
+// ─── Chime signal for breathing end ────────────────────────────────────────────
+
+function playBreathingChime() {
+  try {
+    const ctx = new AudioContext();
+    const now = ctx.currentTime;
+    // Two gentle bell tones
+    [[523.25, 0], [659.25, 0.4]].forEach(([freq, delay]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now + delay);
+      gain.gain.linearRampToValueAtTime(0.4, now + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 2.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + 2.5);
+    });
+    setTimeout(() => ctx.close(), 4000);
+  } catch (_) { /* silently ignore if audio context fails */ }
+}
+
 // ─── Breathing component ───────────────────────────────────────────────────────
 
-function BreathingGuide({ cycle, accent }: { cycle: typeof ROOMS["zone"]["breathCycle"]; accent: string }) {
+function BreathingGuide({
+  cycle,
+  accent,
+  onComplete,
+}: {
+  cycle: typeof ROOMS["zone"]["breathCycle"];
+  accent: string;
+  onComplete?: () => void;
+}) {
   const totalDuration = cycle.reduce((s, c) => s + c.duration, 0);
   const [tick, setTick] = useState(0);
   const [running, setRunning] = useState(false);
+  const [done, setDone] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     if (running) {
-      intervalRef.current = setInterval(() => setTick(t => t + 1), 1000);
+      intervalRef.current = setInterval(() => {
+        setTick(t => {
+          if (t + 1 >= 30) {
+            // Auto-stop at 30 seconds
+            setRunning(false);
+            setDone(true);
+            playBreathingChime();
+            onComplete?.();
+            return 30;
+          }
+          return t + 1;
+        });
+      }, 1000);
     } else {
       if (intervalRef.current) clearInterval(intervalRef.current);
-      setTick(0);
+      if (!done) setTick(0);
     }
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [running]);
+  }, [running, done, onComplete]);
 
   const elapsed = tick % totalDuration;
   let cumulative = 0;
@@ -276,17 +321,29 @@ function BreathingGuide({ cycle, accent }: { cycle: typeof ROOMS["zone"]["breath
         </div>
       </div>
 
-      {/* Start / Stop */}
-      <button
-        onClick={() => setRunning(r => !r)}
-        className="px-6 py-2.5 rounded-full text-sm font-bold transition-all"
-        style={running
-          ? { background: "rgba(255,255,255,0.08)", color: "#9ca3af", border: "1px solid rgba(255,255,255,0.1)" }
-          : { background: accent, color: "#000" }
-        }
-      >
-        {running ? "Stop Breathing Exercise" : "Start Breathing Exercise"}
-      </button>
+      {/* Start / Stop / Done */}
+      {done ? (
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-sm font-bold" style={{ color: accent }}>Session complete</p>
+          <button
+            onClick={() => { setDone(false); setTick(0); }}
+            className="text-xs text-neutral-500 hover:text-neutral-300 underline transition-colors"
+          >
+            Go again
+          </button>
+        </div>
+      ) : (
+        <button
+          onClick={() => setRunning(r => !r)}
+          className="px-6 py-2.5 rounded-full text-sm font-bold transition-all"
+          style={running
+            ? { background: "rgba(255,255,255,0.08)", color: "#9ca3af", border: "1px solid rgba(255,255,255,0.1)" }
+            : { background: accent, color: "#000" }
+          }
+        >
+          {running ? "Stop" : "Start Breathing Exercise"}
+        </button>
+      )}
     </div>
   );
 }
@@ -295,21 +352,24 @@ function BreathingGuide({ cycle, accent }: { cycle: typeof ROOMS["zone"]["breath
 
 function getMaleVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis?.getVoices() ?? [];
+  // Natural/neural voices first, then known male names, then any English
   const preferred = [
     "Google UK English Male",
-    "Microsoft David Desktop - English (United States)",
     "Microsoft Guy Online (Natural) - English (United States)",
-    "Alex",
-    "Daniel",
-    "Tom",
-    "Fred",
+    "Microsoft Ryan Online (Natural) - English (United Kingdom)",
+    "Microsoft Davis Online (Natural) - English (United States)",
+    "Microsoft David Desktop - English (United States)",
+    "Daniel",     // macOS
+    "Alex",       // macOS
+    "Tom",        // macOS
+    "Arthur",     // macOS Ventura+
   ];
   for (const name of preferred) {
     const v = voices.find(v => v.name === name);
     if (v) return v;
   }
-  // Fall back to any English male-ish voice, then any English voice
   return (
+    voices.find(v => v.lang.startsWith("en") && /natural|online|neural/i.test(v.name)) ??
     voices.find(v => v.lang.startsWith("en") && /male/i.test(v.name)) ??
     voices.find(v => v.lang.startsWith("en")) ??
     voices[0] ??
@@ -334,46 +394,54 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
 
   const formatTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-  // Rotate quote every 30s
+  // Rotate quote every 5s
   useEffect(() => {
     const id = setInterval(() => {
       setQuoteIndex(i => (i + 1) % room.quotes.length);
-    }, 30000);
+    }, 5000);
     return () => clearInterval(id);
   }, [room.quotes.length]);
 
-  // Speak quote when voice is on
+  // Voice: speak only from the effect (never call directly) to prevent double-speak
+  const voiceOnRef = useRef(false);
+  voiceOnRef.current = voiceOn;
+
   const speakQuote = useCallback((text: string) => {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    // Voices may not load synchronously — re-query inside the callback
-    const trySpeak = () => {
-      const voice = getMaleVoice();
-      if (voice) utter.voice = voice;
-      utter.rate = 0.78;
-      utter.pitch = 0.88;
-      utter.volume = 0.7;
-      window.speechSynthesis.speak(utter);
-    };
-    if (window.speechSynthesis.getVoices().length === 0) {
-      window.speechSynthesis.onvoiceschanged = () => { trySpeak(); };
-    } else {
-      trySpeak();
-    }
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    // Small pause after cancel so Chrome doesn't overlap
+    setTimeout(() => {
+      if (!voiceOnRef.current) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      const doSpeak = () => {
+        const voice = getMaleVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.9;
+        utter.pitch = 0.9;
+        utter.volume = 0.8;
+        synth.speak(utter);
+      };
+      if (synth.getVoices().length === 0) {
+        synth.addEventListener("voiceschanged", doSpeak, { once: true });
+      } else {
+        doSpeak();
+      }
+    }, 120);
   }, []);
 
+  // Only the effect triggers speech — no direct calls in onClick
   useEffect(() => {
-    if (!voiceOn) return;
-    const t = setTimeout(() => speakQuote(room.quotes[quoteIndex]), 400);
-    return () => clearTimeout(t);
-  }, [quoteIndex, voiceOn, speakQuote, room.quotes]);
+    if (!voiceOn) {
+      window.speechSynthesis?.cancel();
+      return;
+    }
+    speakQuote(room.quotes[quoteIndex]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteIndex, voiceOn]);
 
   const toggleVoice = useCallback(() => {
-    setVoiceOn(v => {
-      if (v) window.speechSynthesis?.cancel();
-      return !v;
-    });
+    setVoiceOn(v => !v);
   }, []);
 
   // Stop speech on unmount
@@ -503,10 +571,7 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
               Next
             </button>
             <button
-              onClick={() => {
-                toggleVoice();
-                if (!voiceOn) speakQuote(room.quotes[quoteIndex]);
-              }}
+              onClick={toggleVoice}
               title={voiceOn ? "Turn off voice" : "Read quote aloud"}
               className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all"
               style={voiceOn
@@ -518,7 +583,7 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
               {voiceOn ? "Voice on" : "Voice"}
             </button>
           </div>
-          <p className="text-neutral-700 text-xs">Quotes rotate automatically every 30 seconds.</p>
+          <p className="text-neutral-700 text-xs">Quotes rotate every 5 seconds.</p>
         </div>
       </div>
     </div>
