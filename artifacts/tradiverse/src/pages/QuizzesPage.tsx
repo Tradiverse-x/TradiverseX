@@ -110,7 +110,7 @@ export default function QuizzesPage() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="w-4 h-4 text-neutral-300" />
-              <p className="font-bold text-sm">Unlock all 7 quizzes with Premium</p>
+              <p className="font-bold text-sm">Unlock all 18 quizzes with Premium</p>
             </div>
             <p className="text-neutral-400 text-xs">Test your knowledge across every topic — from beginner to advanced.</p>
           </div>
