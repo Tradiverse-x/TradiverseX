@@ -16,6 +16,36 @@ function getResend() {
   return new Resend(key);
 }
 
+function generateReferralCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "TX";
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+function isEffectivelyPremium(u: { isPremium: boolean; premiumExpiresAt?: Date | null }): boolean {
+  if (u.isPremium) return true;
+  if (!u.premiumExpiresAt) return false;
+  return new Date(u.premiumExpiresAt) > new Date();
+}
+
+function toUserResponse(u: {
+  email: string; name: string; isPremium: boolean; hasProTools: boolean;
+  picture?: string | null; googleId?: string | null;
+  referralCode?: string | null; premiumExpiresAt?: Date | null;
+}) {
+  return {
+    email: u.email,
+    name: u.name,
+    isPremium: isEffectivelyPremium(u),
+    hasProTools: u.hasProTools,
+    picture: u.picture ?? undefined,
+    googleId: u.googleId ?? undefined,
+    referralCode: u.referralCode ?? undefined,
+    premiumExpiresAt: u.premiumExpiresAt?.toISOString() ?? undefined,
+  };
+}
+
 // In-memory verification code store: email → { code, expires }
 const verificationCodes = new Map<string, { code: string; expires: number }>();
 
@@ -42,6 +72,15 @@ router.post("/signup", async (req, res) => {
 
     const hashedPassword = password ? await bcrypt.hash(password, SALT_ROUNDS) : "";
 
+    let refCode: string | null = null;
+    let attempts = 0;
+    while (!refCode && attempts < 10) {
+      const candidate = generateReferralCode();
+      const existing = await db.select({ email: users.email }).from(users).where(eq(users.referralCode, candidate));
+      if (existing.length === 0) refCode = candidate;
+      attempts++;
+    }
+
     const [user] = await db.insert(users).values({
       email: key,
       name,
@@ -50,9 +89,10 @@ router.post("/signup", async (req, res) => {
       hasProTools: false,
       googleId: googleId ?? null,
       picture: picture ?? null,
+      referralCode: refCode,
     }).returning();
 
-    res.status(201).json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture });
+    res.status(201).json(toUserResponse(user));
   } catch (err) {
     res.status(500).json({ error: "Server error during signup." });
   }
@@ -78,18 +118,33 @@ router.post("/login", async (req, res) => {
       }
     }
 
-    res.json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture ?? undefined });
+    res.json(toUserResponse(user));
   } catch (err) {
     res.status(500).json({ error: "Server error during login." });
   }
 });
+
+async function ensureReferralCode(userEmail: string, currentCode: string | null): Promise<string | null> {
+  if (currentCode) return currentCode;
+  let refCode: string | null = null;
+  let attempts = 0;
+  while (!refCode && attempts < 10) {
+    const candidate = generateReferralCode();
+    const ex = await db.select({ email: users.email }).from(users).where(eq(users.referralCode, candidate));
+    if (ex.length === 0) refCode = candidate;
+    attempts++;
+  }
+  if (refCode) await db.update(users).set({ referralCode: refCode }).where(eq(users.email, userEmail));
+  return refCode;
+}
 
 router.get("/user/:email", async (req, res) => {
   try {
     const key = decodeURIComponent(req.params.email).toLowerCase().trim();
     const [user] = await db.select().from(users).where(eq(users.email, key));
     if (!user) { res.status(404).json({ error: "User not found." }); return; }
-    res.json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture ?? undefined });
+    const finalCode = await ensureReferralCode(key, user.referralCode ?? null);
+    res.json(toUserResponse({ ...user, referralCode: finalCode }));
   } catch (err) {
     res.status(500).json({ error: "Server error." });
   }
@@ -106,12 +161,20 @@ router.post("/google", async (req, res) => {
     if (existing.length > 0) {
       await db.update(users).set({ name, googleId, picture: picture ?? null }).where(eq(users.email, key));
       const [updated] = await db.select().from(users).where(eq(users.email, key));
-      res.json({ email: updated.email, name: updated.name, isPremium: updated.isPremium, hasProTools: updated.hasProTools, picture: updated.picture ?? undefined });
+      res.json(toUserResponse(updated));
     } else {
+      let refCode: string | null = null;
+      let attempts = 0;
+      while (!refCode && attempts < 10) {
+        const candidate = generateReferralCode();
+        const ex = await db.select({ email: users.email }).from(users).where(eq(users.referralCode, candidate));
+        if (ex.length === 0) refCode = candidate;
+        attempts++;
+      }
       const [user] = await db.insert(users).values({
-        email: key, name, password: "", isPremium: false, hasProTools: false, googleId, picture: picture ?? null,
+        email: key, name, password: "", isPremium: false, hasProTools: false, googleId, picture: picture ?? null, referralCode: refCode,
       }).returning();
-      res.status(201).json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools, picture: user.picture ?? undefined });
+      res.status(201).json(toUserResponse(user));
     }
   } catch (err) {
     res.status(500).json({ error: "Server error during Google login." });
@@ -330,12 +393,21 @@ router.post("/complete-signup", async (req, res) => {
       return;
     }
 
+    let refCode: string | null = null;
+    let attempts = 0;
+    while (!refCode && attempts < 10) {
+      const candidate = generateReferralCode();
+      const ex = await db.select({ email: users.email }).from(users).where(eq(users.referralCode, candidate));
+      if (ex.length === 0) refCode = candidate;
+      attempts++;
+    }
+
     const [user] = await db.insert(users).values({
       email: pending.email, name: pending.name, password: pending.hashedPassword,
-      isPremium: false, hasProTools: false, googleId: null, picture: null,
+      isPremium: false, hasProTools: false, googleId: null, picture: null, referralCode: refCode,
     }).returning();
 
-    res.status(201).json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools });
+    res.status(201).json(toUserResponse(user));
   } catch {
     res.status(500).json({ error: "Server error completing signup." });
   }
@@ -480,14 +552,59 @@ router.post("/verify-and-signup", async (req, res) => {
     if (existing.length > 0) { res.status(409).json({ error: "An account with this email already exists." }); return; }
 
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+
+    let refCode: string | null = null;
+    let attempts = 0;
+    while (!refCode && attempts < 10) {
+      const candidate = generateReferralCode();
+      const ex = await db.select({ email: users.email }).from(users).where(eq(users.referralCode, candidate));
+      if (ex.length === 0) refCode = candidate;
+      attempts++;
+    }
+
     const [user] = await db.insert(users).values({
       email: key, name, password: hashedPassword,
-      isPremium: false, hasProTools: false, googleId: null, picture: null,
+      isPremium: false, hasProTools: false, googleId: null, picture: null, referralCode: refCode,
     }).returning();
 
-    res.status(201).json({ email: user.email, name: user.name, isPremium: user.isPremium, hasProTools: user.hasProTools });
+    res.status(201).json(toUserResponse(user));
   } catch {
     res.status(500).json({ error: "Server error during account creation." });
+  }
+});
+
+// Redeem a referral code — called after a new user signs up
+router.post("/referral/redeem", async (req, res) => {
+  try {
+    const { newUserEmail, referralCode } = req.body as { newUserEmail: string; referralCode: string };
+    if (!newUserEmail || !referralCode) { res.status(400).json({ error: "newUserEmail and referralCode are required." }); return; }
+
+    const key = newUserEmail.toLowerCase().trim();
+    const code = referralCode.trim().toUpperCase();
+
+    // Find referrer by code (not same as new user)
+    const [referrer] = await db.select().from(users).where(eq(users.referralCode, code));
+    if (!referrer) { res.status(404).json({ error: "Invalid referral code." }); return; }
+    if (referrer.email === key) { res.status(400).json({ error: "Cannot refer yourself." }); return; }
+
+    // Don't reward if user was already referred
+    const [newUser] = await db.select().from(users).where(eq(users.email, key));
+    if (newUser?.referredBy) { res.status(400).json({ error: "Referral already applied." }); return; }
+
+    // Grant referrer 3 more days of premium (stacks)
+    const now = new Date();
+    const base = referrer.premiumExpiresAt && new Date(referrer.premiumExpiresAt) > now
+      ? new Date(referrer.premiumExpiresAt)
+      : now;
+    const newExpiry = new Date(base.getTime() + 3 * 24 * 60 * 60 * 1000);
+    await db.update(users).set({ premiumExpiresAt: newExpiry }).where(eq(users.email, referrer.email));
+
+    // Mark new user's referredBy
+    await db.update(users).set({ referredBy: code }).where(eq(users.email, key));
+
+    res.json({ ok: true, referrerName: referrer.name });
+  } catch {
+    res.status(500).json({ error: "Server error." });
   }
 });
 

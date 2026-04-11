@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useLocation, Link } from "wouter";
-import { User, LogOut, Sparkles, CheckCircle2, Crown, Zap, Lock } from "lucide-react";
+import { User, LogOut, Sparkles, CheckCircle2, Crown, Zap, Lock, Copy, Check, Gift } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const GOLD = "#D4A017";
@@ -7,6 +8,7 @@ const GOLD = "#D4A017";
 export default function AccountPage() {
   const { user, logout } = useAuth();
   const [, navigate] = useLocation();
+  const [copied, setCopied] = useState(false);
 
   if (!user) {
     navigate("/login");
@@ -17,6 +19,15 @@ export default function AccountPage() {
     logout();
     navigate("/");
   };
+
+  const referralLink = user.referralCode ? `https://tradiversehq.com/?ref=${user.referralCode}` : null;
+
+  function handleCopy() {
+    if (!referralLink) return;
+    navigator.clipboard.writeText(referralLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   return (
     <div className="max-w-md mx-auto">
@@ -123,6 +134,28 @@ export default function AccountPage() {
               <span className="text-xs text-neutral-300">{item}</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Referral link */}
+      {referralLink && (
+        <div className="bg-white border border-neutral-200 rounded-2xl shadow-sm p-5 mb-4">
+          <div className="flex items-center gap-2 mb-1">
+            <Gift className="w-4 h-4 text-neutral-400" />
+            <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Refer a Friend</p>
+          </div>
+          <p className="text-sm font-bold text-neutral-900 mb-1">Earn 3 days of free Premium</p>
+          <p className="text-xs text-neutral-500 mb-3">Share your link — when a friend signs up, you both win. You get 3 extra days of Premium access per referral, and it stacks.</p>
+          <div className="flex items-center gap-2 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2">
+            <span className="flex-1 text-xs text-neutral-600 truncate">{referralLink}</span>
+            <button
+              onClick={handleCopy}
+              className="flex items-center gap-1 text-xs font-bold text-neutral-900 hover:text-neutral-600 transition-colors flex-shrink-0"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? "Copied!" : "Copy"}
+            </button>
+          </div>
         </div>
       )}
 

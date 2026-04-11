@@ -7,6 +7,8 @@ export interface User {
   hasProTools: boolean;
   picture?: string;
   googleId?: string;
+  referralCode?: string;
+  premiumExpiresAt?: string;
 }
 
 interface AuthContextType {
@@ -104,6 +106,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(newUser);
       setSessionEmail(newUser.email);
       localStorage.removeItem("tradiverse_tour_done");
+
+      // Redeem referral code if present
+      const refCode = localStorage.getItem("tradiverse_ref_code");
+      if (refCode) {
+        try {
+          await fetch("/api/auth/referral/redeem", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ newUserEmail: newUser.email, referralCode: refCode }),
+          });
+        } catch { /* best-effort */ }
+        localStorage.removeItem("tradiverse_ref_code");
+      }
+
       return {};
     } catch {
       return { error: "Could not connect to server. Please try again." };
