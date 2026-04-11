@@ -223,15 +223,25 @@ export default function TodayPage() {
     () => localStorage.getItem(FOCUS_KEY) ?? defaultFocus
   );
   const [focusOpen, setFocusOpen] = useState(false);
-  const [missions, setMissionsState] = useState<{ learn: boolean; focus: boolean; task: boolean }>(() => {
-    try { return JSON.parse(localStorage.getItem(MISSIONS_KEY) ?? "{}") as { learn: boolean; focus: boolean; task: boolean }; }
-    catch { return { learn: false, focus: false, task: false }; }
+  const EOD_KEY = `tradiverse_eod_${today}`;
+  const [missions, setMissionsState] = useState<{ learn: boolean; focus: boolean; task: boolean; journal: boolean }>(() => {
+    try { return JSON.parse(localStorage.getItem(MISSIONS_KEY) ?? "{}") as { learn: boolean; focus: boolean; task: boolean; journal: boolean }; }
+    catch { return { learn: false, focus: false, task: false, journal: false }; }
   });
+  const [eodOpen, setEodOpen] = useState(false);
+  const [eodText, setEodText] = useState(() => localStorage.getItem(EOD_KEY) ?? "");
 
-  function setMission(key: "learn" | "focus" | "task") {
+  function setMission(key: "learn" | "focus" | "task" | "journal") {
     const next = { ...missions, [key]: true };
     setMissionsState(next);
     localStorage.setItem(MISSIONS_KEY, JSON.stringify(next));
+  }
+
+  function saveEod() {
+    if (!eodText.trim()) return;
+    localStorage.setItem(EOD_KEY, eodText.trim());
+    setMission("journal");
+    setEodOpen(false);
   }
 
   // First-time user: send to Beginner Path, then mark as visited
@@ -284,7 +294,7 @@ export default function TodayPage() {
   // Follow Beginner Path order, not raw lessons array order
   const nextLesson = pathLessons.find(l => !completedLessons.includes(l.id)) ?? pathLessons[0];
   const learnDone = completedLessons.includes(nextLesson?.id ?? "");
-  const missionsDone = [learnDone, missions.focus].filter(Boolean).length;
+  const missionsDone = [learnDone, missions.focus, missions.journal].filter(Boolean).length;
   const overallPct = lessons.length ? Math.round((completedLessons.length / lessons.length) * 100) : 0;
 
   // Auto-detect current level
@@ -469,11 +479,11 @@ export default function TodayPage() {
             <p className="text-base font-bold text-neutral-700">Today's Mission</p>
             <span className={cn(
               "text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors",
-              missionsDone === 2
+              missionsDone === 3
                 ? "text-green-700 bg-green-50 border border-green-200"
                 : "text-neutral-500 bg-neutral-100"
             )}>
-              {missionsDone === 2 ? "✓ Complete!" : `${missionsDone}/2 done`}
+              {missionsDone === 3 ? "✓ Complete!" : `${missionsDone}/3 done`}
             </span>
           </div>
 
@@ -540,6 +550,54 @@ export default function TodayPage() {
             )}
           </div>
 
+
+          {/* 3. End of Day Thoughts */}
+          <div className="mx-4 mb-1.5 relative">
+            <button
+              onClick={() => !missions.journal && setEodOpen(o => !o)}
+              className={cn(
+                "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border text-left transition-colors",
+                missions.journal ? "bg-green-50 border-green-200 cursor-default" : "bg-white border-neutral-200 hover:bg-neutral-50"
+              )}
+            >
+              <div className={cn(
+                "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
+                missions.journal ? "border-green-500 bg-green-500" : "border-neutral-300"
+              )}>
+                {missions.journal && <Check className="w-3 h-3 text-white" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={cn("text-[10px] font-bold uppercase tracking-wide mb-0.5", missions.journal ? "text-green-600" : "text-neutral-400")}>End of Day</p>
+                <p className={cn("text-[13px] font-semibold truncate", missions.journal ? "text-green-700 opacity-70" : "text-neutral-800")}>
+                  {missions.journal ? "Thoughts saved" : "Write your end of day reflection"}
+                </p>
+              </div>
+              {!missions.journal && <ChevronRight className={cn("w-4 h-4 text-neutral-300 flex-shrink-0 transition-transform", eodOpen && "rotate-90")} />}
+            </button>
+            {eodOpen && (
+              <div className="mt-1 bg-white rounded-2xl border border-neutral-200 shadow-sm px-4 py-3">
+                <p className="text-[11px] font-semibold text-neutral-500 mb-2">What happened today? How did you feel about your trading?</p>
+                <textarea
+                  autoFocus
+                  value={eodText}
+                  onChange={e => setEodText(e.target.value)}
+                  placeholder="Today I noticed... I felt... Tomorrow I'll focus on..."
+                  rows={3}
+                  className="w-full text-[13px] text-neutral-800 border border-neutral-200 rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:border-neutral-400 placeholder:text-neutral-300"
+                />
+                <div className="flex justify-end mt-2">
+                  <button
+                    onClick={saveEod}
+                    disabled={!eodText.trim()}
+                    className="text-[12px] font-bold px-4 py-1.5 rounded-lg text-white transition-opacity disabled:opacity-40"
+                    style={{ background: "linear-gradient(135deg,#1a1a1a,#2d2d2d)" }}
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Start Today button */}
           <div className="px-6 pb-6">
