@@ -33,18 +33,6 @@ const CAL_SAMPLE: CalData = {
   [`${_calY}-${_calM}-10`]: { pnl:  130, trades: 2 },
 };
 
-function buildCalFromJournal(email: string): CalData {
-  try {
-    const trades = JSON.parse(localStorage.getItem(`tradiverse_journal_${email}`) ?? "[]") as Array<{ date: string; pnl: number }>;
-    const d: CalData = {};
-    trades.forEach(t => {
-      if (!d[t.date]) d[t.date] = { pnl: 0, trades: 0 };
-      d[t.date].pnl += t.pnl;
-      d[t.date].trades++;
-    });
-    return d;
-  } catch { return {}; }
-}
 
 // Flat ordered lesson list matching the Beginner Path sequence
 const pathLessonIds = startHerePath.flatMap(s => s.lessonIds);
@@ -139,21 +127,6 @@ function updateStreak(email: string): number {
   const newStreak = prev.lastDate === yesterday ? prev.streak + 1 : 1;
   localStorage.setItem(`tradiverse_streak_${email}`, JSON.stringify({ streak: newStreak, lastDate: today }));
   return newStreak;
-}
-function loadJournalStats(email: string) {
-  try {
-    const trades = JSON.parse(localStorage.getItem(`tradiverse_journal_${email}`) ?? "[]") as Array<{ date: string; pnl: number }>;
-    const now = new Date();
-    const weekStart = new Date(now);
-    weekStart.setDate(now.getDate() - now.getDay());
-    const ws = weekStart.toISOString().split("T")[0];
-    const weekly = trades.filter(t => t.date >= ws);
-    const weeklyPnl = weekly.reduce((s, t) => s + t.pnl, 0);
-    const wins = trades.filter(t => t.pnl > 0).length;
-    const winRate = trades.length ? Math.round((wins / trades.length) * 100) : 0;
-    const lastLesson = null as string | null;
-    return { weeklyPnl, winRate, totalTrades: trades.length, lastLesson };
-  } catch { return { weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null }; }
 }
 
 // Simple sparkline
@@ -273,10 +246,31 @@ export default function TodayPage() {
   useEffect(() => {
     if (!user) return;
     setStreak(updateStreak(user.email));
-    if (user.hasProTools) {
-      setStats(loadJournalStats(user.email));
-      const live = buildCalFromJournal(user.email);
-      setCalData(live);
+    if (user.hasProTools && user.email !== "demo@tradiverse.x") {
+      fetch(`/api/trades/${encodeURIComponent(user.email)}`)
+        .then(r => r.ok ? r.json() : [])
+        .then((trades: Array<{ date: string; pnl: number }>) => {
+          const d: CalData = {};
+          trades.forEach(t => {
+            if (!d[t.date]) d[t.date] = { pnl: 0, trades: 0 };
+            d[t.date].pnl += t.pnl;
+            d[t.date].trades++;
+          });
+          setCalData(d);
+          const now = new Date();
+          const weekStart = new Date(now);
+          weekStart.setDate(now.getDate() - now.getDay());
+          const ws = weekStart.toISOString().split("T")[0];
+          const weekly = trades.filter(t => t.date >= ws);
+          const weeklyPnl = weekly.reduce((s, t) => s + t.pnl, 0);
+          const wins = trades.filter(t => t.pnl > 0).length;
+          const winRate = trades.length ? Math.round((wins / trades.length) * 100) : 0;
+          setStats({ weeklyPnl, winRate, totalTrades: trades.length, lastLesson: null });
+        })
+        .catch(() => {});
+    } else if (user.hasProTools && user.email === "demo@tradiverse.x") {
+      setCalData({});
+      setStats({ weeklyPnl: 0, winRate: 0, totalTrades: 0, lastLesson: null });
     }
   }, [user?.email]);
 

@@ -151,10 +151,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const quickLogin = () => {
     const demo = getDemoUser();
+    // Wipe ALL demo-user data so every demo session starts completely fresh
+    const toRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.includes(DEMO_EMAIL)) toRemove.push(k);
+    }
+    // Also clear shared (non-user-specific) keys that carry state between sessions
+    const sharedKeys = [
+      "tradiverse_tour_done",
+      "tradiverse_visited",
+      "tradiverse_focus",
+    ];
+    [...toRemove, ...sharedKeys].forEach(k => localStorage.removeItem(k));
     setUser(demo);
     setSessionEmail(DEMO_EMAIL);
-    localStorage.removeItem("tradiverse_tour_done");
-    localStorage.removeItem(`tradiverse_progress_${DEMO_EMAIL}`);
     localStorage.setItem("tradiverse_demo_date", new Date().toISOString().split("T")[0]);
   };
 
