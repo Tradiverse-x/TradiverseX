@@ -4,11 +4,12 @@ import { TrendingUp, TrendingDown, Target, AlertTriangle, Activity, RotateCcw, C
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 
-// ── Account constants (Topstep-style) ────────────────────────────────────────
+// ── Account constants ────────────────────────────────────────────────────────
 const STARTING_BALANCE = 50_000;
-const MAX_LOSS_LIMIT    = 48_000; // MLL: account can't go below this
-const MAX_DAILY_LOSS    = 1_000;  // max daily loss allowed
-const PROFIT_TARGET     = 3_000;  // profit target to "pass combine"
+const MLL_OFFSET       = 2_000;   // MLL trails HWM by this amount
+const MLL_LOCK         = 50_000;  // MLL never rises above starting balance
+const MAX_DAILY_LOSS   = 1_000;   // max daily loss allowed
+const PROFIT_TARGET    = 3_000;   // profit target to "pass"
 const TICK_SIZE         = 0.25;   // MTC: 0.25 per tick
 const TICK_VALUE        = 12.50;  // $12.50 per tick per contract
 const STARTING_PRICE    = 5_047;  // realistic MES-like starting price
@@ -119,6 +120,8 @@ export default function SimulatorPage() {
   const [failed, setFailed] = useState(false);
   const [passed, setPassed] = useState(false);
   const positionRef = useRef<Position | null>(null);
+  const [highWaterMark, setHighWaterMark] = useState(STARTING_BALANCE);
+  const highWaterMarkRef = useRef(STARTING_BALANCE);
 
   // Keep positionRef in sync
   useEffect(() => { positionRef.current = position; }, [position]);
@@ -129,7 +132,21 @@ export default function SimulatorPage() {
     : 0;
   const effectiveBalance = balance + uPnl;
   const dailyPnl = effectiveBalance - dailyStartBalance;
-  const atMll = effectiveBalance <= MAX_LOSS_LIMIT;
+
+  // Dynamic trailing MLL: trails HWM by MLL_OFFSET, locks at MLL_LOCK (starting balance)
+  const mll = Math.min(MLL_LOCK, highWaterMark - MLL_OFFSET);
+  const mllRef = useRef(mll);
+  useEffect(() => { mllRef.current = mll; }, [mll]);
+
+  // Update high water mark whenever equity rises
+  useEffect(() => {
+    if (effectiveBalance > highWaterMarkRef.current) {
+      highWaterMarkRef.current = effectiveBalance;
+      setHighWaterMark(effectiveBalance);
+    }
+  }, [effectiveBalance]);
+
+  const atMll = effectiveBalance <= mll;
   const atDailyMax = dailyPnl <= -MAX_DAILY_LOSS;
   const hasPassedTarget = realizedPnl >= PROFIT_TARGET;
 
@@ -282,7 +299,7 @@ export default function SimulatorPage() {
 
     setBalance(b => {
       const next = b + pnl;
-      if (next <= MAX_LOSS_LIMIT || -dailyPnl >= MAX_DAILY_LOSS) setFailed(true);
+      if (next <= mllRef.current || -dailyPnl >= MAX_DAILY_LOSS) setFailed(true);
       return next;
     });
     setRealizedPnl(r => {
@@ -312,6 +329,8 @@ export default function SimulatorPage() {
     setFeedback(null);
     setFailed(false);
     setPassed(false);
+    highWaterMarkRef.current = STARTING_BALANCE;
+    setHighWaterMark(STARTING_BALANCE);
     startStreaming(tf);
   }
 
@@ -338,7 +357,7 @@ export default function SimulatorPage() {
         {/* Metrics */}
         <div className="flex items-center gap-5">
           <Metric label="BAL" value={`$${fmt(effectiveBalance)}`} warn={effectiveBalance < STARTING_BALANCE * 0.97} />
-          <Metric label="MLL" value={`$${fmt(MAX_LOSS_LIMIT)}`} />
+          <Metric label="MLL" value={`$${fmt(mll)}`} warn={atMll} color={mll >= MLL_LOCK ? "#26a69a" : undefined} />
           <Metric label="RP&L" value={fmtPnl(realizedPnl)} color={realizedPnl >= 0 ? "#26a69a" : "#ef5350"} />
           <Metric label="UP&L" value={fmtPnl(uPnl)} color={uPnl >= 0 ? "#26a69a" : "#ef5350"} />
         </div>
@@ -546,7 +565,10 @@ function Metric({ label, value, color, warn }: { label: string; value: string; c
   return (
     <div className="flex items-center gap-2">
       <span className="text-[9px] font-bold text-neutral-600 uppercase tracking-widest">{label}</span>
-      <span className={cn("text-[13px] font-black tabular-nums", warn ? "text-red-400" : "")} style={color ? { color } : {}}>
+      <span
+        className={cn("text-[13px] font-black tabular-nums", warn ? "text-red-400" : "text-white")}
+        style={color && !warn ? { color } : {}}
+      >
         {value}
       </span>
     </div>
