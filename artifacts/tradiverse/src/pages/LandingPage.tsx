@@ -143,8 +143,8 @@ export default function LandingPage() {
 
   // Auto-login when ?access=owner is in the URL
   useEffect(() => {
-    if (showDemo && !user) {
-      quickLogin();
+    if (showDemo) {
+      if (!user) quickLogin();
       navigate(autoTo);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

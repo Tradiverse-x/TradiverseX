@@ -20,7 +20,6 @@ const toolItems = [
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/analytics", label: "Analytics", icon: BarChart2 },
   { href: "/simulator", label: "Simulator", icon: Activity },
-  { href: "/mindset", label: "Mind Room", icon: Brain },
 ];
 
 interface LayoutProps {
@@ -99,6 +98,17 @@ export default function Layout({ children }: LayoutProps) {
             </Link>
           );
         })}
+      </div>
+
+      {/* Mind Room */}
+      <div className="pt-3">
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 px-3 pb-2">Mental Edge</p>
+        <Link href="/mindset" onClick={onLinkClick}
+          className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", location === "/mindset" ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
+          <Brain className={cn("w-4 h-4 flex-shrink-0", location === "/mindset" ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
+          <span>Mind Room</span>
+          {location === "/mindset" && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
+        </Link>
       </div>
 
       {/* Programs */}
