@@ -1,493 +1,539 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { createChart, ColorType, type IChartApi, type ISeriesApi } from "lightweight-charts";
-import { TrendingUp, TrendingDown, RefreshCw, ChevronDown, Target, AlertTriangle, Activity } from "lucide-react";
+import { createChart, ColorType, CandlestickSeries, type IChartApi, type Time } from "lightweight-charts";
+import { TrendingUp, TrendingDown, Target, AlertTriangle, Activity, RotateCcw, ChevronLeft } from "lucide-react";
+import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 
-const API = import.meta.env.BASE_URL.replace(/\/$/, "");
+// ── Account constants (Topstep-style) ────────────────────────────────────────
+const STARTING_BALANCE = 50_000;
+const MAX_LOSS_LIMIT    = 48_000; // MLL: account can't go below this
+const MAX_DAILY_LOSS    = 1_000;  // max daily loss allowed
+const PROFIT_TARGET     = 3_000;  // profit target to "pass combine"
+const TICK_SIZE         = 0.25;   // MTC: 0.25 per tick
+const TICK_VALUE        = 12.50;  // $12.50 per tick per contract
+const STARTING_PRICE    = 5_047;  // realistic MES-like starting price
+const TIMEFRAMES        = ["1m", "5m", "15m"] as const;
+type Timeframe = typeof TIMEFRAMES[number];
 
-const SYMBOLS = ["SPY", "QQQ", "BTC", "ETH", "ES=F", "NQ=F"];
-const INTERVALS = [
-  { label: "1D", value: "1d", range: "2y" },
-  { label: "1H", value: "1h", range: "3mo" },
-  { label: "4H", value: "60m", range: "6mo" },
-];
+// ── Types ────────────────────────────────────────────────────────────────────
+interface Candle { time: number; open: number; high: number; low: number; close: number }
+interface Position { side: "long" | "short"; qty: number; entryPrice: number; entryTime: number; maxFav: number; maxAdv: number }
+interface ClosedTrade { id: string; side: "long" | "short"; qty: number; entryPrice: number; exitPrice: number; pnl: number; maxFav: number; maxAdv: number; time: number }
+interface Feedback { grade: "A" | "B" | "C" | "D"; headline: string; detail: string; pnl: number }
 
-const STARTING_BALANCE = 25000;
-const PROFIT_TARGET = STARTING_BALANCE * 0.08;
-const MAX_DAILY_LOSS = STARTING_BALANCE * 0.02;
-const MAX_DRAWDOWN = STARTING_BALANCE * 0.05;
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function fmt(n: number, d = 2) { return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function fmtPnl(n: number) { return (n >= 0 ? "+" : "") + "$" + fmt(Math.abs(n)); }
+function roundToTick(p: number) { return Math.round(p / TICK_SIZE) * TICK_SIZE; }
+function pnlFromPoints(points: number, qty: number) { return (points / TICK_SIZE) * TICK_VALUE * qty; }
 
-interface Candle {
-  time: number;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-}
-
-interface Position {
-  id: string;
-  symbol: string;
-  side: "long" | "short";
-  size: number;
-  entryPrice: number;
-  entryTime: number;
-}
-
-interface Trade {
-  id: string;
-  symbol: string;
-  side: "long" | "short";
-  size: number;
-  entryPrice: number;
-  exitPrice: number;
-  pnl: number;
-  time: number;
-}
-
-function fmt(n: number, digits = 2) {
-  return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-function fmtUsd(n: number) {
-  return (n >= 0 ? "+" : "") + "$" + fmt(Math.abs(n));
-}
-
-export default function SimulatorPage() {
-  const chartContainerRef = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<IChartApi | null>(null);
-  const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
-  const candlesRef = useRef<Candle[]>([]);
-
-  const [symbol, setSymbol] = useState("SPY");
-  const [interval, setInterval] = useState(INTERVALS[0]);
-  const [candles, setCandles] = useState<Candle[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [latestPrice, setLatestPrice] = useState<number | null>(null);
-  const [currency, setCurrency] = useState("USD");
-
-  const [balance, setBalance] = useState(STARTING_BALANCE);
-  const [startOfDayBalance, setStartOfDayBalance] = useState(STARTING_BALANCE);
-  const [peakBalance, setPeakBalance] = useState(STARTING_BALANCE);
-  const [position, setPosition] = useState<Position | null>(null);
-  const [trades, setTrades] = useState<Trade[]>([]);
-  const [side, setSide] = useState<"long" | "short">("long");
-  const [size, setSize] = useState("1");
-  const [showSymbolMenu, setShowSymbolMenu] = useState(false);
-
-  const currentPnl = position && latestPrice
-    ? (position.side === "long" ? latestPrice - position.entryPrice : position.entryPrice - latestPrice) * position.size
-    : 0;
-  const effectiveBalance = balance + currentPnl;
-  const totalPnl = effectiveBalance - STARTING_BALANCE;
-  const dailyPnl = effectiveBalance - startOfDayBalance;
-  const drawdown = effectiveBalance - peakBalance;
-  const drawdownPct = ((drawdown / peakBalance) * 100);
-
-  const combineStatus = {
-    profit: totalPnl >= PROFIT_TARGET,
-    dailyLoss: dailyPnl <= -MAX_DAILY_LOSS,
-    drawdown: drawdown <= -MAX_DRAWDOWN,
+// ── Random candle engine ──────────────────────────────────────────────────────
+function makeCandle(prevClose: number, trendBias: number, ts: number): Candle {
+  const vol = prevClose * 0.0012;
+  const drift = trendBias * prevClose * 0.00025;
+  const body = (Math.random() - 0.48) * vol + drift;
+  const open = roundToTick(prevClose);
+  const close = roundToTick(open + body);
+  const wickMult = 0.4 + Math.random() * 0.8;
+  const highWick = Math.random() * vol * wickMult;
+  const lowWick = Math.random() * vol * wickMult;
+  return {
+    time: ts,
+    open,
+    high: roundToTick(Math.max(open, close) + highWick),
+    low: roundToTick(Math.min(open, close) - lowWick),
+    close,
   };
-  const combineFailed = combineStatus.dailyLoss || combineStatus.drawdown;
-  const combinePassed = combineStatus.profit && !combineFailed;
+}
 
-  const fetchChart = useCallback(async (sym: string, iv: typeof INTERVALS[0]) => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${API}/api/simulator/chart?symbol=${encodeURIComponent(sym)}&interval=${iv.value}&range=${iv.range}`);
-      if (!res.ok) throw new Error("Failed");
-      const data = await res.json() as { candles: Candle[]; latestPrice: number; currency: string };
-      setCandles(data.candles);
-      candlesRef.current = data.candles;
-      setLatestPrice(data.latestPrice);
-      setCurrency(data.currency);
+function generateHistory(count: number, tf: Timeframe): Candle[] {
+  const secs = tf === "1m" ? 60 : tf === "5m" ? 300 : 900;
+  const now = Math.floor(Date.now() / 1000);
+  const start = now - count * secs;
+  const candles: Candle[] = [];
+  let price = STARTING_PRICE + (Math.random() - 0.5) * 40;
+  let trend = (Math.random() - 0.5) * 2;
+  let trendLife = Math.floor(Math.random() * 12 + 5);
 
-      if (seriesRef.current) {
-        const chartData = data.candles.map(c => ({
-          time: c.time as unknown as import("lightweight-charts").Time,
-          open: c.open,
-          high: c.high,
-          low: c.low,
-          close: c.close,
-        }));
-        seriesRef.current.setData(chartData);
-        chartRef.current?.timeScale().fitContent();
-      }
-    } catch {
-      // silent fail
-    } finally {
-      setLoading(false);
+  for (let i = 0; i < count; i++) {
+    trendLife--;
+    if (trendLife <= 0) { trend = (Math.random() - 0.5) * 2; trendLife = Math.floor(Math.random() * 12 + 5); }
+    const c = makeCandle(price, trend, start + i * secs);
+    candles.push(c);
+    price = c.close;
+  }
+  return candles;
+}
+
+// ── Feedback engine ───────────────────────────────────────────────────────────
+function buildFeedback(trade: ClosedTrade): Feedback {
+  const pnl = trade.pnl;
+  const pts = Math.abs(trade.entryPrice - trade.exitPrice);
+  const mfe = trade.maxFav;
+  const mae = trade.maxAdv;
+  const leftOnTable = mfe - pts; // points left by not exiting at best
+
+  if (pnl > 0) {
+    if (mae < pts * 0.3) {
+      return { grade: "A", pnl, headline: "Clean trade.", detail: `You entered with conviction and managed the trade well. Price barely moved against you (${fmt(mae, 2)} pts of heat) and you captured ${fmt(pts, 2)} points. Solid execution.` };
+    } else if (leftOnTable > pts * 0.5) {
+      return { grade: "B", pnl, headline: "Profitable — but you left money on the table.", detail: `Price moved ${fmt(mfe, 2)} pts in your favor but you only captured ${fmt(pts, 2)}. Exiting earlier than the move played out can cost you over time. Consider letting winners run a little more.` };
+    } else {
+      return { grade: "B", pnl, headline: "Good trade.", detail: `You were right on direction and exited with a profit. You endured ${fmt(mae, 2)} pts of drawdown — watch that number. Consistently limiting heat on winners is what separates pros from amateurs.` };
     }
-  }, []);
+  } else if (pnl === 0) {
+    return { grade: "C", pnl, headline: "Scratch trade.", detail: "You broke even. That's fine — protecting capital is a skill. Focus on why you entered and whether the setup was valid before the move happened." };
+  } else {
+    if (mae > mfe * 2) {
+      return { grade: "D", pnl, headline: "Wrong direction.", detail: `Price moved ${fmt(mae, 2)} pts against you before you exited. The market gave you no reason to stay in that direction. Review your entry trigger — was there a clear signal before you traded?` };
+    } else if (pnl > -200) {
+      return { grade: "C", pnl, headline: "Small loss — controlled.", detail: `You lost ${fmt(Math.abs(pts), 2)} points but kept it manageable. Taking small, controlled losses is part of professional trading. Review whether your entry had a defined risk level before you clicked.` };
+    } else {
+      return { grade: "D", pnl, headline: "Loss — gave back too much.", detail: `You allowed ${fmt(mae, 2)} pts of drawdown. At that point the trade had told you it wasn't working. Cutting losses quickly is the single most important skill to develop. Next time, define your stop before you enter.` };
+    }
+  }
+}
 
+// ── Main component ────────────────────────────────────────────────────────────
+export default function SimulatorPage() {
+  const chartRef = useRef<IChartApi | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const seriesRef = useRef<any | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const candlesRef = useRef<Candle[]>([]);
+  const liveRef = useRef<Candle | null>(null);
+  const trendRef = useRef(0);
+  const trendLifeRef = useRef(0);
+  const tickCountRef = useRef(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const [tf, setTf] = useState<Timeframe>("1m");
+  const [latestPrice, setLatestPrice] = useState(STARTING_PRICE);
+  const [balance, setBalance] = useState(STARTING_BALANCE);
+  const [dailyStartBalance] = useState(STARTING_BALANCE);
+  const [realizedPnl, setRealizedPnl] = useState(0);
+  const [position, setPosition] = useState<Position | null>(null);
+  const [trades, setTrades] = useState<ClosedTrade[]>([]);
+  const [qty, setQty] = useState(1);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [passed, setPassed] = useState(false);
+  const positionRef = useRef<Position | null>(null);
+
+  // Keep positionRef in sync
+  useEffect(() => { positionRef.current = position; }, [position]);
+
+  // Unrealized P&L
+  const uPnl = position
+    ? pnlFromPoints(position.side === "long" ? latestPrice - position.entryPrice : position.entryPrice - latestPrice, position.qty)
+    : 0;
+  const effectiveBalance = balance + uPnl;
+  const dailyPnl = effectiveBalance - dailyStartBalance;
+  const atMll = effectiveBalance <= MAX_LOSS_LIMIT;
+  const atDailyMax = dailyPnl <= -MAX_DAILY_LOSS;
+  const hasPassedTarget = realizedPnl >= PROFIT_TARGET;
+
+  // ── Chart init ──────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!chartContainerRef.current) return;
-    const container = chartContainerRef.current;
+    if (!containerRef.current) return;
+    const container = containerRef.current;
 
     const chart = createChart(container, {
       width: container.clientWidth,
       height: container.clientHeight,
-      layout: {
-        background: { type: ColorType.Solid, color: "#0a0a0a" },
-        textColor: "#666",
-      },
-      grid: {
-        vertLines: { color: "#111" },
-        horzLines: { color: "#111" },
-      },
+      layout: { background: { type: ColorType.Solid, color: "#0d0d0d" }, textColor: "#555" },
+      grid: { vertLines: { color: "#141414" }, horzLines: { color: "#141414" } },
       crosshair: { mode: 1 },
-      rightPriceScale: { borderColor: "#222" },
-      timeScale: { borderColor: "#222", timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderColor: "#1a1a1a" },
+      timeScale: { borderColor: "#1a1a1a", timeVisible: true, secondsVisible: false },
     });
 
-    const candleSeries = chart.addCandlestickSeries({
-      upColor: "#22c55e",
-      downColor: "#ef4444",
+    const series = chart.addSeries(CandlestickSeries, {
+      upColor: "#26a69a", downColor: "#ef5350",
       borderVisible: false,
-      wickUpColor: "#22c55e",
-      wickDownColor: "#ef4444",
+      wickUpColor: "#26a69a", wickDownColor: "#ef5350",
     });
 
     chartRef.current = chart;
-    seriesRef.current = candleSeries;
+    seriesRef.current = series;
 
-    const observer = new ResizeObserver(() => {
-      chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
-    });
-    observer.observe(container);
+    const ro = new ResizeObserver(() => chart.applyOptions({ width: container.clientWidth, height: container.clientHeight }));
+    ro.observe(container);
+    return () => { ro.disconnect(); chart.remove(); };
+  }, []);
 
-    return () => {
-      observer.disconnect();
-      chart.remove();
-    };
+  // ── Load/reload history when timeframe changes ──────────────────────────────
+  const startStreaming = useCallback((tfArg: Timeframe) => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    tickCountRef.current = 0;
+
+    const candles = generateHistory(80, tfArg);
+    candlesRef.current = candles;
+    trendRef.current = (Math.random() - 0.5) * 2;
+    trendLifeRef.current = Math.floor(Math.random() * 10 + 5);
+
+    const last = candles[candles.length - 1];
+    setLatestPrice(last.close);
+
+    if (seriesRef.current) {
+      seriesRef.current.setData(candles.map(c => ({ ...c, time: c.time as Time })));
+      chartRef.current?.timeScale().fitContent();
+    }
+
+    // Live candle seed
+    const tfSecs = tfArg === "1m" ? 60 : tfArg === "5m" ? 300 : 900;
+    const ticksPerCandle = 20; // 20 ticks = 1 full candle
+    liveRef.current = { time: last.time + tfSecs, open: last.close, high: last.close, low: last.close, close: last.close };
+
+    intervalRef.current = setInterval(() => {
+      tickCountRef.current += 1;
+      const prev = liveRef.current!;
+
+      // Update trend occasionally
+      trendLifeRef.current -= 1;
+      if (trendLifeRef.current <= 0) {
+        trendRef.current = (Math.random() - 0.5) * 2;
+        trendLifeRef.current = Math.floor(Math.random() * 10 + 5);
+      }
+
+      // Generate new tick
+      const vol = prev.close * 0.0004;
+      const drift = trendRef.current * prev.close * 0.00008;
+      const tick = (Math.random() - 0.48) * vol + drift;
+      const newClose = roundToTick(prev.close + tick);
+
+      const updated: Candle = {
+        time: prev.time,
+        open: prev.open,
+        high: roundToTick(Math.max(prev.high, newClose)),
+        low: roundToTick(Math.min(prev.low, newClose)),
+        close: newClose,
+      };
+      liveRef.current = updated;
+
+      setLatestPrice(newClose);
+
+      // Update position MAE/MFE
+      setPosition(pos => {
+        if (!pos) return pos;
+        const favPoints = pos.side === "long" ? newClose - pos.entryPrice : pos.entryPrice - newClose;
+        const advPoints = pos.side === "long" ? pos.entryPrice - newClose : newClose - pos.entryPrice;
+        return {
+          ...pos,
+          maxFav: Math.max(pos.maxFav, favPoints),
+          maxAdv: Math.max(pos.maxAdv, advPoints),
+        };
+      });
+
+      seriesRef.current?.update({ ...updated, time: updated.time as Time });
+
+      // Check if candle is "complete" (after ticksPerCandle ticks)
+      if (tickCountRef.current % ticksPerCandle === 0) {
+        candlesRef.current = [...candlesRef.current, updated];
+        const nextTime = updated.time + tfSecs;
+        liveRef.current = { time: nextTime, open: newClose, high: newClose, low: newClose, close: newClose };
+      }
+    }, 800);
+
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
 
   useEffect(() => {
-    fetchChart(symbol, interval);
-  }, [symbol, interval, fetchChart]);
+    const cleanup = startStreaming(tf);
+    return cleanup;
+  }, [tf, startStreaming]);
 
-  function placeOrder() {
-    if (!latestPrice || position) return;
-    const qty = parseFloat(size);
-    if (!qty || qty <= 0) return;
-
-    const now = candles[candles.length - 1]?.time ?? Date.now() / 1000;
-    setPosition({
-      id: crypto.randomUUID(),
-      symbol,
-      side,
-      size: qty,
-      entryPrice: latestPrice,
-      entryTime: now,
-    });
-
-    // Mark entry on chart
-    if (seriesRef.current) {
-      seriesRef.current.createPriceLine({
-        price: latestPrice,
-        color: side === "long" ? "#22c55e" : "#ef4444",
-        lineWidth: 1,
-        lineStyle: 2,
-        axisLabelVisible: true,
-        title: `${side === "long" ? "BUY" : "SELL"} @ ${fmt(latestPrice)}`,
-      });
+  // ── Orders ──────────────────────────────────────────────────────────────────
+  function placeOrder(side: "long" | "short") {
+    if (failed || passed || !latestPrice) return;
+    const price = roundToTick(latestPrice + (side === "long" ? TICK_SIZE * 2 : -TICK_SIZE * 2)); // slight slippage sim
+    if (position) {
+      // Flip or add — for simplicity, close & reverse if opposite side
+      if (position.side !== side) closePositionInternal(side, price);
+      return;
     }
+    setFeedback(null);
+    const p: Position = { side, qty, entryPrice: price, entryTime: Date.now(), maxFav: 0, maxAdv: 0 };
+    setPosition(p);
+
+    // Entry price line (try-catch for chart API compatibility)
+    try {
+      seriesRef.current?.createPriceLine({
+        price,
+        color: side === "long" ? "#26a69a" : "#ef5350",
+        lineWidth: 1, lineStyle: 2, axisLabelVisible: true,
+        title: `${side === "long" ? "▲ BUY" : "▼ SELL"} ${qty} @ ${fmt(price)}`,
+      });
+    } catch { /* price line not supported in this chart version */ }
   }
 
-  function closePosition() {
-    if (!position || !latestPrice) return;
-    const pnl = (position.side === "long"
-      ? latestPrice - position.entryPrice
-      : position.entryPrice - latestPrice) * position.size;
+  function closePositionInternal(flippedSide?: "long" | "short", flipPrice?: number) {
+    const pos = positionRef.current;
+    if (!pos || !latestPrice) return;
+    const exitPrice = flippedSide ? flipPrice! : roundToTick(latestPrice);
+    const points = pos.side === "long" ? exitPrice - pos.entryPrice : pos.entryPrice - exitPrice;
+    const pnl = pnlFromPoints(points, pos.qty);
 
-    const newBalance = balance + pnl;
-    setBalance(newBalance);
-    if (newBalance > peakBalance) setPeakBalance(newBalance);
+    const trade: ClosedTrade = {
+      id: crypto.randomUUID(),
+      side: pos.side, qty: pos.qty, entryPrice: pos.entryPrice, exitPrice,
+      pnl, maxFav: pos.maxFav, maxAdv: pos.maxAdv, time: Date.now(),
+    };
 
-    setTrades(prev => [{
-      id: position.id,
-      symbol: position.symbol,
-      side: position.side,
-      size: position.size,
-      entryPrice: position.entryPrice,
-      exitPrice: latestPrice,
-      pnl,
-      time: Date.now(),
-    }, ...prev]);
+    setBalance(b => {
+      const next = b + pnl;
+      if (next <= MAX_LOSS_LIMIT || -dailyPnl >= MAX_DAILY_LOSS) setFailed(true);
+      return next;
+    });
+    setRealizedPnl(r => {
+      const next = r + pnl;
+      if (next >= PROFIT_TARGET) setPassed(true);
+      return next;
+    });
+    setTrades(prev => [trade, ...prev]);
+    setFeedback(buildFeedback(trade));
     setPosition(null);
 
-    if (seriesRef.current && candles.length > 0) {
-      const chartData = candles.map(c => ({
-        time: c.time as unknown as import("lightweight-charts").Time,
-        open: c.open, high: c.high, low: c.low, close: c.close,
-      }));
-      seriesRef.current.setData(chartData);
+    // Reload chart data to clear price line
+    if (seriesRef.current && candlesRef.current.length > 0) {
+      seriesRef.current.setData(candlesRef.current.map(c => ({ ...c, time: c.time as Time })));
+      if (liveRef.current) seriesRef.current.update({ ...liveRef.current, time: liveRef.current.time as Time });
     }
   }
 
-  function resetAccount() {
+  function closePosition() { closePositionInternal(); }
+
+  function reset() {
+    if (intervalRef.current) clearInterval(intervalRef.current);
     setBalance(STARTING_BALANCE);
-    setStartOfDayBalance(STARTING_BALANCE);
-    setPeakBalance(STARTING_BALANCE);
+    setRealizedPnl(0);
     setPosition(null);
     setTrades([]);
-    if (seriesRef.current && candles.length > 0) {
-      const chartData = candles.map(c => ({
-        time: c.time as unknown as import("lightweight-charts").Time,
-        open: c.open, high: c.high, low: c.low, close: c.close,
-      }));
-      seriesRef.current.setData(chartData);
-    }
+    setFeedback(null);
+    setFailed(false);
+    setPassed(false);
+    startStreaming(tf);
   }
 
-  return (
-    <div className="flex flex-col bg-neutral-950" style={{ height: "100vh" }}>
-      {/* Top bar */}
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-neutral-900 border-b border-neutral-800 flex-shrink-0">
-        <Activity className="w-4 h-4 text-neutral-400" />
-        <span className="text-xs font-bold text-white uppercase tracking-widest">Paper Trading Simulator</span>
-        <div className="flex-1" />
+  const gradeColors: Record<string, string> = { A: "text-green-400", B: "text-blue-400", C: "text-amber-400", D: "text-red-400" };
+  const QTYS = [1, 3, 5, 10, 15];
+  const canTrade = !failed && !passed && !position;
+  const isLong = position?.side === "long";
+  const isShort = position?.side === "short";
 
-        {/* Symbol picker */}
-        <div className="relative">
-          <button
-            onClick={() => setShowSymbolMenu(v => !v)}
-            className="flex items-center gap-1.5 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
-          >
-            {symbol} <ChevronDown className="w-3 h-3" />
-          </button>
-          {showSymbolMenu && (
-            <div className="absolute top-full left-0 mt-1 bg-neutral-800 border border-neutral-700 rounded-xl overflow-hidden z-50 shadow-xl">
-              {SYMBOLS.map(s => (
-                <button key={s} onClick={() => { setSymbol(s); setShowSymbolMenu(false); }}
-                  className={cn("block w-full text-left px-4 py-2 text-xs font-bold hover:bg-neutral-700 transition-colors",
-                    s === symbol ? "text-white" : "text-neutral-300"
-                  )}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
+  return (
+    <div className="flex flex-col" style={{ height: "100vh", background: "#0d0d0d" }}>
+
+      {/* ── Top bar ─────────────────────────────────────────────────────────── */}
+      <div className="flex items-center gap-0 px-3 py-0 flex-shrink-0 border-b border-[#1a1a1a]" style={{ background: "#111", height: 44 }}>
+        {/* Back */}
+        <Link href="/pro-tools" className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500 hover:text-white transition-colors mr-4">
+          <ChevronLeft className="w-3.5 h-3.5" />
+        </Link>
+
+        <Activity className="w-3.5 h-3.5 text-neutral-500 mr-2" />
+        <span className="text-[12px] font-black text-white tracking-wide mr-4">TRAINING CAMP</span>
+        <span className="text-[10px] text-neutral-600 font-bold px-1.5 py-0.5 rounded bg-neutral-800 mr-4">BETA</span>
+
+        {/* Metrics */}
+        <div className="flex items-center gap-5">
+          <Metric label="BAL" value={`$${fmt(effectiveBalance)}`} warn={effectiveBalance < STARTING_BALANCE * 0.97} />
+          <Metric label="MLL" value={`$${fmt(MAX_LOSS_LIMIT)}`} />
+          <Metric label="RP&L" value={fmtPnl(realizedPnl)} color={realizedPnl >= 0 ? "#26a69a" : "#ef5350"} />
+          <Metric label="UP&L" value={fmtPnl(uPnl)} color={uPnl >= 0 ? "#26a69a" : "#ef5350"} />
         </div>
 
-        {/* Interval picker */}
-        <div className="flex bg-neutral-800 rounded-lg overflow-hidden">
-          {INTERVALS.map(iv => (
-            <button key={iv.value}
-              onClick={() => setInterval(iv)}
-              className={cn("px-3 py-1.5 text-xs font-bold transition-colors",
-                iv.value === interval.value ? "bg-neutral-600 text-white" : "text-neutral-400 hover:text-white"
+        <div className="flex-1" />
+
+        {/* Timeframe picker */}
+        <div className="flex items-center rounded-lg overflow-hidden border border-[#222] mr-2">
+          {TIMEFRAMES.map(t => (
+            <button key={t} onClick={() => { if (!position) setTf(t); }}
+              className={cn("px-3 py-1.5 text-[11px] font-bold transition-colors",
+                t === tf ? "bg-neutral-700 text-white" : "bg-transparent text-neutral-500 hover:text-white"
               )}>
-              {iv.label}
+              {t}
             </button>
           ))}
         </div>
 
-        <button onClick={() => fetchChart(symbol, interval)}
-          className="flex items-center gap-1 text-neutral-400 hover:text-white transition-colors">
-          <RefreshCw className={cn("w-3.5 h-3.5", loading && "animate-spin")} />
+        {/* Reset */}
+        <button onClick={reset} title="Reset account"
+          className="flex items-center gap-1.5 text-[11px] text-neutral-500 hover:text-white border border-[#222] hover:border-neutral-500 rounded-lg px-2.5 py-1.5 transition-colors">
+          <RotateCcw className="w-3 h-3" />
         </button>
-
-        {latestPrice && (
-          <div className="text-xs font-bold text-white">
-            {latestPrice && `$${fmt(latestPrice)}`}
-            <span className="text-neutral-500 ml-1 text-[10px]">{currency}</span>
-          </div>
-        )}
       </div>
 
-      {/* Combine status bar */}
-      {(combinePassed || combineFailed) && (
-        <div className={cn("px-4 py-2 text-center text-xs font-bold flex-shrink-0",
-          combinePassed ? "bg-green-900 text-green-300" : "bg-red-900 text-red-300"
-        )}>
-          {combinePassed ? "COMBINE PASSED — Profit target reached! Well done." : "COMBINE FAILED — You have breached a risk limit. Reset to try again."}
+      {/* ── Status banner ───────────────────────────────────────────────────── */}
+      {(failed || passed) && (
+        <div className={cn("flex items-center justify-center gap-3 py-2 text-[12px] font-bold flex-shrink-0",
+          passed ? "bg-green-900/60 text-green-300 border-b border-green-800" : "bg-red-900/60 text-red-300 border-b border-red-800")}>
+          {passed ? "🎯 COMBINE PASSED — Profit target reached! Hit reset to start a new session." : "⚠ ACCOUNT STOPPED — Risk limit breached. Hit reset to try again."}
         </div>
       )}
 
-      {/* Main: chart + panel */}
+      {/* ── Main area ───────────────────────────────────────────────────────── */}
       <div className="flex flex-1 min-h-0">
+
         {/* Chart */}
-        <div ref={chartContainerRef} className="flex-1 min-w-0" />
+        <div ref={containerRef} className="flex-1 min-w-0" />
 
         {/* Right panel */}
-        <div className="w-64 flex-shrink-0 bg-neutral-900 border-l border-neutral-800 flex flex-col overflow-y-auto">
+        <div className="w-[260px] flex-shrink-0 flex flex-col border-l border-[#1a1a1a]" style={{ background: "#111" }}>
 
-          {/* Account stats */}
-          <div className="px-4 py-3 border-b border-neutral-800">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Account</p>
-            <div className="flex justify-between items-center mb-1">
-              <span className="text-xs text-neutral-400">Balance</span>
-              <span className="text-xs font-bold text-white">${fmt(effectiveBalance)}</span>
-            </div>
-            <div className="flex justify-between items-center mb-1">
-              <span className="text-xs text-neutral-400">Total P&L</span>
-              <span className={cn("text-xs font-bold", totalPnl >= 0 ? "text-green-400" : "text-red-400")}>
-                {fmtUsd(totalPnl)}
-              </span>
-            </div>
-            <div className="flex justify-between items-center mb-1">
-              <span className="text-xs text-neutral-400">Daily P&L</span>
-              <span className={cn("text-xs font-bold", dailyPnl >= 0 ? "text-green-400" : "text-red-400")}>
-                {fmtUsd(dailyPnl)}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-xs text-neutral-400">Drawdown</span>
-              <span className={cn("text-xs font-bold", drawdown >= -MAX_DRAWDOWN * 0.5 ? "text-neutral-300" : "text-red-400")}>
-                {drawdownPct.toFixed(1)}%
-              </span>
+          {/* Current price */}
+          <div className="px-4 py-3 border-b border-[#1a1a1a]">
+            <div className="flex items-end justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">MTC · Micro</span>
+              <span className="text-[18px] font-black text-white tabular-nums">{fmt(latestPrice)}</span>
             </div>
           </div>
 
-          {/* Combine goals */}
-          <div className="px-4 py-3 border-b border-neutral-800">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Combine Goals</p>
-            <CombineGoal
-              icon={Target}
-              label="Profit Target"
-              value={`$${fmt(totalPnl < 0 ? 0 : totalPnl)} / $${fmt(PROFIT_TARGET)}`}
-              progress={Math.min(1, Math.max(0, totalPnl / PROFIT_TARGET))}
-              color="green"
-              good={!combineFailed}
-            />
-            <div className="h-2" />
-            <CombineGoal
-              icon={AlertTriangle}
-              label="Max Daily Loss"
-              value={`$${fmt(Math.abs(Math.min(0, dailyPnl)))} / $${fmt(MAX_DAILY_LOSS)}`}
-              progress={Math.min(1, Math.max(0, -dailyPnl / MAX_DAILY_LOSS))}
-              color="red"
-              good={!combineStatus.dailyLoss}
-            />
-            <div className="h-2" />
-            <CombineGoal
-              icon={AlertTriangle}
-              label="Max Drawdown"
-              value={`${Math.abs(Math.min(0, drawdownPct)).toFixed(1)}% / 5%`}
-              progress={Math.min(1, Math.max(0, -drawdown / MAX_DRAWDOWN))}
-              color="red"
-              good={!combineStatus.drawdown}
-            />
-          </div>
+          {/* Feedback panel */}
+          {feedback && !position && (
+            <div className="mx-3 mt-3 rounded-xl border overflow-hidden flex-shrink-0"
+              style={{ borderColor: feedback.pnl >= 0 ? "#1a3a2a" : "#3a1a1a", background: feedback.pnl >= 0 ? "#0d1f16" : "#1f0d0d" }}>
+              <div className="px-3 py-2.5 flex items-start gap-2.5">
+                <span className={cn("text-[22px] font-black leading-none mt-0.5", gradeColors[feedback.grade])}>{feedback.grade}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-bold text-white leading-tight mb-1">{feedback.headline}</p>
+                  <p className="text-[10px] text-neutral-500 leading-relaxed">{feedback.detail}</p>
+                </div>
+              </div>
+              <div className={cn("px-3 py-1.5 text-[10px] font-bold border-t", feedback.pnl >= 0 ? "text-green-400 border-green-900/40" : "text-red-400 border-red-900/40")}>
+                {fmtPnl(feedback.pnl)} on this trade
+              </div>
+            </div>
+          )}
 
-          {/* Open position */}
+          {/* Open position info */}
           {position && (
-            <div className="px-4 py-3 border-b border-neutral-800">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Open Position</p>
-              <div className="bg-neutral-800 rounded-xl p-3">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-1.5">
-                    {position.side === "long"
-                      ? <TrendingUp className="w-3.5 h-3.5 text-green-400" />
-                      : <TrendingDown className="w-3.5 h-3.5 text-red-400" />}
-                    <span className="text-xs font-bold text-white uppercase">{position.side}</span>
-                    <span className="text-xs text-neutral-400">{position.symbol}</span>
-                  </div>
-                  <span className={cn("text-xs font-bold", currentPnl >= 0 ? "text-green-400" : "text-red-400")}>
-                    {fmtUsd(currentPnl)}
+            <div className="mx-3 mt-3 rounded-xl border border-[#222] overflow-hidden flex-shrink-0" style={{ background: "#0d0d0d" }}>
+              <div className="px-3 py-2.5 flex items-center justify-between border-b border-[#1a1a1a]">
+                <div className="flex items-center gap-1.5">
+                  {isLong ? <TrendingUp className="w-3.5 h-3.5 text-[#26a69a]" /> : <TrendingDown className="w-3.5 h-3.5 text-[#ef5350]" />}
+                  <span className={cn("text-[11px] font-black uppercase", isLong ? "text-[#26a69a]" : "text-[#ef5350]")}>
+                    {isLong ? "LONG" : "SHORT"} {position.qty}
                   </span>
                 </div>
-                <div className="text-[10px] text-neutral-500">
-                  {position.size} unit{position.size !== 1 ? "s" : ""} @ ${fmt(position.entryPrice)}
-                </div>
-                <button
-                  onClick={closePosition}
-                  className={cn("mt-2.5 w-full text-xs font-bold py-1.5 rounded-lg transition-colors",
-                    currentPnl >= 0
-                      ? "bg-green-600 hover:bg-green-500 text-white"
-                      : "bg-red-600 hover:bg-red-500 text-white"
-                  )}>
-                  Close — {fmtUsd(currentPnl)}
-                </button>
+                <span className={cn("text-[13px] font-black tabular-nums", uPnl >= 0 ? "text-[#26a69a]" : "text-[#ef5350]")}>
+                  {fmtPnl(uPnl)}
+                </span>
+              </div>
+              <div className="px-3 py-2 text-[10px] text-neutral-600">
+                Entry: <span className="text-neutral-400 font-bold">{fmt(position.entryPrice)}</span>
+                <span className="mx-1.5 text-neutral-700">·</span>
+                Current: <span className="text-neutral-400 font-bold">{fmt(latestPrice)}</span>
               </div>
             </div>
           )}
 
-          {/* Order entry */}
-          {!position && (
-            <div className="px-4 py-3 border-b border-neutral-800">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">New Order</p>
-              <div className="flex rounded-xl overflow-hidden mb-3 border border-neutral-700">
-                <button
-                  onClick={() => setSide("long")}
-                  className={cn("flex-1 flex items-center justify-center gap-1 py-2 text-xs font-bold transition-colors",
-                    side === "long" ? "bg-green-700 text-white" : "bg-neutral-800 text-neutral-400 hover:text-white"
-                  )}>
-                  <TrendingUp className="w-3.5 h-3.5" /> Buy
-                </button>
-                <button
-                  onClick={() => setSide("short")}
-                  className={cn("flex-1 flex items-center justify-center gap-1 py-2 text-xs font-bold transition-colors",
-                    side === "short" ? "bg-red-700 text-white" : "bg-neutral-800 text-neutral-400 hover:text-white"
-                  )}>
-                  <TrendingDown className="w-3.5 h-3.5" /> Sell
-                </button>
-              </div>
+          {/* Spacer */}
+          <div className="flex-1" />
 
-              <div className="mb-3">
-                <label className="text-[10px] text-neutral-500 font-semibold mb-1 block">Units / Contracts</label>
-                <input
-                  type="number"
-                  value={size}
-                  onChange={e => setSize(e.target.value)}
-                  min="0.01"
-                  step="1"
-                  className="w-full bg-neutral-800 border border-neutral-700 text-white text-sm font-bold rounded-lg px-3 py-2 focus:outline-none focus:border-neutral-500"
-                />
-              </div>
-
-              {latestPrice && parseFloat(size) > 0 && (
-                <div className="text-[10px] text-neutral-500 mb-2">
-                  Notional: ${fmt(latestPrice * parseFloat(size))}
-                </div>
-              )}
-
-              <button
-                onClick={placeOrder}
-                disabled={!latestPrice || combineFailed || loading}
-                className={cn(
-                  "w-full text-xs font-bold py-2.5 rounded-xl transition-colors",
-                  side === "long"
-                    ? "bg-green-600 hover:bg-green-500 disabled:bg-neutral-700 text-white disabled:text-neutral-500"
-                    : "bg-red-600 hover:bg-red-500 disabled:bg-neutral-700 text-white disabled:text-neutral-500"
-                )}>
-                {side === "long" ? "Place Buy Order" : "Place Sell Order"}
-              </button>
-            </div>
-          )}
+          {/* Combine progress */}
+          <div className="px-4 pb-3 border-t border-[#1a1a1a] pt-3 flex-shrink-0">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-600 mb-2">Combine Progress</p>
+            <GoalBar label="Profit Target" value={realizedPnl} target={PROFIT_TARGET} positive />
+            <div className="h-1.5" />
+            <GoalBar label="Daily Loss" value={Math.max(0, -dailyPnl)} target={MAX_DAILY_LOSS} positive={false} />
+          </div>
 
           {/* Trade log */}
           {trades.length > 0 && (
-            <div className="px-4 py-3 border-b border-neutral-800 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 mb-2">Trade Log</p>
-              <div className="space-y-1.5">
-                {trades.slice(0, 10).map(t => (
-                  <div key={t.id} className="flex items-center justify-between text-[10px]">
-                    <div className="flex items-center gap-1">
-                      {t.side === "long"
-                        ? <TrendingUp className="w-3 h-3 text-green-400" />
-                        : <TrendingDown className="w-3 h-3 text-red-400" />}
-                      <span className="text-neutral-400">{t.symbol}</span>
-                    </div>
-                    <span className={cn("font-bold", t.pnl >= 0 ? "text-green-400" : "text-red-400")}>
-                      {fmtUsd(t.pnl)}
-                    </span>
+            <div className="px-4 py-3 border-t border-[#1a1a1a] flex-shrink-0 max-h-[120px] overflow-y-auto">
+              <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-600 mb-2">Trade Log</p>
+              {trades.slice(0, 8).map(t => (
+                <div key={t.id} className="flex items-center justify-between mb-1">
+                  <div className="flex items-center gap-1.5">
+                    {t.side === "long"
+                      ? <TrendingUp className="w-3 h-3 text-[#26a69a]" />
+                      : <TrendingDown className="w-3 h-3 text-[#ef5350]" />}
+                    <span className="text-[10px] text-neutral-600">{t.qty} @ {fmt(t.entryPrice)} → {fmt(t.exitPrice)}</span>
                   </div>
-                ))}
-              </div>
+                  <span className={cn("text-[10px] font-bold tabular-nums", t.pnl >= 0 ? "text-[#26a69a]" : "text-[#ef5350]")}>
+                    {fmtPnl(t.pnl)}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
 
-          {/* Reset button */}
-          <div className="px-4 py-3 mt-auto">
-            <button
-              onClick={resetAccount}
-              className="w-full text-[10px] font-bold uppercase tracking-widest text-neutral-500 hover:text-white border border-neutral-800 hover:border-neutral-600 rounded-xl py-2 transition-colors"
-            >
-              Reset Account
-            </button>
+          {/* ── Order entry ─────────────────────────────────────────────────── */}
+          <div className="border-t border-[#1a1a1a] px-4 pt-3 pb-4 flex-shrink-0" style={{ background: "#0d0d0d" }}>
+            <div className="flex items-center justify-between mb-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">Market Order</p>
+              {position && (
+                <button onClick={closePosition}
+                  className="text-[10px] font-bold text-neutral-500 hover:text-white border border-[#333] hover:border-neutral-500 rounded-lg px-2 py-1 transition-colors">
+                  Close Position
+                </button>
+              )}
+            </div>
+
+            {/* Qty picker */}
+            <div className="flex items-center gap-1.5 mb-3">
+              <button onClick={() => setQty(q => Math.max(1, q - 1))}
+                className="w-7 h-7 rounded-lg border border-[#2a2a2a] text-neutral-500 hover:text-white hover:border-neutral-500 flex items-center justify-center text-sm font-bold transition-colors">
+                −
+              </button>
+              {QTYS.map(q => (
+                <button key={q} onClick={() => setQty(q)}
+                  className={cn("flex-1 h-7 rounded-lg text-[11px] font-bold transition-colors border",
+                    qty === q ? "bg-neutral-700 text-white border-neutral-600" : "border-[#2a2a2a] text-neutral-500 hover:text-white hover:border-neutral-500"
+                  )}>
+                  {q}
+                </button>
+              ))}
+              <button onClick={() => setQty(q => q + 1)}
+                className="w-7 h-7 rounded-lg border border-[#2a2a2a] text-neutral-500 hover:text-white hover:border-neutral-500 flex items-center justify-center text-sm font-bold transition-colors">
+                +
+              </button>
+            </div>
+
+            {/* Buy / Sell buttons */}
+            <div className="flex gap-2">
+              <button
+                onClick={() => placeOrder("long")}
+                disabled={failed || passed || isLong}
+                className={cn(
+                  "flex-1 py-3 rounded-xl text-[13px] font-black tracking-wide transition-all",
+                  isLong
+                    ? "bg-[#1a3a2a] text-[#26a69a] border border-[#26a69a]/30 cursor-default"
+                    : canTrade
+                      ? "bg-[#26a69a] hover:bg-[#2bbbad] text-black active:scale-[0.97]"
+                      : "bg-[#1a3a2a] text-[#26a69a]/40 cursor-not-allowed"
+                )}
+              >
+                {isLong ? `▲ LONG ${qty}` : `Buy +${qty}`}
+              </button>
+              <button
+                onClick={() => placeOrder("short")}
+                disabled={failed || passed || isShort}
+                className={cn(
+                  "flex-1 py-3 rounded-xl text-[13px] font-black tracking-wide transition-all",
+                  isShort
+                    ? "bg-[#3a1a1a] text-[#ef5350] border border-[#ef5350]/30 cursor-default"
+                    : canTrade
+                      ? "bg-[#ef5350] hover:bg-[#f55a57] text-black active:scale-[0.97]"
+                      : "bg-[#3a1a1a] text-[#ef5350]/40 cursor-not-allowed"
+                )}
+              >
+                {isShort ? `▼ SHORT ${qty}` : `Sell −${qty}`}
+              </button>
+            </div>
+
+            {position && (
+              <button onClick={closePosition}
+                className={cn(
+                  "mt-2 w-full py-2.5 rounded-xl text-[12px] font-black tracking-wide transition-all border",
+                  uPnl >= 0
+                    ? "border-[#26a69a]/40 text-[#26a69a] hover:bg-[#26a69a]/10"
+                    : "border-[#ef5350]/40 text-[#ef5350] hover:bg-[#ef5350]/10"
+                )}>
+                Close — {fmtPnl(uPnl)}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -495,30 +541,35 @@ export default function SimulatorPage() {
   );
 }
 
-function CombineGoal({
-  icon: Icon, label, value, progress, color, good,
-}: {
-  icon: typeof Target;
-  label: string;
-  value: string;
-  progress: number;
-  color: "green" | "red";
-  good: boolean;
-}) {
+// ── Sub-components ────────────────────────────────────────────────────────────
+function Metric({ label, value, color, warn }: { label: string; value: string; color?: string; warn?: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[9px] font-bold text-neutral-600 uppercase tracking-widest">{label}</span>
+      <span className={cn("text-[13px] font-black tabular-nums", warn ? "text-red-400" : "")} style={color ? { color } : {}}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function GoalBar({ label, value, target, positive }: { label: string; value: number; target: number; positive: boolean }) {
+  const pct = Math.min(1, Math.max(0, value / target));
+  const isNearLimit = !positive && pct > 0.6;
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1">
-          <Icon className={cn("w-3 h-3", good ? "text-neutral-500" : color === "red" ? "text-red-400" : "text-green-400")} />
-          <span className="text-[10px] text-neutral-500">{label}</span>
+          {positive
+            ? <Target className="w-2.5 h-2.5 text-neutral-600" />
+            : <AlertTriangle className={cn("w-2.5 h-2.5", isNearLimit ? "text-red-500" : "text-neutral-600")} />}
+          <span className="text-[9px] text-neutral-600">{label}</span>
         </div>
-        <span className="text-[10px] font-bold text-neutral-300">{value}</span>
+        <span className="text-[9px] font-bold text-neutral-400">${fmt(value, 0)} / ${fmt(target, 0)}</span>
       </div>
-      <div className="h-1 bg-neutral-800 rounded-full overflow-hidden">
-        <div
-          className={cn("h-full rounded-full transition-all", color === "green" ? "bg-green-500" : "bg-red-500")}
-          style={{ width: `${progress * 100}%` }}
-        />
+      <div className="h-1 bg-[#1a1a1a] rounded-full overflow-hidden">
+        <div className={cn("h-full rounded-full transition-all duration-300", positive ? "bg-[#26a69a]" : isNearLimit ? "bg-red-500" : "bg-neutral-600")}
+          style={{ width: `${pct * 100}%` }} />
       </div>
     </div>
   );
