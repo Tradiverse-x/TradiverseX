@@ -95,7 +95,7 @@ export default function Layout({ children }: LayoutProps) {
               <Icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
               <span>{label}</span>
               {isSimulator && !isActive && (
-                <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>SOON</span>
+                <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>COMING SOON</span>
               )}
               {!isSimulator && !hasProTools && !isActive && <Lock className="w-3 h-3 ml-auto text-neutral-300" />}
               {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
