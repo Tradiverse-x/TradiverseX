@@ -20,7 +20,7 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
     <div className="relative">
       {/* Upgrade banner */}
       <div
-        className="rounded-2xl overflow-hidden mb-4 shadow-2xl"
+        className="rounded-2xl overflow-hidden mb-4 shadow-2xl max-w-xl"
         style={{
           border: `1px solid rgba(212,160,23,0.4)`,
           background: "rgba(10,10,10,0.97)",
