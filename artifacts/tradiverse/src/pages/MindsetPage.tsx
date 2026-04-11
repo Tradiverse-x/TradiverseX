@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Volume2, VolumeX, Wind } from "lucide-react";
+import { ArrowLeft, Volume2, VolumeX, Wind, Mic, MicOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // ─── Room definitions ──────────────────────────────────────────────────────────
@@ -293,9 +293,34 @@ function BreathingGuide({ cycle, accent }: { cycle: typeof ROOMS["zone"]["breath
 
 // ─── Active room view ──────────────────────────────────────────────────────────
 
+function getMaleVoice(): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis?.getVoices() ?? [];
+  const preferred = [
+    "Google UK English Male",
+    "Microsoft David Desktop - English (United States)",
+    "Microsoft Guy Online (Natural) - English (United States)",
+    "Alex",
+    "Daniel",
+    "Tom",
+    "Fred",
+  ];
+  for (const name of preferred) {
+    const v = voices.find(v => v.name === name);
+    if (v) return v;
+  }
+  // Fall back to any English male-ish voice, then any English voice
+  return (
+    voices.find(v => v.lang.startsWith("en") && /male/i.test(v.name)) ??
+    voices.find(v => v.lang.startsWith("en")) ??
+    voices[0] ??
+    null
+  );
+}
+
 function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) {
   const room = ROOMS[roomId];
   const [soundOn, setSoundOn] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * room.quotes.length));
   const [elapsed, setElapsed] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -316,6 +341,45 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
     }, 30000);
     return () => clearInterval(id);
   }, [room.quotes.length]);
+
+  // Speak quote when voice is on
+  const speakQuote = useCallback((text: string) => {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    // Voices may not load synchronously — re-query inside the callback
+    const trySpeak = () => {
+      const voice = getMaleVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = 0.78;
+      utter.pitch = 0.88;
+      utter.volume = 0.7;
+      window.speechSynthesis.speak(utter);
+    };
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => { trySpeak(); };
+    } else {
+      trySpeak();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!voiceOn) return;
+    const t = setTimeout(() => speakQuote(room.quotes[quoteIndex]), 400);
+    return () => clearTimeout(t);
+  }, [quoteIndex, voiceOn, speakQuote, room.quotes]);
+
+  const toggleVoice = useCallback(() => {
+    setVoiceOn(v => {
+      if (v) window.speechSynthesis?.cancel();
+      return !v;
+    });
+  }, []);
+
+  // Stop speech on unmount
+  useEffect(() => {
+    return () => { window.speechSynthesis?.cancel(); };
+  }, []);
 
   const toggleSound = useCallback(() => {
     if (!soundOn) {
@@ -425,7 +489,7 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
               {room.quotes[quoteIndex]}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
             <button
               onClick={() => setQuoteIndex(i => (i - 1 + room.quotes.length) % room.quotes.length)}
               className="text-xs text-neutral-600 hover:text-neutral-300 px-3 py-1.5 rounded-full border border-white/5 hover:border-white/10 transition-all"
@@ -437,6 +501,21 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
               className="text-xs text-neutral-600 hover:text-neutral-300 px-3 py-1.5 rounded-full border border-white/5 hover:border-white/10 transition-all"
             >
               Next
+            </button>
+            <button
+              onClick={() => {
+                toggleVoice();
+                if (!voiceOn) speakQuote(room.quotes[quoteIndex]);
+              }}
+              title={voiceOn ? "Turn off voice" : "Read quote aloud"}
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all"
+              style={voiceOn
+                ? { color: accent, borderColor: accent + "55", background: accent + "18" }
+                : { color: "#4b5563", borderColor: "rgba(255,255,255,0.05)" }
+              }
+            >
+              {voiceOn ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
+              {voiceOn ? "Voice on" : "Voice"}
             </button>
           </div>
           <p className="text-neutral-700 text-xs">Quotes rotate automatically every 30 seconds.</p>
