@@ -133,23 +133,23 @@ export default function StartHerePage() {
                   const isComplete = isLessonComplete(lesson.id);
                   const isLessonUnlocked = isUnlocked && isLessonUnlockedInPath(lesson.id, completedLessons);
                   const isFree = isLessonFree(lesson.id);
-                  const isAccessible = isFree || user?.isPremium;
+                  const isAccessible = isFree || user?.isPremium || isLessonUnlocked;
 
                   return (
                     <div
                       key={lesson.id}
-                      onClick={() => isLessonUnlocked && handleLessonClick(lesson.id, isLessonUnlocked)}
+                      onClick={() => isAccessible && handleLessonClick(lesson.id, isAccessible)}
                       className={cn(
                         "px-5 py-3.5 flex items-center gap-3 transition-all duration-150",
-                        isLessonUnlocked && "hover:bg-neutral-50 cursor-pointer",
-                        !isLessonUnlocked && "opacity-50 cursor-not-allowed"
+                        isAccessible && "hover:bg-neutral-50 cursor-pointer",
+                        !isAccessible && "opacity-50 cursor-not-allowed"
                       )}
                     >
                       {/* Status icon */}
                       <div className="flex-shrink-0">
                         {isComplete ? (
                           <CheckCircle2 className="w-5 h-5 text-neutral-700" />
-                        ) : isLessonUnlocked ? (
+                        ) : isAccessible ? (
                           <Circle className="w-5 h-5 text-neutral-300" />
                         ) : (
                           <Lock className="w-4 h-4 text-neutral-300" />
@@ -159,7 +159,7 @@ export default function StartHerePage() {
                       {/* Lesson info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className={cn("text-sm font-semibold", isComplete ? "text-neutral-500" : isLessonUnlocked ? "text-neutral-900" : "text-neutral-400")}>
+                          <p className={cn("text-sm font-semibold", isComplete ? "text-neutral-500" : isAccessible ? "text-neutral-900" : "text-neutral-400")}>
                             {lesson.title}
                           </p>
                           {!isFree && !isAccessible && (
@@ -174,7 +174,7 @@ export default function StartHerePage() {
                         </div>
                       </div>
 
-                      {isLessonUnlocked && !isComplete && (
+                      {isAccessible && !isComplete && (
                         <ChevronRight className="w-4 h-4 text-neutral-300 flex-shrink-0" />
                       )}
                       {isComplete && (
