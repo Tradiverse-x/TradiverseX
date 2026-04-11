@@ -88,12 +88,16 @@ export default function Layout({ children }: LayoutProps) {
         </div>
         {toolItems.map(({ href, label, icon: Icon }) => {
           const isActive = location === href;
+          const isSimulator = href === "/simulator";
           return (
             <Link key={href} href={href} onClick={onLinkClick}
               className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
               <Icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-700")} strokeWidth={1.8} />
               <span>{label}</span>
-              {!hasProTools && !isActive && <Lock className="w-3 h-3 ml-auto text-neutral-300" />}
+              {isSimulator && !isActive && (
+                <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>SOON</span>
+              )}
+              {!isSimulator && !hasProTools && !isActive && <Lock className="w-3 h-3 ml-auto text-neutral-300" />}
               {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-neutral-400" />}
             </Link>
           );

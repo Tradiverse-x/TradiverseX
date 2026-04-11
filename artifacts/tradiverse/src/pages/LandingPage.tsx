@@ -142,13 +142,17 @@ export default function LandingPage() {
   const autoTo = params.get("to") ?? "/today";
 
   // Auto-login when ?access=owner is in the URL
+  // Step 1: trigger quickLogin on mount if needed
   useEffect(() => {
-    if (showDemo) {
-      if (!user) quickLogin();
-      navigate(autoTo);
-    }
+    if (showDemo && !user) quickLogin();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Step 2: once user is set, navigate to the target page (or /today for regular logged-in sessions)
+  useEffect(() => {
+    if (user) navigate(showDemo ? autoTo : "/today");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
