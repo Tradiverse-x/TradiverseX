@@ -243,25 +243,21 @@ function TourBubble({
   useEffect(() => {
     const el = targetRef.current;
     if (!el) return;
-    // Scroll the target into the centre of the viewport, then measure after layout settles
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    let raf: number;
-    // Two rAF frames: first allows scroll to start, second lets layout settle
-    const measure = () => {
+    // Clear old layout immediately so no stale bubble shows during transition
+    setLayout(null);
+    // Instant scroll (no animation) so position is valid on the very next frame
+    el.scrollIntoView({ behavior: "instant", block: "center" });
+    // Measure on the next animation frame — layout is already settled after instant scroll
+    const raf = requestAnimationFrame(() => {
       const hl = el.getBoundingClientRect();
       const bubbleW = 284;
       const gap = 16;
-      // Prefer placing below; if too close to bottom, place above
       let top = hl.bottom + gap;
       if (top + 180 > window.innerHeight) top = Math.max(gap, hl.top - 180 - gap);
       const left = Math.max(12, Math.min(hl.left + hl.width / 2 - bubbleW / 2, window.innerWidth - bubbleW - 12));
       setLayout({ hl, bx: { top, left } });
-    };
-    // Wait for scrollIntoView to settle (~350ms) then measure
-    const timer = setTimeout(() => {
-      raf = requestAnimationFrame(measure);
-    }, 350);
-    return () => { clearTimeout(timer); cancelAnimationFrame(raf); };
+    });
+    return () => cancelAnimationFrame(raf);
   }, [targetRef, step]);
 
   if (!layout) return null;
@@ -853,10 +849,17 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
           title={tourSteps[tourStep - 1].title}
           body={tourSteps[tourStep - 1].body}
           onNext={() => {
-            if (tourStep >= tourSteps.length) setTourStep(0);
-            else setTourStep(s => s + 1);
+            if (tourStep >= tourSteps.length) {
+              setTourStep(0);
+              window.scrollTo({ top: 0, behavior: "instant" });
+            } else {
+              setTourStep(s => s + 1);
+            }
           }}
-          onSkip={() => setTourStep(0)}
+          onSkip={() => {
+            setTourStep(0);
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }}
         />
       )}
     </div>
