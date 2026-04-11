@@ -41,11 +41,6 @@ const STEPS = [
     desc: "Reinforce each lesson with targeted quizzes. Track your score and spot exactly where your knowledge gaps are.",
   },
   {
-    target: "tour-programs",
-    title: "Programs",
-    desc: "Structured beginner-to-advanced learning paths and the Prop Firm Combine program. Follow the steps, don't guess.",
-  },
-  {
     target: "tour-protools",
     title: "Pro Tools",
     desc: "Trading Journal, Calendar, and Analytics Dashboard. Log every trade, track your patterns, and review performance data. One-time unlock.",
