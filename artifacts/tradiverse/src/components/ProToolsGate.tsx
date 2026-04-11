@@ -1,4 +1,3 @@
-import { Link } from "wouter";
 import { Zap, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { STRIPE_LINKS } from "@/lib/stripeLinks";
@@ -20,19 +19,10 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
 
   return (
     <div className="relative">
-      {/* Faded / blurred preview */}
+      {/* Upgrade banner — top of page, visible immediately on entry */}
       <div
-        className="select-none pointer-events-none"
-        style={{ opacity: 0.7, filter: "blur(1px)", userSelect: "none" }}
-      >
-        {children}
-      </div>
-
-      {/* Sticky upgrade bar — always sharp */}
-      <div
-        className="sticky bottom-4 left-0 right-0 mx-auto mt-4 z-20 rounded-2xl overflow-hidden"
+        className="rounded-2xl overflow-hidden mb-5"
         style={{
-          maxWidth: 520,
           background: "linear-gradient(135deg, #111 0%, #1a1a1a 100%)",
           border: `1px solid rgba(212,160,23,0.45)`,
           boxShadow: `0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,160,23,0.12), 0 0 20px rgba(212,160,23,0.08)`,
@@ -41,10 +31,12 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
         <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
         <div className="flex items-center gap-4 px-5 py-4">
           <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{ background: "rgba(212,160,23,0.15)", border: `1px solid rgba(212,160,23,0.35)` }}
           >
-            {isBundleOffer ? <Sparkles className="w-4 h-4" style={{ color: GOLD }} /> : <Zap className="w-4 h-4" style={{ color: GOLD }} />}
+            {isBundleOffer
+              ? <Sparkles className="w-5 h-5" style={{ color: GOLD }} />
+              : <Zap className="w-5 h-5" style={{ color: GOLD }} />}
           </div>
           <div className="flex-1 min-w-0">
             {isBundleOffer ? (
@@ -69,13 +61,27 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
             style={{
               background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
               color: "#0a0a0a",
-              pointerEvents: "auto",
               boxShadow: `0 0 12px rgba(212,160,23,0.4)`,
             }}
           >
             {isBundleOffer ? "$39.99 — Member Rate" : "$49.99 — Lifetime"}
           </a>
         </div>
+      </div>
+
+      {/* Blurred preview below */}
+      <div className="relative">
+        <div
+          className="select-none pointer-events-none"
+          style={{ opacity: 0.5, filter: "blur(2px)", userSelect: "none" }}
+        >
+          {children}
+        </div>
+        {/* Fade out the bottom of the preview */}
+        <div
+          className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+          style={{ background: "linear-gradient(to bottom, transparent, #f5f5f5)" }}
+        />
       </div>
     </div>
   );
