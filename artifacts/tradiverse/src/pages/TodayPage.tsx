@@ -616,7 +616,7 @@ export default function TodayPage() {
           {/* Streak */}
           <div className="flex items-center gap-2 mb-3">
             <span className="text-lg">🔥</span>
-            <span className="text-[13px] font-bold text-neutral-800">{streak} Days</span>
+            <span className="text-[13px] font-bold text-neutral-800">{completedLessons.length > 0 ? streak : 0} Days</span>
           </div>
 
           {/* P&L + Win Rate side by side */}
