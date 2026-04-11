@@ -144,8 +144,8 @@ export default function AccountPage() {
             <Gift className="w-4 h-4 text-neutral-400" />
             <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Refer a Friend</p>
           </div>
-          <p className="text-sm font-bold text-neutral-900 mb-1">Earn 3 days of free Premium</p>
-          <p className="text-xs text-neutral-500 mb-3">Share your link — when a friend signs up, you both win. You get 3 extra days of Premium access per referral, and it stacks.</p>
+          <p className="text-sm font-bold text-neutral-900 mb-1">Refer 3 friends, get 3 days free</p>
+          <p className="text-xs text-neutral-500 mb-3">Share your link — once 3 friends sign up using it, you unlock 3 free days of Premium access. One reward, no stacking.</p>
           <div className="flex items-center gap-2 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2">
             <span className="flex-1 text-xs text-neutral-600 truncate">{referralLink}</span>
             <button

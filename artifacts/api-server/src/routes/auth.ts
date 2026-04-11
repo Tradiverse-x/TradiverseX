@@ -591,16 +591,27 @@ router.post("/referral/redeem", async (req, res) => {
     const [newUser] = await db.select().from(users).where(eq(users.email, key));
     if (newUser?.referredBy) { res.status(400).json({ error: "Referral already applied." }); return; }
 
-    // Grant referrer 3 more days of premium (stacks)
-    const now = new Date();
-    const base = referrer.premiumExpiresAt && new Date(referrer.premiumExpiresAt) > now
-      ? new Date(referrer.premiumExpiresAt)
-      : now;
-    const newExpiry = new Date(base.getTime() + 3 * 24 * 60 * 60 * 1000);
-    await db.update(users).set({ premiumExpiresAt: newExpiry }).where(eq(users.email, referrer.email));
+    // Count how many referrals the referrer already has
+    const existingReferrals = await db.select({ email: users.email }).from(users).where(eq(users.referredBy, code));
+    const currentCount = existingReferrals.length;
+
+    // Max 3 referrals — no stacking, 3 days total awarded only when 3rd referral is made
+    if (currentCount >= 3) {
+      // Reward already reached — mark the referral but don't grant more premium
+      await db.update(users).set({ referredBy: code }).where(eq(users.email, key));
+      res.json({ ok: true, referrerName: referrer.name });
+      return;
+    }
 
     // Mark new user's referredBy
     await db.update(users).set({ referredBy: code }).where(eq(users.email, key));
+
+    // If this is the 3rd referral, grant exactly 3 days of premium (no stacking)
+    if (currentCount + 1 >= 3) {
+      const now = new Date();
+      const newExpiry = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+      await db.update(users).set({ premiumExpiresAt: newExpiry }).where(eq(users.email, referrer.email));
+    }
 
     res.json({ ok: true, referrerName: referrer.name });
   } catch {
