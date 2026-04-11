@@ -186,7 +186,7 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-[#f5f5f5] flex w-full" style={{ overflowX: "clip" }}>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-neutral-200 fixed top-0 left-0 h-full z-30 shadow-sm">
+      <aside className="hidden md:flex flex-col w-64 bg-white border-r border-neutral-200 fixed top-0 left-0 h-full z-30 shadow-sm">
         {/* Logo */}
         <div className="flex items-center gap-2.5 px-6 py-5 border-b border-neutral-100">
           <img src={LOGO_URL} alt="Tradiverse.X" className="w-8 h-8 rounded-lg object-contain shadow-sm bg-black" />
@@ -233,7 +233,7 @@ export default function Layout({ children }: LayoutProps) {
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-neutral-200 shadow-sm">
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-neutral-200 shadow-sm">
         <div className="flex items-center justify-between px-4 h-14">
           <div className="flex items-center gap-2">
             <img src={LOGO_URL} alt="Tradiverse.X" className="w-7 h-7 rounded-lg object-contain shadow-sm bg-black" />
@@ -262,8 +262,8 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 min-h-screen flex flex-col" style={{ maxWidth: "100%", overflowX: "clip" }}>
-        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 lg:px-6 py-6" style={{ boxSizing: "border-box", overflowX: "clip" }}>
+      <main className="flex-1 md:ml-64 pt-14 md:pt-0 min-h-screen flex flex-col" style={{ maxWidth: "100%", overflowX: "clip" }}>
+        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 md:px-6 py-6" style={{ boxSizing: "border-box", overflowX: "clip" }}>
           {children}
         </div>
         <AppFooter />

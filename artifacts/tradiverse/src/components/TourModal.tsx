@@ -71,7 +71,7 @@ export default function TourModal({ onClose }: TourModalProps) {
   const [vw, setVw] = useState(window.innerWidth);
   const [vh, setVh] = useState(window.innerHeight);
 
-  const isMobile = vw < 1024;
+  const isMobile = vw < 768;
   const isLast = step === STEPS.length - 1;
 
   function handleClose() {
