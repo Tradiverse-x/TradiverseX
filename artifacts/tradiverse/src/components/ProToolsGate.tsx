@@ -71,17 +71,11 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
       </div>
 
       {/* Blurred content preview */}
-      <div className="relative overflow-hidden" style={{ maxHeight: 400 }}>
-        <div
-          className="select-none pointer-events-none"
-          style={{ opacity: 0.7, filter: "blur(1px)", userSelect: "none" }}
-        >
-          {children}
-        </div>
-        <div
-          className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none"
-          style={{ background: "linear-gradient(to bottom, transparent, #f5f5f5)" }}
-        />
+      <div
+        className="select-none pointer-events-none"
+        style={{ opacity: 0.7, filter: "blur(1px)", userSelect: "none" }}
+      >
+        {children}
       </div>
     </div>
   );
