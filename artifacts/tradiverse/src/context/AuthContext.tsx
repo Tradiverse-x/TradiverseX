@@ -5,6 +5,7 @@ export interface User {
   name: string;
   isPremium: boolean;
   hasProTools: boolean;
+  tourDone?: boolean;
   picture?: string;
   googleId?: string;
   referralCode?: string;

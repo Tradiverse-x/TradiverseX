@@ -10,7 +10,7 @@ import { useProToolsModal } from "@/context/ProToolsContext";
 import { lessons } from "@/data/lessons";
 import { startHerePath } from "@/data/startHerePath";
 import { cn } from "@/lib/utils";
-import TourModal, { shouldShowTour } from "@/components/TourModal";
+import TourModal, { shouldShowTour, markTourDone } from "@/components/TourModal";
 
 
 // ─── Mini calendar data ────────────────────────────────────────────────────────
@@ -148,7 +148,7 @@ type Level = typeof PATH_LEVELS[number];
 const VISITED_KEY = "tradiverse_visited";
 
 export default function TodayPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { completedLessons } = useProgress();
   const { openModal } = useProToolsModal();
   const [, navigate] = useLocation();
@@ -246,14 +246,20 @@ export default function TodayPage() {
     setEodOpen(false);
   }
 
-  // Show the app tour once on desktop only (sidebar is hidden on mobile)
+  // Show the app tour once on desktop only — wait for auth to load first
   useEffect(() => {
-    localStorage.setItem(VISITED_KEY, "1"); // mark visited so reset=1 stays on Today
+    if (isLoading) return; // wait until we know who the user is
+    localStorage.setItem(VISITED_KEY, "1");
+    // Real user who already completed the tour on any device — sync locally and skip
+    if (user?.tourDone && user.email !== "demo@tradiverse.x") {
+      markTourDone();
+      return;
+    }
     const t = setTimeout(() => {
       if (shouldShowTour() && window.innerWidth >= 768) setShowTour(true);
     }, 400);
     return () => clearTimeout(t);
-  }, []);
+  }, [isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!user) return;
@@ -853,7 +859,20 @@ export default function TodayPage() {
       </div>
     </div>
 
-    {showTour && <TourModal onClose={() => setShowTour(false)} />}
+    {showTour && (
+      <TourModal
+        onClose={() => {
+          setShowTour(false);
+          if (user && user.email !== "demo@tradiverse.x") {
+            fetch("/api/auth/mark-tour-done", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: user.email }),
+            }).catch(() => {});
+          }
+        }}
+      />
+    )}
     </>
   );
 }

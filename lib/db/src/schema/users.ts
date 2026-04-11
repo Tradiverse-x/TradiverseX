@@ -12,6 +12,7 @@ export const users = pgTable("users", {
   referralCode:       text("referral_code").unique(),
   referredBy:         text("referred_by"),
   premiumExpiresAt:   timestamp("premium_expires_at"),
+  tourDone:           boolean("tour_done").notNull().default(false),
 });
 
 export type User    = typeof users.$inferSelect;

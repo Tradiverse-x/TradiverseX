@@ -31,6 +31,7 @@ function isEffectivelyPremium(u: { isPremium: boolean; premiumExpiresAt?: Date |
 
 function toUserResponse(u: {
   email: string; name: string; isPremium: boolean; hasProTools: boolean;
+  tourDone?: boolean | null;
   picture?: string | null; googleId?: string | null;
   referralCode?: string | null; premiumExpiresAt?: Date | null;
 }) {
@@ -39,6 +40,7 @@ function toUserResponse(u: {
     name: u.name,
     isPremium: isEffectivelyPremium(u),
     hasProTools: u.hasProTools,
+    tourDone: u.tourDone ?? false,
     picture: u.picture ?? undefined,
     googleId: u.googleId ?? undefined,
     referralCode: u.referralCode ?? undefined,
@@ -213,6 +215,18 @@ router.post("/activate-protools", async (req, res) => {
     }
     const key = email.toLowerCase().trim();
     await db.update(users).set({ hasProTools: true }).where(eq(users.email, key));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
+router.post("/mark-tour-done", async (req, res) => {
+  try {
+    const { email } = req.body as { email: string };
+    if (!email) { res.status(400).json({ error: "Email required." }); return; }
+    const key = email.toLowerCase().trim();
+    await db.update(users).set({ tourDone: true }).where(eq(users.email, key));
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: "Server error." });
