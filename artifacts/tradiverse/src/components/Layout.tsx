@@ -34,7 +34,7 @@ export default function Layout({ children }: LayoutProps) {
   const pathCompleted = completedLessons.length;
   const pathPct = Math.min(100, Math.round((pathCompleted / totalPath) * 100));
 
-  const isToday = location === "/";
+  const isToday = location === "/today";
   const isPrograms = location.startsWith("/programs");
   const hasProTools = user?.hasProTools ?? false;
 
@@ -43,7 +43,7 @@ export default function Layout({ children }: LayoutProps) {
       {/* Today */}
       <div className="mb-2">
         <Link
-          href="/"
+          href="/today"
           onClick={onLinkClick}
           data-tour="tour-today"
           className={cn(
