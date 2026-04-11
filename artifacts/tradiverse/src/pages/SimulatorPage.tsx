@@ -361,7 +361,7 @@ export default function SimulatorPage() {
   const isShort = position?.side === "short";
 
   return (
-    <div className="flex flex-col" style={{ height: "100vh", background: "#0d0d0d" }}>
+    <div className="flex flex-col" style={{ height: "100vh", background: "#0d0d0d", cursor: "default" }}>
 
       {/* ── Top bar ─────────────────────────────────────────────────────────── */}
       <div className="relative flex items-center gap-0 px-3 py-0 flex-shrink-0 border-b border-[#1a1a1a] overflow-hidden" style={{ height: 44 }}>
@@ -433,6 +433,9 @@ export default function SimulatorPage() {
               <span className="text-[18px] font-black text-white tabular-nums">{fmt(latestPrice)}</span>
             </div>
           </div>
+
+          {/* Coach's Corner — idle state */}
+          {!feedback && !position && <CoachPanel />}
 
           {/* Feedback panel */}
           {feedback && !position && (
@@ -607,6 +610,77 @@ function Metric({ label, value, color, warn }: { label: string; value: string; c
       >
         {value}
       </span>
+    </div>
+  );
+}
+
+// ── Coach's Corner ────────────────────────────────────────────────────────────
+const COACH_TIPS = [
+  { tag: "Discipline", color: "#e8bc3a", tip: "Wait for your setup. The market will always give you another chance. Patience is your edge." },
+  { tag: "Risk", color: "#ff6b35", tip: "Risk is the only thing you control. Your entry, size, and stop — own all three before you click." },
+  { tag: "Psychology", color: "#a78bfa", tip: "A loss doesn't define you. How you respond to it does. Reset, refocus, re-enter." },
+  { tag: "Execution", color: "#38bdf8", tip: "Pre-plan your exit before your entry. If you don't know where you're getting out, you're not ready to get in." },
+  { tag: "Discipline", color: "#e8bc3a", tip: "The urge to revenge trade after a loss is your biggest enemy. Step away, review, come back clean." },
+  { tag: "Risk", color: "#ff6b35", tip: "Never move your stop loss further away to avoid a loss. Honor the plan you made before emotion kicked in." },
+  { tag: "Psychology", color: "#a78bfa", tip: "Confidence comes from consistency, not luck. Trade the same way whether you're up or down." },
+  { tag: "Execution", color: "#38bdf8", tip: "Size matters more than entry. A perfect entry with too many contracts is still a bad trade." },
+  { tag: "Discipline", color: "#e8bc3a", tip: "If you wouldn't take the trade sober and calm, don't take it frustrated or euphoric." },
+  { tag: "Psychology", color: "#a78bfa", tip: "Your job is to execute your process, not predict the market. Focus on what you can control." },
+];
+
+function CoachPanel() {
+  const [idx, setIdx] = useState(() => Math.floor(Math.random() * COACH_TIPS.length));
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setIdx(i => (i + 1) % COACH_TIPS.length);
+        setVisible(true);
+      }, 400);
+    }, 7000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const tip = COACH_TIPS[idx];
+
+  return (
+    <div className="mx-3 mt-3 flex-shrink-0">
+      <div className="rounded-xl border border-[#1e1e1e] overflow-hidden" style={{ background: "#0d0d0d" }}>
+        {/* Header */}
+        <div className="px-3 py-2 flex items-center gap-2 border-b border-[#1a1a1a]">
+          <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style={{ background: "rgba(212,160,23,0.15)", border: "1px solid rgba(212,160,23,0.3)" }}>
+            🎯
+          </div>
+          <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: "#e8bc3a" }}>Coach's Corner</span>
+          <div className="ml-auto px-1.5 py-0.5 rounded text-[8px] font-bold" style={{ background: `${tip.color}18`, color: tip.color }}>
+            {tip.tag}
+          </div>
+        </div>
+
+        {/* Tip */}
+        <div className="px-3 py-3" style={{
+          opacity: visible ? 1 : 0,
+          transition: "opacity 0.4s ease",
+        }}>
+          <p className="text-[11px] text-white/80 leading-relaxed">{tip.tip}</p>
+        </div>
+
+        {/* Dots */}
+        <div className="px-3 pb-2.5 flex items-center gap-1">
+          {COACH_TIPS.map((_, i) => (
+            <button key={i} onClick={() => { setVisible(false); setTimeout(() => { setIdx(i); setVisible(true); }, 300); }}
+              className="rounded-full transition-all duration-300"
+              style={{
+                width: i === idx ? 14 : 5,
+                height: 5,
+                background: i === idx ? "#e8bc3a" : "#2a2a2a",
+              }}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
