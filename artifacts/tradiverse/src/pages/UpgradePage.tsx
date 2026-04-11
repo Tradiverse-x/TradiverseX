@@ -6,8 +6,8 @@ import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
 const benefits = [
   "All 18 in-depth lessons with visual charts",
+  "18 quizzes — one matched to every lesson",
   "RSI, MACD, Bollinger Bands, Fibonacci & more",
-  "Advanced quizzes and knowledge tests",
   "Guided Start Here learning path",
   "Full glossary — including futures terms",
   "Premium curated resources & guides",

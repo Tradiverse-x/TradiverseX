@@ -30,7 +30,7 @@ export default function QuizzesPage() {
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">Quizzes</h1>
         <p className="text-neutral-500 text-sm sm:text-base max-w-lg">
-          Standalone quizzes to challenge your knowledge across different trading topics.
+          One quiz for every lesson — test and reinforce exactly what you've learned, then retake anytime.
         </p>
       </div>
 

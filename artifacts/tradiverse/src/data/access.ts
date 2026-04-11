@@ -4,8 +4,8 @@ export const FREE_LESSON_IDS = new Set([
 ]);
 
 export const FREE_QUIZ_IDS = new Set([
-  "supply-demand-basics",
-  "market-trends-quiz",
+  "basic-chart-analysis",
+  "rsi-indicator",
 ]);
 
 export function isLessonFree(lessonId: string): boolean {
