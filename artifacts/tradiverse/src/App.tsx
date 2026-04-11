@@ -44,6 +44,7 @@ import FAQPage from "@/pages/FAQPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import AdminPage from "@/pages/AdminPage";
 import SimulatorPage from "@/pages/SimulatorPage";
+import MindsetPage from "@/pages/MindsetPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import VerifySignupPage from "@/pages/VerifySignupPage";
@@ -201,6 +202,11 @@ function Router() {
       {/* Simulator — full screen, requires auth, no Layout padding */}
       <Route path="/simulator">
         {user ? <SimulatorPage /> : <Redirect to="/" />}
+      </Route>
+
+      {/* Mindset — full screen, requires auth */}
+      <Route path="/mindset">
+        {user ? <MindsetPage /> : <Redirect to="/" />}
       </Route>
 
       {/* All other routes require auth */}
