@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
 import { ArrowLeft, Volume2, VolumeX, Wind, Mic, MicOff } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -198,22 +199,117 @@ function playBreathingChime() {
   try {
     const ctx = new AudioContext();
     const now = ctx.currentTime;
-    // Two gentle bell tones
-    [[523.25, 0], [659.25, 0.4]].forEach(([freq, delay]) => {
+    // Three bell tones — full volume
+    [[523.25, 0], [659.25, 0.45], [783.99, 0.9]].forEach(([freq, delay]) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.frequency.value = freq;
       gain.gain.setValueAtTime(0, now + delay);
-      gain.gain.linearRampToValueAtTime(0.4, now + delay + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 2.5);
+      gain.gain.linearRampToValueAtTime(1.0, now + delay + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 3.0);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now + delay);
-      osc.stop(now + delay + 2.5);
+      osc.stop(now + delay + 3.0);
     });
-    setTimeout(() => ctx.close(), 4000);
+    setTimeout(() => ctx.close(), 5000);
   } catch (_) { /* silently ignore if audio context fails */ }
+}
+
+// ─── Tour bubble ───────────────────────────────────────────────────────────────
+
+function TourBubble({
+  targetRef,
+  accent,
+  step,
+  total,
+  title,
+  body,
+  onNext,
+  onSkip,
+}: {
+  targetRef: React.RefObject<HTMLElement | null>;
+  accent: string;
+  step: number;
+  total: number;
+  title: string;
+  body: string;
+  onNext: () => void;
+  onSkip: () => void;
+}) {
+  const [layout, setLayout] = useState<{ hl: DOMRect; bx: { top: number; left: number } } | null>(null);
+
+  useEffect(() => {
+    const el = targetRef.current;
+    if (!el) return;
+    const hl = el.getBoundingClientRect();
+    const bubbleW = 284;
+    const gap = 14;
+    // Try to place below, fall back to above
+    let top = hl.bottom + gap;
+    if (top + 160 > window.innerHeight) top = hl.top - 160 - gap;
+    const left = Math.max(12, Math.min(hl.left + hl.width / 2 - bubbleW / 2, window.innerWidth - bubbleW - 12));
+    setLayout({ hl, bx: { top, left } });
+  }, [targetRef, step]);
+
+  if (!layout) return null;
+  const { hl, bx } = layout;
+
+  return createPortal(
+    <>
+      {/* Dimmed backdrop with spotlight cutout via box-shadow */}
+      <div
+        style={{
+          position: "fixed", inset: 0, zIndex: 9997, pointerEvents: "none",
+          boxShadow: `0 0 0 9999px rgba(0,0,0,0.6)`,
+          clipPath: `polygon(0% 0%, 0% 100%, ${hl.left - 8}px 100%, ${hl.left - 8}px ${hl.top - 8}px, ${hl.right + 8}px ${hl.top - 8}px, ${hl.right + 8}px ${hl.bottom + 8}px, ${hl.left - 8}px ${hl.bottom + 8}px, ${hl.left - 8}px 100%, 100% 100%, 100% 0%)`,
+        }}
+      />
+      {/* Highlight ring */}
+      <div
+        style={{
+          position: "fixed",
+          top: hl.top - 8, left: hl.left - 8,
+          width: hl.width + 16, height: hl.height + 16,
+          borderRadius: 14,
+          border: `2px solid ${accent}`,
+          boxShadow: `0 0 20px ${accent}88`,
+          pointerEvents: "none",
+          zIndex: 9998,
+        }}
+      />
+      {/* Tooltip bubble */}
+      <div
+        style={{
+          position: "fixed", top: bx.top, left: bx.left, width: 284,
+          background: "#0d0d0d",
+          border: `1px solid ${accent}55`,
+          borderRadius: 16,
+          padding: "16px 18px",
+          zIndex: 9999,
+          boxShadow: `0 12px 40px rgba(0,0,0,0.9), 0 0 0 1px ${accent}22`,
+        }}
+      >
+        <p className="font-bold text-sm mb-1.5" style={{ color: accent }}>{title}</p>
+        <p className="text-neutral-400 text-xs leading-relaxed mb-4">{body}</p>
+        <div className="flex justify-between items-center">
+          <span className="text-[10px] text-neutral-600">{step} of {total}</span>
+          <div className="flex gap-4">
+            <button onClick={onSkip} className="text-xs text-neutral-600 hover:text-neutral-400 transition-colors">Skip tour</button>
+            <button
+              onClick={onNext}
+              className="text-xs font-bold transition-colors"
+              style={{ color: accent }}
+            >
+              {step === total ? "Got it" : "Next →"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </>,
+    document.body
+  );
 }
 
 // ─── Breathing component ───────────────────────────────────────────────────────
@@ -222,10 +318,14 @@ function BreathingGuide({
   cycle,
   accent,
   onComplete,
+  onStart,
+  startBtnRef,
 }: {
   cycle: typeof ROOMS["zone"]["breathCycle"];
   accent: string;
   onComplete?: () => void;
+  onStart?: () => void;
+  startBtnRef?: React.RefObject<HTMLButtonElement | null>;
 }) {
   const totalDuration = cycle.reduce((s, c) => s + c.duration, 0);
   const [tick, setTick] = useState(0);
@@ -334,7 +434,12 @@ function BreathingGuide({
         </div>
       ) : (
         <button
-          onClick={() => setRunning(r => !r)}
+          ref={startBtnRef as React.RefObject<HTMLButtonElement>}
+          onClick={() => {
+            const next = !running;
+            setRunning(next);
+            if (next) onStart?.();
+          }}
           className="px-6 py-2.5 rounded-full text-sm font-bold transition-all"
           style={running
             ? { background: "rgba(255,255,255,0.08)", color: "#9ca3af", border: "1px solid rgba(255,255,255,0.1)" }
@@ -377,16 +482,75 @@ function getMaleVoice(): SpeechSynthesisVoice | null {
   );
 }
 
+// Tour step definitions per room
+const TOUR_STEPS = {
+  zone: [
+    {
+      title: "Sound is on",
+      body: "Brown noise is already playing — a steady sound proven to reduce distractions and quiet mental chatter. You can turn it off anytime.",
+    },
+    {
+      title: "Box Breathing — the Navy SEAL method",
+      body: "4 seconds in, hold 4, out 4, hold 4. Navy SEALs and special forces use this exact pattern before high-pressure decisions. Press Start.",
+    },
+    {
+      title: "Voice affirmations",
+      body: "Enable Voice to hear trading affirmations read aloud while you breathe. Both run for 30 seconds automatically.",
+    },
+  ],
+  recovery: [
+    {
+      title: "Singing bowls are on",
+      body: "Resonant tones already playing to shift your nervous system out of fight-or-flight mode. Turn them off anytime.",
+    },
+    {
+      title: "4-7-8 Breathing",
+      body: "Inhale 4s, hold 7s, exhale 8s. The extended exhale activates your body's natural calm response — used by therapists for trauma reset. Press Start.",
+    },
+    {
+      title: "Recovery affirmations",
+      body: "Turn on Voice to hear short, grounding reminders while you breathe. Runs automatically for 30 seconds.",
+    },
+  ],
+} as const;
+
 function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) {
   const room = ROOMS[roomId];
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);   // starts on
   const [voiceOn, setVoiceOn] = useState(false);
   const [quotesActive, setQuotesActive] = useState(false);
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * room.quotes.length));
   const [elapsed, setElapsed] = useState(0);
+  const [tourStep, setTourStep] = useState(1); // 0 = dismissed
   const audioCtxRef = useRef<AudioContext | null>(null);
   const gainRef = useRef<GainNode | null>(null);
   const quoteAutoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Tour element refs
+  const soundBtnRef = useRef<HTMLButtonElement>(null);
+  const startBtnRef = useRef<HTMLButtonElement>(null);
+  const voiceBtnRef = useRef<HTMLButtonElement>(null);
+
+  const tourRefs = [soundBtnRef, startBtnRef, voiceBtnRef] as React.RefObject<HTMLElement | null>[];
+  const tourSteps = TOUR_STEPS[roomId];
+
+  // Auto-start sound on room entry
+  useEffect(() => {
+    const ctx = new AudioContext();
+    audioCtxRef.current = ctx;
+    const source = roomId === "zone" ? createBrownNoise(ctx) : createYogaAmbience(ctx);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    gainRef.current = gain;
+    return () => {
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+      setTimeout(() => ctx.close(), 500);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Session timer
   useEffect(() => {
@@ -475,35 +639,47 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
   }, []);
 
   const toggleSound = useCallback(() => {
-    if (!soundOn) {
-      const ctx = new AudioContext();
-      audioCtxRef.current = ctx;
-      const source = roomId === "zone" ? createBrownNoise(ctx) : createYogaAmbience(ctx);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
-      source.connect(gain);
-      gain.connect(ctx.destination);
-      gainRef.current = gain;
-      setSoundOn(true);
-    } else {
-      const ctx = audioCtxRef.current;
-      const gain = gainRef.current;
-      if (ctx && gain) {
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
-        setTimeout(() => ctx.close(), 1200);
+    setSoundOn(on => {
+      if (on) {
+        // Fade out and close
+        const ctx = audioCtxRef.current;
+        const gain = gainRef.current;
+        if (ctx && gain) {
+          gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+          setTimeout(() => ctx.close(), 1200);
+        }
+        audioCtxRef.current = null;
+        gainRef.current = null;
+        return false;
+      } else {
+        // Turn back on
+        const ctx = new AudioContext();
+        audioCtxRef.current = ctx;
+        const source = roomId === "zone" ? createBrownNoise(ctx) : createYogaAmbience(ctx);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
+        source.connect(gain);
+        gain.connect(ctx.destination);
+        gainRef.current = gain;
+        return true;
       }
-      audioCtxRef.current = null;
-      gainRef.current = null;
-      setSoundOn(false);
-    }
-  }, [soundOn, roomId]);
+    });
+  }, [roomId]);
 
-  useEffect(() => {
-    return () => {
-      if (audioCtxRef.current) audioCtxRef.current.close();
-    };
-  }, []);
+  // handleBreathStart — called when the Start Breathing button is pressed
+  const handleBreathStart = useCallback(() => {
+    if (!voiceOn) {
+      setVoiceOn(true);
+      setQuotesActive(true);
+      if (quoteAutoStopRef.current) clearTimeout(quoteAutoStopRef.current);
+      quoteAutoStopRef.current = setTimeout(() => {
+        window.speechSynthesis?.cancel();
+        setVoiceOn(false);
+        setQuotesActive(false);
+      }, 30000);
+    }
+  }, [voiceOn]);
 
   const accent = room.accent;
 
@@ -525,6 +701,7 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
         <div className="flex items-center gap-3">
           <span className="text-neutral-500 font-mono text-sm">{formatTime(elapsed)}</span>
           <button
+            ref={soundBtnRef}
             onClick={toggleSound}
             className={cn(
               "flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full transition-all",
@@ -549,7 +726,12 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
             <p className="text-white font-bold text-base">{room.breathLabel}</p>
             <p className="text-neutral-500 text-xs max-w-xs mt-1">{room.breathDesc}</p>
           </div>
-          <BreathingGuide cycle={room.breathCycle} accent={accent} />
+          <BreathingGuide
+            cycle={room.breathCycle}
+            accent={accent}
+            startBtnRef={startBtnRef}
+            onStart={handleBreathStart}
+          />
           <div className="flex gap-3 mt-1">
             {room.breathCycle.map((c, i) => (
               <div key={i} className="text-center">
@@ -596,6 +778,7 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
               Next
             </button>
             <button
+              ref={voiceBtnRef}
               onClick={toggleVoice}
               title={voiceOn ? "Turn off voice" : "Read quote aloud"}
               className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all"
@@ -611,6 +794,23 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
           <p className="text-neutral-700 text-xs">Quotes rotate every 5 seconds.</p>
         </div>
       </div>
+
+      {/* Tour */}
+      {tourStep > 0 && tourStep <= tourSteps.length && (
+        <TourBubble
+          targetRef={tourRefs[tourStep - 1]}
+          accent={accent}
+          step={tourStep}
+          total={tourSteps.length}
+          title={tourSteps[tourStep - 1].title}
+          body={tourSteps[tourStep - 1].body}
+          onNext={() => {
+            if (tourStep >= tourSteps.length) setTourStep(0);
+            else setTourStep(s => s + 1);
+          }}
+          onSkip={() => setTourStep(0)}
+        />
+      )}
     </div>
   );
 }
