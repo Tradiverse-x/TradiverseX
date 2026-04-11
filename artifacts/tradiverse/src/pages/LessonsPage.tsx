@@ -180,7 +180,7 @@ export default function LessonsPage() {
               <Sparkles className="w-4 h-4 text-neutral-300" />
               <p className="font-bold text-sm">Unlock all 18 lessons with Premium</p>
             </div>
-            <p className="text-neutral-400 text-xs">Get full access to every lesson, quiz, and resource — one-time payment.</p>
+            <p className="text-neutral-400 text-xs">Get full access to every lesson, quiz, and resource — $29.99/month.</p>
           </div>
           <button
             onClick={() => setShowPremiumModal(true)}
