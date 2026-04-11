@@ -133,7 +133,8 @@ export default function StartHerePage() {
                   const isComplete = isLessonComplete(lesson.id);
                   const isLessonUnlocked = isUnlocked && isLessonUnlockedInPath(lesson.id, completedLessons);
                   const isFree = isLessonFree(lesson.id);
-                  const isAccessible = isFree || user?.isPremium || isLessonUnlocked;
+                  const canAccess = isFree || !!user?.isPremium;
+                  const isAccessible = isLessonUnlocked && canAccess;
 
                   return (
                     <div
