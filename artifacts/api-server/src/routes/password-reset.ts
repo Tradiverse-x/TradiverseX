@@ -65,7 +65,7 @@ router.post("/request", async (req, res) => {
       <!-- Body -->
       <tr><td style="padding:40px 40px 32px;">
         <h1 style="margin:0 0 8px;font-size:26px;font-weight:800;color:#fff;line-height:1.2;">
-          Password Reset 🔐
+          Password Reset
         </h1>
         <p style="margin:0 0 28px;font-size:15px;color:#888;line-height:1.7;">
           We received a request to reset your Tradiverse.X password. Click the button below to set a new one. This link expires in <strong style="color:#C4912A;">1 hour</strong>.
