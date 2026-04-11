@@ -12,7 +12,7 @@ export const startHerePath: StartHereStep[] = [
     step: 1,
     title: "Foundations",
     description: "Learn the language of the market — charts, candles, price levels, and risk management.",
-    lessonIds: ["basic-chart-analysis", "candlestick-patterns", "rsi-indicator", "support-and-resistance", "volume-analysis", "risk-management"],
+    lessonIds: ["basic-chart-analysis", "candlestick-patterns", "rsi-indicator", "volume-analysis", "support-and-resistance", "risk-management"],
   },
   {
     step: 2,
