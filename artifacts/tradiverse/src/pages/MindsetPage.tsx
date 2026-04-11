@@ -243,14 +243,25 @@ function TourBubble({
   useEffect(() => {
     const el = targetRef.current;
     if (!el) return;
-    const hl = el.getBoundingClientRect();
-    const bubbleW = 284;
-    const gap = 14;
-    // Try to place below, fall back to above
-    let top = hl.bottom + gap;
-    if (top + 160 > window.innerHeight) top = hl.top - 160 - gap;
-    const left = Math.max(12, Math.min(hl.left + hl.width / 2 - bubbleW / 2, window.innerWidth - bubbleW - 12));
-    setLayout({ hl, bx: { top, left } });
+    // Scroll the target into the centre of the viewport, then measure after layout settles
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    let raf: number;
+    // Two rAF frames: first allows scroll to start, second lets layout settle
+    const measure = () => {
+      const hl = el.getBoundingClientRect();
+      const bubbleW = 284;
+      const gap = 16;
+      // Prefer placing below; if too close to bottom, place above
+      let top = hl.bottom + gap;
+      if (top + 180 > window.innerHeight) top = Math.max(gap, hl.top - 180 - gap);
+      const left = Math.max(12, Math.min(hl.left + hl.width / 2 - bubbleW / 2, window.innerWidth - bubbleW - 12));
+      setLayout({ hl, bx: { top, left } });
+    };
+    // Wait for scrollIntoView to settle (~350ms) then measure
+    const timer = setTimeout(() => {
+      raf = requestAnimationFrame(measure);
+    }, 350);
+    return () => { clearTimeout(timer); cancelAnimationFrame(raf); };
   }, [targetRef, step]);
 
   if (!layout) return null;
@@ -537,12 +548,24 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
   const tourRefs = [startBtnRef, soundBtnRef, voiceBtnRef] as React.RefObject<HTMLElement | null>[];
   const tourSteps = TOUR_STEPS[roomId];
 
-  // Cleanup on unmount only
+  // Cleanup audio on unmount
   useEffect(() => {
     return () => {
       if (audioCtxRef.current) audioCtxRef.current.close();
     };
   }, []);
+
+  // Block user scrolling while tour is active (but allow programmatic scrollIntoView)
+  useEffect(() => {
+    if (tourStep <= 0) return;
+    const stop = (e: Event) => e.preventDefault();
+    document.addEventListener("wheel", stop, { passive: false });
+    document.addEventListener("touchmove", stop, { passive: false });
+    return () => {
+      document.removeEventListener("wheel", stop);
+      document.removeEventListener("touchmove", stop);
+    };
+  }, [tourStep]);
 
   // Session timer
   useEffect(() => {
