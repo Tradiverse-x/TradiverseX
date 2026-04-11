@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { CheckCircle2, Circle, Lock, ArrowRight, ChevronRight, BookOpen, Clock, Map } from "lucide-react";
+import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 import { startHerePath, getLessonsForStep, isStepUnlocked, isLessonUnlockedInPath } from "@/data/startHerePath";
 import { useProgress } from "@/context/ProgressContext";
 import { useAuth } from "@/context/AuthContext";
@@ -25,6 +27,8 @@ export default function StartHerePage() {
   ).length;
   const overallPct = Math.round((totalCompleted / totalLessons) * 100);
 
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+
   const handleLessonClick = (lessonId: string, isUnlocked: boolean) => {
     if (!isUnlocked) return;
     const isFree = isLessonFree(lessonId);
@@ -33,14 +37,14 @@ export default function StartHerePage() {
     } else if (!user) {
       navigate("/signup");
     } else {
-      navigate("/upgrade");
+      setShowPremiumModal(true);
     }
   };
 
   return (
     <div>
       <div className="mb-7">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-800 transition-colors mb-4">
+        <Link href="/today" className="inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-800 transition-colors mb-4">
           <ChevronRight className="w-4 h-4 rotate-180" />
           Back to Today
         </Link>
@@ -197,6 +201,10 @@ export default function StartHerePage() {
           );
         })}
       </div>
+
+      {showPremiumModal && (
+        <PremiumUpgradeModal onClose={() => setShowPremiumModal(false)} />
+      )}
 
       {/* Completion message */}
       {totalCompleted === totalLessons && (

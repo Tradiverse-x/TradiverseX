@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Clock, ArrowRight, GraduationCap, HelpCircle, Lock, Sparkles } from "lucide-react";
 import { quizzes } from "@/data/quizzes";
@@ -5,10 +6,12 @@ import { isQuizFree } from "@/data/access";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 
 export default function QuizzesPage() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
 
   const handleQuizClick = (quizId: string) => {
     const isFree = isQuizFree(quizId);
@@ -17,7 +20,7 @@ export default function QuizzesPage() {
     } else if (!user) {
       navigate("/signup");
     } else {
-      navigate("/upgrade");
+      setShowPremiumModal(true);
     }
   };
 
@@ -114,13 +117,17 @@ export default function QuizzesPage() {
             </div>
             <p className="text-neutral-400 text-xs">Test your knowledge across every topic — from beginner to advanced.</p>
           </div>
-          <Link
-            href="/upgrade"
+          <button
+            onClick={() => setShowPremiumModal(true)}
             className="flex-shrink-0 flex items-center gap-2 bg-white text-neutral-900 font-bold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-100 transition-colors"
           >
             View Plans <ArrowRight className="w-4 h-4" />
-          </Link>
+          </button>
         </div>
+      )}
+
+      {showPremiumModal && (
+        <PremiumUpgradeModal onClose={() => setShowPremiumModal(false)} />
       )}
     </div>
   );

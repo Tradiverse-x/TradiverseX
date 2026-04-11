@@ -6,6 +6,7 @@ import { isLessonFree } from "@/data/access";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import TradingVisual from "@/components/TradingVisual";
 import { useAuth } from "@/context/AuthContext";
+import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
 const LESSON_VISUALS: Record<string, { type: string; caption: string }[]> = {
   "basic-chart-analysis": [
@@ -86,14 +87,14 @@ export default function LessonDetailPage() {
               <Link href="/login" className="inline-flex items-center justify-center gap-2 border border-neutral-200 text-neutral-700 font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-50 transition-colors">
                 Log In
               </Link>
-              <Link href="/upgrade" className="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-700 transition-colors">
+              <a href={STRIPE_LINKS.premium} className="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-neutral-700 transition-colors">
                 Unlock Premium
-              </Link>
+              </a>
             </>
           ) : (
-            <Link href="/upgrade" className="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
+            <a href={STRIPE_LINKS.premium} className="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white font-semibold text-sm rounded-xl px-6 py-3 hover:bg-neutral-700 transition-colors">
               Unlock Premium Access
-            </Link>
+            </a>
           )}
         </div>
         <p className="mt-5">
