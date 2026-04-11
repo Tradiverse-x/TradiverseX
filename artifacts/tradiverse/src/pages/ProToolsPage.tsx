@@ -38,7 +38,7 @@ export default function ProToolsPage() {
   }
 
   return (
-    <div className="max-w-xl mx-auto">
+    <div className="max-w-xl mx-auto pb-24">
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full mb-4" style={{ background: "rgba(212,160,23,0.12)", color: GOLD, border: `1px solid rgba(212,160,23,0.25)` }}>
           <Zap className="w-3 h-3" />
@@ -156,6 +156,35 @@ export default function ProToolsPage() {
         <p className="text-xs text-neutral-500 mb-1">Most traders pay <strong className="text-neutral-700">$30–$100/month</strong> for tools like this.</p>
         <p className="text-sm font-bold text-neutral-900">Pro Tools — one payment, yours forever.</p>
         <p className="text-xs text-neutral-400 mt-1">Early access pricing: <strong>$49.99</strong> (normally $99.99)</p>
+      </div>
+
+      {/* Floating sticky CTA */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pointer-events-none">
+        <div className="w-full max-w-xl px-4 pb-5 pointer-events-auto">
+          <div className="rounded-2xl overflow-hidden shadow-2xl" style={{ border: `1px solid rgba(212,160,23,0.4)`, background: "rgba(10,10,10,0.95)", backdropFilter: "blur(12px)" }}>
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-white font-bold text-sm leading-tight">
+                  {user?.isPremium ? "Unlock Pro Tools — $39.99" : "Unlock Pro Tools — $49.99"}
+                </p>
+                <p className="text-neutral-500 text-[11px] mt-0.5">One-time · Lifetime access · No subscription</p>
+              </div>
+              {!user ? (
+                <a href="/signup" className="flex-shrink-0 font-bold text-sm rounded-xl px-4 py-2.5 transition-all"
+                  style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
+                  Get Access
+                </a>
+              ) : (
+                <a href={user?.isPremium ? STRIPE_LINKS.proBundle : STRIPE_LINKS.proFull}
+                  target="_blank" rel="noopener noreferrer"
+                  className="flex-shrink-0 font-bold text-sm rounded-xl px-4 py-2.5 transition-all"
+                  style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`, color: "#0a0a0a" }}>
+                  Unlock Now
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
