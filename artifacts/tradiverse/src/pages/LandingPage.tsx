@@ -141,6 +141,12 @@ export default function LandingPage() {
   const showDemo = params.get("access") === DEMO_PARAM;
   const autoTo = params.get("to") ?? "/today";
 
+  // ?reset=1 clears first-time flags so the demo shows as a fresh signup
+  if (params.get("reset") === "1") {
+    localStorage.removeItem("tradiverse_visited");
+    localStorage.removeItem("tradiverse_tour_done");
+  }
+
   // Auto-login when ?access=owner is in the URL
   // Step 1: trigger quickLogin on mount if needed
   useEffect(() => {
