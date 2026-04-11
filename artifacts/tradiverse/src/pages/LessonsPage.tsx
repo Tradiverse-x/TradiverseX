@@ -7,13 +7,14 @@ import DifficultyBadge from "@/components/DifficultyBadge";
 import type { Difficulty } from "@/data/lessons";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import { STRIPE_LINKS } from "@/lib/stripeLinks";
+import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 
 export default function LessonsPage() {
   const [query, setQuery] = useState("");
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty | null>(null);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
   const { user } = useAuth();
   const [, navigate] = useLocation();
 
@@ -40,7 +41,7 @@ export default function LessonsPage() {
     } else if (!user) {
       navigate("/signup");
     } else {
-      window.location.href = STRIPE_LINKS.premium;
+      setShowPremiumModal(true);
     }
   };
 
@@ -120,7 +121,7 @@ export default function LessonsPage() {
                   "bg-white rounded-2xl border transition-all duration-200 flex flex-col group overflow-hidden relative",
                   isAccessible
                     ? "border-neutral-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-neutral-300"
-                    : "border-neutral-100 opacity-75"
+                    : "border-neutral-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-yellow-200"
                 )}
               >
                 {/* Premium badge — only shown when user can't access it */}
@@ -193,6 +194,9 @@ export default function LessonsPage() {
         </div>
       )}
 
+      {showPremiumModal && (
+        <PremiumUpgradeModal onClose={() => setShowPremiumModal(false)} />
+      )}
     </div>
   );
 }
