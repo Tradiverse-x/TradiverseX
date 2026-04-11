@@ -648,8 +648,15 @@ router.get("/admin/users", async (req, res) => {
       name: users.name,
       isPremium: users.isPremium,
       hasProTools: users.hasProTools,
-    }).from(users).orderBy(users.email);
-    res.json(allUsers);
+      premiumExpiresAt: users.premiumExpiresAt,
+      createdAt: users.createdAt,
+    }).from(users).orderBy(users.createdAt);
+    res.json(allUsers.map(u => ({
+      ...u,
+      isPremium: isEffectivelyPremium(u),
+      createdAt: u.createdAt?.toISOString() ?? null,
+      premiumExpiresAt: u.premiumExpiresAt?.toISOString() ?? null,
+    })).reverse());
   } catch { res.status(500).json({ error: "Server error." }); }
 });
 
