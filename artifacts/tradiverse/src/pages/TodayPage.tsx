@@ -465,6 +465,7 @@ export default function TodayPage() {
 
         {/* Today's Mission card */}
         <div
+          data-tour="tour-mission"
           className="rounded-2xl border border-neutral-200 transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
           style={{ background: "#f9f9fb" }}
         >
@@ -670,7 +671,7 @@ export default function TodayPage() {
       <div className="flex flex-col gap-3 min-w-0 max-w-full overflow-hidden">
 
         {/* Your Progress */}
-        <div className="rounded-2xl border border-neutral-200 bg-white px-5 py-5">
+        <div data-tour="tour-streak" className="rounded-2xl border border-neutral-200 bg-white px-5 py-5">
           <div className="flex items-center gap-1.5 mb-3">
             <p className="text-[15px] font-bold text-neutral-800">Your Progress</p>
             <div className="w-4 h-4 rounded-full bg-neutral-100 flex items-center justify-center cursor-default">

@@ -18,12 +18,7 @@ const STEPS = [
   {
     target: "tour-today",
     title: "Today — Your Daily Hub",
-    desc: "Every session starts here. Check your streak, pick up your learning path, complete your daily mission, and see your progress.",
-  },
-  {
-    target: "tour-quickactions",
-    title: "Quick Actions",
-    desc: "Jump straight to any part of the app — start your next lesson, look up a term in the Glossary, take a quiz, or browse Programs. One tap from Today.",
+    desc: "Every session starts here. Pick up your learning path, complete your daily mission, and track your progress.",
   },
   {
     target: "tour-lessons",
@@ -44,6 +39,21 @@ const STEPS = [
     target: "tour-protools",
     title: "Pro Tools",
     desc: "Trading Journal, Calendar, and Analytics Dashboard. Log every trade, track your patterns, and review performance data. One-time unlock.",
+  },
+  {
+    target: "tour-mission",
+    title: "Today's Mission",
+    desc: "Three daily tasks: complete a lesson, set your trading focus, and write your end-of-day reflection. Finish all three and the day is done.",
+  },
+  {
+    target: "tour-streak",
+    title: "Your Streak",
+    desc: "Premium members build a daily streak by completing lessons. The longer the streak, the stronger the habit. Consistency is your biggest edge.",
+  },
+  {
+    target: "tour-quickactions",
+    title: "Quick Actions",
+    desc: "Jump straight to any part of the app — log a trade, review yesterday, or open your journal. One tap from Today.",
   },
 ];
 
