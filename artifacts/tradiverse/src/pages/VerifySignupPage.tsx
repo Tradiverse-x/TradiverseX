@@ -22,7 +22,7 @@ export default function VerifySignupPage() {
         if (data.error) { setStatus("error"); setErrorMsg(data.error); return; }
         loginDirect(data);
         setStatus("success");
-        setTimeout(() => navigate("/"), 2000);
+        setTimeout(() => navigate("/today"), 2000);
       })
       .catch(() => { setStatus("error"); setErrorMsg("Something went wrong. Please try again."); });
   }, []);

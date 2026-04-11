@@ -134,7 +134,7 @@ const GOOGLE_ENABLED = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const DEMO_PARAM = "owner";
 
 export default function LandingPage() {
-  const { login, loginWithGoogle, quickLogin } = useAuth();
+  const { login, loginWithGoogle, quickLogin, user } = useAuth();
   const [, navigate] = useLocation();
   const [mode, setMode] = useState<Mode>(null);
   const showDemo = new URLSearchParams(window.location.search).get("access") === DEMO_PARAM;
@@ -235,7 +235,18 @@ export default function LandingPage() {
         </p>
 
         {/* Buttons */}
-        {!mode && (
+        {!mode && user && (
+          <div className="w-full flex flex-col gap-3">
+            <button
+              onClick={() => navigate("/today")}
+              className="w-full py-3.5 rounded-xl text-[14px] font-bold flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.015] active:scale-[0.98]"
+              style={{ background: "#fff", color: "#000", boxShadow: "0 2px 0 #000" }}
+            >
+              Go to Dashboard <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+        {!mode && !user && (
           <div className="w-full flex flex-col gap-3">
             {GOOGLE_ENABLED && (
               <>
