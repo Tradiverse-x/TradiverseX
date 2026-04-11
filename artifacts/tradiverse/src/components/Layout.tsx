@@ -163,7 +163,7 @@ export default function Layout({ children }: LayoutProps) {
   );
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] flex overflow-x-hidden w-full">
+    <div className="min-h-screen bg-[#f5f5f5] flex w-full" style={{ overflowX: "clip" }}>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-neutral-200 fixed top-0 left-0 h-full z-30 shadow-sm">
         {/* Logo */}
@@ -241,8 +241,8 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 min-h-screen flex flex-col overflow-x-hidden" style={{ maxWidth: "100%" }}>
-        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 lg:px-6 py-6 overflow-x-hidden" style={{ boxSizing: "border-box" }}>
+      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 min-h-screen flex flex-col" style={{ maxWidth: "100%", overflowX: "clip" }}>
+        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 lg:px-6 py-6" style={{ boxSizing: "border-box", overflowX: "clip" }}>
           {children}
         </div>
         <AppFooter />
