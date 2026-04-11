@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Eye, EyeOff, Check, AlertTriangle, ArrowLeft } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 const GOLD = "#C4912A";
 const GOLD_LIGHT = "#e8b84b";
@@ -8,6 +9,7 @@ const LOGO_URL = `${import.meta.env.BASE_URL}logo-full-v2.png`;
 
 export default function ResetPasswordPage() {
   const [, setLocation] = useLocation();
+  const { logout } = useAuth();
   const token = new URLSearchParams(window.location.search).get("token") ?? "";
 
   const [newPass, setNewPass] = useState("");
@@ -37,6 +39,7 @@ export default function ResetPasswordPage() {
         if (res.status === 400) { setExpired(true); return; }
         setError(msg); return;
       }
+      logout();
       setDone(true);
     } catch {
       setError("Network error. Please try again.");
