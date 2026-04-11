@@ -57,7 +57,7 @@ const ROOMS = {
       "Rest is part of the process. Give yourself permission.",
       "Losing is data. What does it tell you?",
     ],
-    soundLabel: "Calm Tones",
+    soundLabel: "Piano Ambience",
   },
 } as const;
 
@@ -87,28 +87,78 @@ function createBrownNoise(ctx: AudioContext): AudioNode {
   return filter;
 }
 
-function createCalmTones(ctx: AudioContext): AudioNode {
-  const merger = ctx.createChannelMerger(2);
-  const freqs = [432, 528, 639];
-  freqs.forEach((freq, i) => {
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.value = freq;
-    const gain = ctx.createGain();
-    gain.gain.value = 0.07 - i * 0.02;
-    osc.connect(gain);
-    gain.connect(merger, 0, 0);
-    osc.start();
-    // Slow wobble
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.1 + i * 0.05;
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.value = freq * 0.003;
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc.frequency);
-    lfo.start();
-  });
-  return merger;
+function createCalmPiano(ctx: AudioContext): AudioNode {
+  const output = ctx.createGain();
+  output.gain.value = 1;
+
+  // Simple room reverb using delay
+  const delay = ctx.createDelay(2);
+  delay.delayTime.value = 0.25;
+  const delayGain = ctx.createGain();
+  delayGain.gain.value = 0.28;
+  const feedback = ctx.createGain();
+  feedback.gain.value = 0.35;
+  delay.connect(feedback);
+  feedback.connect(delay);
+  delay.connect(delayGain);
+  delayGain.connect(output);
+
+  // Pentatonic scale in C major (Hz) — peaceful, no tension
+  const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+
+  // Gentle ambient melody pattern — rises and falls slowly
+  const melody = [0, 2, 4, 5, 4, 7, 5, 4, 2, 0, 1, 2, 4, 5, 4, 2, 3, 4, 5, 7, 5, 4, 2, 0];
+
+  // Pre-schedule 6 minutes of notes — when AudioContext closes, all stop automatically
+  const noteSpacing = 2.6;
+  const totalNotes = Math.ceil(360 / noteSpacing);
+
+  for (let i = 0; i < totalNotes; i++) {
+    const noteIdx = melody[i % melody.length];
+    const freq = scale[noteIdx];
+    const startTime = ctx.currentTime + 0.3 + i * noteSpacing;
+    const duration = noteSpacing * 1.4;
+
+    // Occasionally add a soft bass note an octave below for warmth
+    const addBass = i % 4 === 0;
+
+    const playTone = (f: number, vol: number) => {
+      const noteGain = ctx.createGain();
+      // Piano envelope: very fast attack, quick decay to sustain, long release
+      noteGain.gain.setValueAtTime(0, startTime);
+      noteGain.gain.linearRampToValueAtTime(vol, startTime + 0.04);
+      noteGain.gain.exponentialRampToValueAtTime(vol * 0.4, startTime + 0.4);
+      noteGain.gain.setValueAtTime(vol * 0.4, startTime + duration - 0.6);
+      noteGain.gain.linearRampToValueAtTime(0, startTime + duration);
+      noteGain.connect(output);
+      noteGain.connect(delay);
+
+      // Harmonics that give piano its character
+      const harmonics: [number, number, OscillatorType][] = [
+        [1, 1.0, "sine"],
+        [2, 0.45, "sine"],
+        [3, 0.2, "sine"],
+        [4, 0.1, "sine"],
+        [6, 0.04, "sine"],
+      ];
+      harmonics.forEach(([mult, gain, type]) => {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.value = f * mult;
+        const oscGain = ctx.createGain();
+        oscGain.gain.value = gain;
+        osc.connect(oscGain);
+        oscGain.connect(noteGain);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.1);
+      });
+    };
+
+    playTone(freq, 0.14);
+    if (addBass) playTone(freq / 2, 0.06);
+  }
+
+  return output;
 }
 
 // ─── Breathing component ───────────────────────────────────────────────────────
@@ -240,7 +290,7 @@ function ActiveRoom({ roomId, onBack }: { roomId: RoomId; onBack: () => void }) 
     if (!soundOn) {
       const ctx = new AudioContext();
       audioCtxRef.current = ctx;
-      const source = roomId === "zone" ? createBrownNoise(ctx) : createCalmTones(ctx);
+      const source = roomId === "zone" ? createBrownNoise(ctx) : createCalmPiano(ctx);
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, ctx.currentTime);
       gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 1.5);
