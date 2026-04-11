@@ -491,4 +491,69 @@ router.post("/verify-and-signup", async (req, res) => {
   }
 });
 
+// ─── Admin routes ─────────────────────────────────────────────────────────────
+const ADMIN_EMAIL = "shemar.anglin@gmail.com";
+
+function checkAdmin(adminEmail: unknown): boolean {
+  return typeof adminEmail === "string" && adminEmail.toLowerCase().trim() === ADMIN_EMAIL;
+}
+
+router.get("/admin/users", async (req, res) => {
+  if (!checkAdmin(req.query.adminEmail)) { res.status(403).json({ error: "Forbidden." }); return; }
+  try {
+    const allUsers = await db.select({
+      email: users.email,
+      name: users.name,
+      isPremium: users.isPremium,
+      hasProTools: users.hasProTools,
+    }).from(users).orderBy(users.email);
+    res.json(allUsers);
+  } catch { res.status(500).json({ error: "Server error." }); }
+});
+
+router.get("/admin/user/:email", async (req, res) => {
+  if (!checkAdmin(req.query.adminEmail)) { res.status(403).json({ error: "Forbidden." }); return; }
+  try {
+    const key = decodeURIComponent(req.params.email).toLowerCase().trim();
+    const [user] = await db.select({
+      email: users.email,
+      name: users.name,
+      isPremium: users.isPremium,
+      hasProTools: users.hasProTools,
+    }).from(users).where(eq(users.email, key));
+    if (!user) { res.status(404).json({ error: "User not found." }); return; }
+    res.json(user);
+  } catch { res.status(500).json({ error: "Server error." }); }
+});
+
+router.post("/admin/grant", async (req, res) => {
+  const { adminEmail, targetEmail, type } = req.body as { adminEmail: string; targetEmail: string; type: "premium" | "protools" | "both" };
+  if (!checkAdmin(adminEmail)) { res.status(403).json({ error: "Forbidden." }); return; }
+  if (!targetEmail) { res.status(400).json({ error: "targetEmail required." }); return; }
+  try {
+    const key = targetEmail.toLowerCase().trim();
+    const [existing] = await db.select().from(users).where(eq(users.email, key));
+    if (!existing) { res.status(404).json({ error: "User not found." }); return; }
+    if (type === "premium" || type === "both") await db.update(users).set({ isPremium: true }).where(eq(users.email, key));
+    if (type === "protools" || type === "both") await db.update(users).set({ hasProTools: true }).where(eq(users.email, key));
+    const [updated] = await db.select({ email: users.email, name: users.name, isPremium: users.isPremium, hasProTools: users.hasProTools }).from(users).where(eq(users.email, key));
+    res.json(updated);
+  } catch { res.status(500).json({ error: "Server error." }); }
+});
+
+router.post("/admin/revoke", async (req, res) => {
+  const { adminEmail, targetEmail, type } = req.body as { adminEmail: string; targetEmail: string; type: "premium" | "protools" | "both" };
+  if (!checkAdmin(adminEmail)) { res.status(403).json({ error: "Forbidden." }); return; }
+  if (!targetEmail) { res.status(400).json({ error: "targetEmail required." }); return; }
+  try {
+    const key = targetEmail.toLowerCase().trim();
+    const [existing] = await db.select().from(users).where(eq(users.email, key));
+    if (!existing) { res.status(404).json({ error: "User not found." }); return; }
+    if (type === "premium" || type === "both") await db.update(users).set({ isPremium: false }).where(eq(users.email, key));
+    if (type === "protools" || type === "both") await db.update(users).set({ hasProTools: false }).where(eq(users.email, key));
+    const [updated] = await db.select({ email: users.email, name: users.name, isPremium: users.isPremium, hasProTools: users.hasProTools }).from(users).where(eq(users.email, key));
+    res.json(updated);
+  } catch { res.status(500).json({ error: "Server error." }); }
+});
+
 export default router;

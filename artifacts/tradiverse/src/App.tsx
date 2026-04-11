@@ -42,6 +42,7 @@ import RefundPolicyPage from "@/pages/RefundPolicyPage";
 import ContactPage from "@/pages/ContactPage";
 import FAQPage from "@/pages/FAQPage";
 import NotFoundPage from "@/pages/NotFoundPage";
+import AdminPage from "@/pages/AdminPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import VerifySignupPage from "@/pages/VerifySignupPage";
@@ -212,6 +213,7 @@ function Router() {
               <Route path="/payment-success" component={PaymentSuccessPage} />
               <Route path="/contact" component={ContactPage} />
               <Route path="/faq" component={FAQPage} />
+              <Route path="/admin" component={AdminPage} />
               <Route component={NotFoundPage} />
             </Switch>
           </Layout>
