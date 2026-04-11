@@ -41,15 +41,15 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
           <div className="flex-1 min-w-0">
             {isBundleOffer ? (
               <>
-                <p className="text-sm font-bold text-white leading-tight">Complete your setup</p>
-                <p className="text-[11px] leading-tight mt-0.5" style={{ color: GOLD }}>Add Pro Tools for $39.99 — bundle offer for Premium members</p>
-                <p className="text-[10px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
+                <p className="text-[15px] font-bold text-white leading-tight">Complete your setup</p>
+                <p className="text-[13px] leading-tight mt-1" style={{ color: GOLD }}>Add Pro Tools for $39.99 — bundle offer for Premium members</p>
+                <p className="text-xs text-neutral-400 mt-1 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
               </>
             ) : (
               <>
-                <p className="text-sm font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
-                <p className="text-[11px] leading-tight mt-0.5" style={{ color: GOLD }}>Unlock your full trading system</p>
-                <p className="text-[10px] text-neutral-500 mt-0.5 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
+                <p className="text-[15px] font-bold text-white leading-tight">Unlock Tradiverse.X Pro Tools</p>
+                <p className="text-[13px] leading-tight mt-1" style={{ color: GOLD }}>Unlock your full trading system</p>
+                <p className="text-xs text-neutral-400 mt-1 leading-tight">Journal · Analytics · Calendar · Combine Program</p>
               </>
             )}
           </div>
@@ -57,7 +57,7 @@ export default function ProToolsGate({ children, enabled, isPremium = false }: P
             href={isBundleOffer ? STRIPE_LINKS.proBundle : STRIPE_LINKS.proFull}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-shrink-0 text-xs font-bold rounded-xl px-4 py-2.5 transition-all whitespace-nowrap"
+            className="flex-shrink-0 text-[13px] font-bold rounded-xl px-4 py-2.5 transition-all whitespace-nowrap"
             style={{
               background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
               color: "#0a0a0a",
