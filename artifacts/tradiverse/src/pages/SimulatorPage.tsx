@@ -8,12 +8,13 @@ import { cn } from "@/lib/utils";
 const STARTING_BALANCE = 50_000;
 const MLL_OFFSET       = 2_000;   // MLL trails HWM by this amount
 const MLL_LOCK         = 50_000;  // MLL never rises above starting balance
-const MAX_DAILY_LOSS   = 1_000;   // max daily loss allowed
+const MAX_DAILY_LOSS   = 2_000;   // max daily loss allowed
 const PROFIT_TARGET    = 3_000;   // profit target to "pass"
 const TICK_SIZE         = 0.25;   // MTC: 0.25 per tick
 const TICK_VALUE        = 12.50;  // $12.50 per tick per contract
 const STARTING_PRICE    = 5_047;  // realistic MES-like starting price
 const TIMEFRAMES        = ["1m", "5m", "15m"] as const;
+const LS_KEY            = "tradiverse_lab_state";
 type Timeframe = typeof TIMEFRAMES[number];
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -28,14 +29,24 @@ function fmtPnl(n: number) { return (n >= 0 ? "+" : "") + "$" + fmt(Math.abs(n))
 function roundToTick(p: number) { return Math.round(p / TICK_SIZE) * TICK_SIZE; }
 function pnlFromPoints(points: number, qty: number) { return (points / TICK_SIZE) * TICK_VALUE * qty; }
 
+// ── localStorage helpers ──────────────────────────────────────────────────────
+interface LabState { balance: number; realizedPnl: number; highWaterMark: number; trades: ClosedTrade[] }
+function loadLabState(): Partial<LabState> {
+  try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : {}; } catch { return {}; }
+}
+function saveLabState(s: LabState) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+}
+
 // ── Random candle engine ──────────────────────────────────────────────────────
+// ES realistic: 1m candle body ~0.5-2pts, full range ~1-4pts
 function makeCandle(prevClose: number, trendBias: number, ts: number): Candle {
-  const vol = prevClose * 0.0012;
-  const drift = trendBias * prevClose * 0.00025;
+  const vol = prevClose * 0.00035;              // ~1.75pts max body noise on 5000
+  const drift = trendBias * prevClose * 0.00008; // gentle trend drift
   const body = (Math.random() - 0.48) * vol + drift;
   const open = roundToTick(prevClose);
   const close = roundToTick(open + body);
-  const wickMult = 0.4 + Math.random() * 0.8;
+  const wickMult = 0.2 + Math.random() * 0.5;   // smaller wicks
   const highWick = Math.random() * vol * wickMult;
   const lowWick = Math.random() * vol * wickMult;
   return {
@@ -108,20 +119,23 @@ export default function SimulatorPage() {
   const tickCountRef = useRef(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Load persisted state
+  const _saved = loadLabState();
+
   const [tf, setTf] = useState<Timeframe>("1m");
   const [latestPrice, setLatestPrice] = useState(STARTING_PRICE);
-  const [balance, setBalance] = useState(STARTING_BALANCE);
-  const [dailyStartBalance] = useState(STARTING_BALANCE);
-  const [realizedPnl, setRealizedPnl] = useState(0);
+  const [balance, setBalance] = useState(_saved.balance ?? STARTING_BALANCE);
+  const [dailyStartBalance] = useState(_saved.balance ?? STARTING_BALANCE);
+  const [realizedPnl, setRealizedPnl] = useState(_saved.realizedPnl ?? 0);
   const [position, setPosition] = useState<Position | null>(null);
-  const [trades, setTrades] = useState<ClosedTrade[]>([]);
+  const [trades, setTrades] = useState<ClosedTrade[]>(_saved.trades ?? []);
   const [qty, setQty] = useState(1);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [failed, setFailed] = useState(false);
   const [passed, setPassed] = useState(false);
   const positionRef = useRef<Position | null>(null);
-  const [highWaterMark, setHighWaterMark] = useState(STARTING_BALANCE);
-  const highWaterMarkRef = useRef(STARTING_BALANCE);
+  const [highWaterMark, setHighWaterMark] = useState(_saved.highWaterMark ?? STARTING_BALANCE);
+  const highWaterMarkRef = useRef(_saved.highWaterMark ?? STARTING_BALANCE);
 
   // Keep positionRef in sync
   useEffect(() => { positionRef.current = position; }, [position]);
@@ -145,6 +159,11 @@ export default function SimulatorPage() {
       setHighWaterMark(effectiveBalance);
     }
   }, [effectiveBalance]);
+
+  // Persist state to localStorage on every change
+  useEffect(() => {
+    saveLabState({ balance, realizedPnl, highWaterMark, trades });
+  }, [balance, realizedPnl, highWaterMark, trades]);
 
   const atMll = effectiveBalance <= mll;
   const atDailyMax = dailyPnl <= -MAX_DAILY_LOSS;
@@ -331,6 +350,7 @@ export default function SimulatorPage() {
     setPassed(false);
     highWaterMarkRef.current = STARTING_BALANCE;
     setHighWaterMark(STARTING_BALANCE);
+    try { localStorage.removeItem(LS_KEY); } catch { /* ignore */ }
     startStreaming(tf);
   }
 
@@ -344,18 +364,24 @@ export default function SimulatorPage() {
     <div className="flex flex-col" style={{ height: "100vh", background: "#0d0d0d" }}>
 
       {/* ── Top bar ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-0 px-3 py-0 flex-shrink-0 border-b border-[#1a1a1a]" style={{ background: "#111", height: 44 }}>
+      <div className="relative flex items-center gap-0 px-3 py-0 flex-shrink-0 border-b border-[#1a1a1a] overflow-hidden" style={{ height: 44 }}>
+        {/* Gold gradient undertone: dark base + gold shimmer */}
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "#111" }} />
+        <div className="absolute inset-0 pointer-events-none" style={{
+          background: "linear-gradient(180deg, rgba(212,160,23,0.18) 0%, rgba(212,160,23,0.06) 55%, transparent 100%)",
+        }} />
+
         {/* Back */}
-        <Link href="/pro-tools" className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500 hover:text-white transition-colors mr-4">
+        <Link href="/pro-tools" className="relative flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500 hover:text-white transition-colors mr-4">
           <ChevronLeft className="w-3.5 h-3.5" />
         </Link>
 
-        <Activity className="w-3.5 h-3.5 text-neutral-500 mr-2" />
-        <span className="text-[12px] font-black text-white tracking-wide mr-4">TRAINING CAMP</span>
-        <span className="text-[10px] text-neutral-600 font-bold px-1.5 py-0.5 rounded bg-neutral-800 mr-4">BETA</span>
+        <Activity className="relative w-3.5 h-3.5 mr-2" style={{ color: "#d4a017" }} />
+        <span className="relative text-[12px] font-black tracking-wide mr-4" style={{ color: "#e8bc3a" }}>THE LAB</span>
+        <span className="relative text-[10px] text-neutral-600 font-bold px-1.5 py-0.5 rounded bg-neutral-800 mr-4">BETA</span>
 
         {/* Metrics */}
-        <div className="flex items-center gap-5">
+        <div className="relative flex items-center gap-5">
           <Metric label="BAL" value={`$${fmt(effectiveBalance)}`} warn={effectiveBalance < STARTING_BALANCE * 0.97} />
           <Metric label="MLL" value={`$${fmt(mll)}`} warn={atMll} color={mll >= MLL_LOCK ? "#26a69a" : undefined} />
           <Metric label="RP&L" value={fmtPnl(realizedPnl)} color={realizedPnl >= 0 ? "#26a69a" : "#ef5350"} />
@@ -365,7 +391,7 @@ export default function SimulatorPage() {
         <div className="flex-1" />
 
         {/* Timeframe picker */}
-        <div className="flex items-center rounded-lg overflow-hidden border border-[#222] mr-2">
+        <div className="relative flex items-center rounded-lg overflow-hidden border border-[#222] mr-2">
           {TIMEFRAMES.map(t => (
             <button key={t} onClick={() => { if (!position) setTf(t); }}
               className={cn("px-3 py-1.5 text-[11px] font-bold transition-colors",
@@ -378,7 +404,7 @@ export default function SimulatorPage() {
 
         {/* Reset */}
         <button onClick={reset} title="Reset account"
-          className="flex items-center gap-1.5 text-[11px] text-neutral-500 hover:text-white border border-[#222] hover:border-neutral-500 rounded-lg px-2.5 py-1.5 transition-colors">
+          className="relative flex items-center gap-1.5 text-[11px] text-white/40 hover:text-white border border-[#222] hover:border-white/30 rounded-lg px-2.5 py-1.5 transition-colors">
           <RotateCcw className="w-3 h-3" />
         </button>
       </div>
@@ -452,7 +478,7 @@ export default function SimulatorPage() {
 
           {/* Combine progress */}
           <div className="px-4 pb-3 border-t border-[#1a1a1a] pt-3 flex-shrink-0">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-600 mb-2">Combine Progress</p>
+            <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-2">Combine Progress</p>
             <GoalBar label="Profit Target" value={realizedPnl} target={PROFIT_TARGET} positive />
             <div className="h-1.5" />
             <GoalBar label="Daily Loss" value={Math.max(0, -dailyPnl)} target={MAX_DAILY_LOSS} positive={false} />
@@ -461,16 +487,16 @@ export default function SimulatorPage() {
           {/* Trade log */}
           {trades.length > 0 && (
             <div className="px-4 py-3 border-t border-[#1a1a1a] flex-shrink-0 max-h-[120px] overflow-y-auto">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-600 mb-2">Trade Log</p>
+              <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-2">Trade Log</p>
               {trades.slice(0, 8).map(t => (
                 <div key={t.id} className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5">
                     {t.side === "long"
-                      ? <TrendingUp className="w-3 h-3 text-[#26a69a]" />
-                      : <TrendingDown className="w-3 h-3 text-[#ef5350]" />}
-                    <span className="text-[10px] text-neutral-600">{t.qty} @ {fmt(t.entryPrice)} → {fmt(t.exitPrice)}</span>
+                      ? <TrendingUp className="w-3 h-3 text-[#00c853]" />
+                      : <TrendingDown className="w-3 h-3 text-[#ff1744]" />}
+                    <span className="text-[10px] text-white/50">{t.qty} @ {fmt(t.entryPrice)} → {fmt(t.exitPrice)}</span>
                   </div>
-                  <span className={cn("text-[10px] font-bold tabular-nums", t.pnl >= 0 ? "text-[#26a69a]" : "text-[#ef5350]")}>
+                  <span className={cn("text-[10px] font-bold tabular-nums", t.pnl >= 0 ? "text-[#00c853]" : "text-[#ff1744]")}>
                     {fmtPnl(t.pnl)}
                   </span>
                 </div>
@@ -481,10 +507,10 @@ export default function SimulatorPage() {
           {/* ── Order entry ─────────────────────────────────────────────────── */}
           <div className="border-t border-[#1a1a1a] px-4 pt-3 pb-4 flex-shrink-0" style={{ background: "#0d0d0d" }}>
             <div className="flex items-center justify-between mb-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">Market Order</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-white">Market Order</p>
               {position && (
                 <button onClick={closePosition}
-                  className="text-[10px] font-bold text-neutral-500 hover:text-white border border-[#333] hover:border-neutral-500 rounded-lg px-2 py-1 transition-colors">
+                  className="text-[10px] font-bold text-white/60 hover:text-white border border-[#333] hover:border-white/40 rounded-lg px-2 py-1 transition-colors">
                   Close Position
                 </button>
               )}
@@ -493,19 +519,19 @@ export default function SimulatorPage() {
             {/* Qty picker */}
             <div className="flex items-center gap-1.5 mb-3">
               <button onClick={() => setQty(q => Math.max(1, q - 1))}
-                className="w-7 h-7 rounded-lg border border-[#2a2a2a] text-neutral-500 hover:text-white hover:border-neutral-500 flex items-center justify-center text-sm font-bold transition-colors">
+                className="w-7 h-7 rounded-lg border border-[#2a2a2a] text-white/50 hover:text-white hover:border-white/30 flex items-center justify-center text-sm font-bold transition-colors">
                 −
               </button>
               {QTYS.map(q => (
                 <button key={q} onClick={() => setQty(q)}
                   className={cn("flex-1 h-7 rounded-lg text-[11px] font-bold transition-colors border",
-                    qty === q ? "bg-neutral-700 text-white border-neutral-600" : "border-[#2a2a2a] text-neutral-500 hover:text-white hover:border-neutral-500"
+                    qty === q ? "bg-neutral-700 text-white border-neutral-500" : "border-[#2a2a2a] text-white/50 hover:text-white hover:border-white/30"
                   )}>
                   {q}
                 </button>
               ))}
               <button onClick={() => setQty(q => q + 1)}
-                className="w-7 h-7 rounded-lg border border-[#2a2a2a] text-neutral-500 hover:text-white hover:border-neutral-500 flex items-center justify-center text-sm font-bold transition-colors">
+                className="w-7 h-7 rounded-lg border border-[#2a2a2a] text-white/50 hover:text-white hover:border-white/30 flex items-center justify-center text-sm font-bold transition-colors">
                 +
               </button>
             </div>
@@ -518,11 +544,16 @@ export default function SimulatorPage() {
                 className={cn(
                   "flex-1 py-3 rounded-xl text-[13px] font-black tracking-wide transition-all",
                   isLong
-                    ? "bg-[#1a3a2a] text-[#26a69a] border border-[#26a69a]/30 cursor-default"
+                    ? "border border-[#00c853]/40 cursor-default"
                     : canTrade
-                      ? "bg-[#26a69a] hover:bg-[#2bbbad] text-black active:scale-[0.97]"
-                      : "bg-[#1a3a2a] text-[#26a69a]/40 cursor-not-allowed"
+                      ? "active:scale-[0.97]"
+                      : "cursor-not-allowed opacity-40"
                 )}
+                style={isLong
+                  ? { background: "#0a2a15", color: "#00c853" }
+                  : canTrade
+                    ? { background: "linear-gradient(135deg,#00c853,#00e676)", color: "#000" }
+                    : { background: "#0a2a15", color: "#00c853" }}
               >
                 {isLong ? `▲ LONG ${qty}` : `Buy +${qty}`}
               </button>
@@ -532,11 +563,16 @@ export default function SimulatorPage() {
                 className={cn(
                   "flex-1 py-3 rounded-xl text-[13px] font-black tracking-wide transition-all",
                   isShort
-                    ? "bg-[#3a1a1a] text-[#ef5350] border border-[#ef5350]/30 cursor-default"
+                    ? "border border-[#ff1744]/40 cursor-default"
                     : canTrade
-                      ? "bg-[#ef5350] hover:bg-[#f55a57] text-black active:scale-[0.97]"
-                      : "bg-[#3a1a1a] text-[#ef5350]/40 cursor-not-allowed"
+                      ? "active:scale-[0.97]"
+                      : "cursor-not-allowed opacity-40"
                 )}
+                style={isShort
+                  ? { background: "#2a0a0f", color: "#ff1744" }
+                  : canTrade
+                    ? { background: "linear-gradient(135deg,#ff1744,#ff4569)", color: "#fff" }
+                    : { background: "#2a0a0f", color: "#ff1744" }}
               >
                 {isShort ? `▼ SHORT ${qty}` : `Sell −${qty}`}
               </button>
@@ -547,8 +583,8 @@ export default function SimulatorPage() {
                 className={cn(
                   "mt-2 w-full py-2.5 rounded-xl text-[12px] font-black tracking-wide transition-all border",
                   uPnl >= 0
-                    ? "border-[#26a69a]/40 text-[#26a69a] hover:bg-[#26a69a]/10"
-                    : "border-[#ef5350]/40 text-[#ef5350] hover:bg-[#ef5350]/10"
+                    ? "border-[#00c853]/40 text-[#00c853] hover:bg-[#00c853]/10"
+                    : "border-[#ff1744]/40 text-[#ff1744] hover:bg-[#ff1744]/10"
                 )}>
                 Close — {fmtPnl(uPnl)}
               </button>

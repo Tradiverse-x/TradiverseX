@@ -18,7 +18,7 @@ const navItems = [
 const toolItems = [
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/analytics", label: "Analytics", icon: BarChart2 },
-  { href: "/simulator", label: "Simulator", icon: Activity },
+  { href: "/simulator", label: "The Lab", icon: Activity },
 ];
 
 interface LayoutProps {
@@ -101,16 +101,6 @@ export default function Layout({ children }: LayoutProps) {
         </div>
         {toolItems.map(({ href, label, icon: Icon }) => {
           const isActive = location === href;
-          const isSimulator = href === "/simulator";
-          if (isSimulator) {
-            return (
-              <div key={href} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium cursor-not-allowed text-neutral-400 select-none">
-                <Icon className="w-4 h-4 flex-shrink-0 text-neutral-300" strokeWidth={1.8} />
-                <span>{label}</span>
-                <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>COMING SOON</span>
-              </div>
-            );
-          }
           return (
             <Link key={href} href={href} onClick={onLinkClick}
               className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group", isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900")}>
