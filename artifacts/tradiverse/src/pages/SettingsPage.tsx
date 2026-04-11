@@ -6,8 +6,7 @@ import { cn } from "@/lib/utils";
 import { STRIPE_LINKS } from "@/lib/stripeLinks";
 
 function ChangePasswordForm({ onSuccess }: { onSuccess: () => void }) {
-  const { changePassword } = useAuth();
-  const [email, setEmail] = useState("");
+  const { changePassword, user } = useAuth();
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [showNew, setShowNew] = useState(false);
@@ -20,7 +19,7 @@ function ChangePasswordForm({ onSuccess }: { onSuccess: () => void }) {
     setError("");
     if (newPass !== confirmPass) { setError("Passwords do not match."); return; }
     setLoading(true);
-    const result = await changePassword(email, newPass);
+    const result = await changePassword(user?.email ?? "", newPass);
     setLoading(false);
     if (result.error) { setError(result.error); return; }
     onSuccess();
@@ -28,19 +27,6 @@ function ChangePasswordForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 pt-1">
-      {/* Email verify */}
-      <div>
-        <label className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1 block">Verify your email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          placeholder="Enter your account email"
-          required
-          className="w-full text-sm px-3 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 focus:outline-none focus:border-neutral-400 focus:bg-white transition-colors"
-        />
-      </div>
-
       {/* New password */}
       <div>
         <label className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mb-1 block">New password</label>
