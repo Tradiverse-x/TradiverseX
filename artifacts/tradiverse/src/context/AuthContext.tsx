@@ -159,12 +159,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (k.includes(DEMO_EMAIL)) toRemove.push(k);
     }
     // Also clear shared (non-user-specific) keys that carry state between sessions
-    const sharedKeys = [
-      "tradiverse_tour_done",
-      "tradiverse_visited",
-      "tradiverse_focus",
-    ];
+    const sharedKeys = ["tradiverse_tour_done", "tradiverse_focus"];
     [...toRemove, ...sharedKeys].forEach(k => localStorage.removeItem(k));
+    // Keep visited flag so demo lands on Today page, not the Beginner Path
+    localStorage.setItem("tradiverse_visited", "1");
     setUser(demo);
     setSessionEmail(DEMO_EMAIL);
     localStorage.setItem("tradiverse_demo_date", new Date().toISOString().split("T")[0]);

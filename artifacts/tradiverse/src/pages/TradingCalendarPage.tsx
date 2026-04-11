@@ -151,7 +151,8 @@ export default function TradingCalendarPage() {
 
   useEffect(() => {
     if (user && hasProTools && !isDemo) buildCalendarFromAPI(user.email).then(setCalData);
-    else if (!hasProTools || isDemo) setCalData(SAMPLE_DATA);
+    else if (isDemo) setCalData({});
+    else if (!hasProTools) setCalData(SAMPLE_DATA);
   }, [user?.email, hasProTools]);
 
   const handleDayClick = (dateStr: string) => {
