@@ -141,31 +141,25 @@ function Router() {
 
   return (
     <Switch>
-      {/* Root: always show landing when ?access=owner; otherwise Today for logged-in, landing for guests */}
+      {/* Root: always show landing page regardless of login state */}
       <Route path="/">
-        {user && !new URLSearchParams(window.location.search).get("access") ? (
-          <Layout>
-            <TodayPage />
-          </Layout>
-        ) : (
-          <LandingPage />
-        )}
+        <LandingPage />
       </Route>
 
       {/* Legacy auth pages — redirect away if already logged in */}
       <Route path="/login">
-        {user ? <Redirect to="/" /> : <LoginPage />}
+        {user ? <Redirect to="/today" /> : <LoginPage />}
       </Route>
       <Route path="/signup">
-        {user ? <Redirect to="/" /> : <SignUpPage />}
+        {user ? <Redirect to="/today" /> : <SignUpPage />}
       </Route>
 
       {/* Forgot password — public */}
       <Route path="/forgot-password">
-        {user ? <Redirect to="/" /> : <ForgotPasswordPage />}
+        {user ? <Redirect to="/today" /> : <ForgotPasswordPage />}
       </Route>
       <Route path="/reset-password">
-        {user ? <Redirect to="/" /> : <ResetPasswordPage />}
+        {user ? <Redirect to="/today" /> : <ResetPasswordPage />}
       </Route>
       <Route path="/verify-signup">
         <VerifySignupPage />

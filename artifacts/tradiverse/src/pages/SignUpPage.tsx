@@ -30,7 +30,7 @@ export default function SignUpPage() {
     if (result.error) {
       setError(result.error);
     } else {
-      navigate("/");
+      navigate("/today");
     }
   };
 

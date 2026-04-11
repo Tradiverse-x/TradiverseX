@@ -159,7 +159,7 @@ export default function LandingPage() {
         });
         const profile = await res.json() as { email: string; name: string; picture?: string; sub: string };
         await loginWithGoogle({ email: profile.email, name: profile.name, picture: profile.picture, googleId: profile.sub });
-        navigate("/");
+        navigate("/today");
       } catch {
         setError("Google sign-in failed. Please try again.");
       } finally {
@@ -201,7 +201,7 @@ export default function LandingPage() {
       setLoading(true);
       const result = await login(email, password);
       setLoading(false);
-      if (result.error) { setError(result.error); } else { navigate("/"); }
+      if (result.error) { setError(result.error); } else { navigate("/today"); }
     }
   }
 
