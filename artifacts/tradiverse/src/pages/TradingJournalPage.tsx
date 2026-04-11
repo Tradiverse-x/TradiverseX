@@ -442,10 +442,10 @@ export default function TradingJournalPage() {
 
       <ProToolsGate enabled={hasProTools} isPremium={user?.isPremium}>
         {filterDate ? (
-          <DayView trades={hasProTools && trades.length > 0 ? trades : SAMPLE_TRADES} date={filterDate} />
+          <DayView trades={hasProTools ? trades : SAMPLE_TRADES} date={filterDate} />
         ) : (
           <JournalContent
-            trades={hasProTools && trades.length > 0 ? trades : SAMPLE_TRADES}
+            trades={hasProTools ? trades : SAMPLE_TRADES}
             onAdd={handleAdd}
             onDelete={handleDelete}
             session={session}
