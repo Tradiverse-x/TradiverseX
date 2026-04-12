@@ -200,9 +200,9 @@ function Router() {
         {user ? <Layout><FAQPage /></Layout> : <FAQPage />}
       </Route>
 
-      {/* Simulator — full screen, requires auth, no Layout padding */}
+      {/* Simulator — full screen, requires Pro Tools */}
       <Route path="/simulator">
-        {user ? <SimulatorPage /> : <Redirect to="/" />}
+        {!user ? <Redirect to="/" /> : !user.hasProTools ? <Redirect to="/upgrade" /> : <SimulatorPage />}
       </Route>
 
       {/* Mindset — full screen, requires auth */}
