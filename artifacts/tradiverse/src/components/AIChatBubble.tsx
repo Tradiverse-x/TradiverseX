@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { MessageCircle, X, Send, Loader2, Bot, RotateCcw } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import { useLocation } from "wouter";
 
 const GOLD = "#D4A017";
 
@@ -45,6 +46,7 @@ function parseMarkdown(text: string): string {
 
 export default function AIChatBubble() {
   const { user } = useAuth();
+  const [location] = useLocation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -155,6 +157,7 @@ export default function AIChatBubble() {
   };
 
   if (!user) return null;
+  if (location === "/simulator") return null;
 
   return (
     <>

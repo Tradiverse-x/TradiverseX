@@ -341,8 +341,9 @@ export default function SimulatorPage() {
       }
 
       // ── Bid / Ask update ─────────────────────────────────────────────────
-      const spread = regimeRef.current === "hot" ? TICK_SIZE * 2 : TICK_SIZE;
-      setBid(roundToTick(newClose - spread));
+      // ES always quotes 0.25pt spread (1 tick); widen to 0.50pt only on hot pushes
+      const spread = regimeRef.current === "hot" ? TICK_SIZE : 0;
+      setBid(roundToTick(newClose - TICK_SIZE));
       setAsk(roundToTick(newClose + spread));
       // Sizes flicker each tick for realism
       if (Math.random() < 0.6) {
@@ -641,8 +642,8 @@ export default function SimulatorPage() {
             </div>
           )}
 
-          {/* Spacer */}
-          <div className="flex-1" />
+          {/* Spacer — minimal so order panel stays near middle */}
+          <div className="min-h-0 flex-[0.3]" />
 
           {/* Combine progress */}
           <div className="px-4 pb-3 border-t border-[#1a1a1a] pt-3 flex-shrink-0">
