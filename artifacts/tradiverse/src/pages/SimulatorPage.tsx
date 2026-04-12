@@ -193,8 +193,6 @@ export default function SimulatorPage() {
   const [askSize, setAskSize] = useState(8);
   // Stop loss — distance in points (required before entering)
   const [stopDist, setStopDist] = useState(2); // default 2pt stop
-  const [customDistStr, setCustomDistStr] = useState("2");
-  const [usingCustom, setUsingCustom] = useState(true); // 2 starts in the custom slot
   const stopLossRef = useRef<number | null>(null); // current active stop price
   const positionRef = useRef<Position | null>(null);
   const [highWaterMark, setHighWaterMark] = useState(_saved.highWaterMark ?? STARTING_BALANCE);
@@ -844,55 +842,18 @@ export default function SimulatorPage() {
               <div className="mb-2.5">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "#ff6b35" }}>Stop Loss</span>
-                  <span className="text-[9px] text-neutral-600">{Number.isInteger(stopDist) ? stopDist : stopDist.toFixed(2)}pt risk · SL auto-fires</span>
+                  <span className="text-[9px] text-neutral-600">{stopDist}pt risk · SL auto-fires</span>
                 </div>
                 <div className="flex gap-1">
-                  {[0.5, 1, 1.5].map(d => (
-                    <button key={d} onClick={() => { setStopDist(d); setUsingCustom(false); }}
+                  {[0.5, 1, 1.5, 2].map(d => (
+                    <button key={d} onClick={() => setStopDist(d)}
                       className="flex-1 h-6 rounded-md text-[10px] font-bold transition-colors border"
-                      style={!usingCustom && stopDist === d
+                      style={stopDist === d
                         ? { background: "rgba(255,107,53,0.2)", color: "#ff6b35", borderColor: "rgba(255,107,53,0.5)" }
                         : { background: "transparent", color: "#555", borderColor: "#2a2a2a" }}>
                       {d}pt
                     </button>
                   ))}
-                  {/* Custom / open-ended input slot */}
-                  <div className="flex-1 relative">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="2"
-                      value={customDistStr}
-                      onFocus={e => {
-                        setUsingCustom(true);
-                        const v = parseFloat(customDistStr);
-                        if (!isNaN(v) && v > 0) setStopDist(v);
-                        e.currentTarget.select();
-                      }}
-                      onChange={e => {
-                        const raw = e.target.value;
-                        setCustomDistStr(raw);
-                        setUsingCustom(true);
-                        const v = parseFloat(raw);
-                        if (!isNaN(v) && v > 0) setStopDist(v);
-                      }}
-                      onBlur={e => {
-                        const v = parseFloat(e.target.value);
-                        if (isNaN(v) || v <= 0) {
-                          setCustomDistStr("2");
-                          setStopDist(2);
-                        } else {
-                          const rounded = Math.round(v * 4) / 4; // nearest 0.25
-                          setCustomDistStr(String(rounded));
-                          setStopDist(rounded);
-                        }
-                      }}
-                      className="w-full h-6 rounded-md text-[10px] font-bold text-center border bg-transparent outline-none"
-                      style={usingCustom
-                        ? { color: "#ff6b35", borderColor: "rgba(255,107,53,0.5)", background: "rgba(255,107,53,0.2)" }
-                        : { color: "#555", borderColor: "#2a2a2a" }}
-                    />
-                  </div>
                 </div>
               </div>
             )}
