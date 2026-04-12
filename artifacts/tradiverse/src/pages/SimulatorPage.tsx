@@ -30,7 +30,7 @@ function roundToTick(p: number) { return Math.round(p / TICK_SIZE) * TICK_SIZE; 
 function pnlFromPoints(points: number, qty: number) { return (points / TICK_SIZE) * TICK_VALUE * qty; }
 
 // ── localStorage helpers ──────────────────────────────────────────────────────
-interface LabState { balance: number; realizedPnl: number; highWaterMark: number; trades: ClosedTrade[] }
+interface LabState { balance: number; realizedPnl: number; highWaterMark: number; trades: ClosedTrade[]; failed?: boolean; passed?: boolean }
 function loadLabState(): Partial<LabState> {
   try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : {}; } catch { return {}; }
 }
@@ -137,8 +137,13 @@ export default function SimulatorPage() {
   const [trades, setTrades] = useState<ClosedTrade[]>(_saved.trades ?? []);
   const [qty, setQty] = useState(1);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [passed, setPassed] = useState(false);
+  const [failed, setFailed] = useState(_saved.failed ?? false);
+  const [passed, setPassed] = useState(_saved.passed ?? false);
+  // Live bid/ask quote
+  const [bid, setBid] = useState(STARTING_PRICE - TICK_SIZE);
+  const [ask, setAsk] = useState(STARTING_PRICE + TICK_SIZE);
+  const [bidSize, setBidSize] = useState(12);
+  const [askSize, setAskSize] = useState(8);
   const positionRef = useRef<Position | null>(null);
   const [highWaterMark, setHighWaterMark] = useState(_saved.highWaterMark ?? STARTING_BALANCE);
   const highWaterMarkRef = useRef(_saved.highWaterMark ?? STARTING_BALANCE);
@@ -166,10 +171,10 @@ export default function SimulatorPage() {
     }
   }, [effectiveBalance]);
 
-  // Persist state to localStorage on every change
+  // Persist state to localStorage on every change (including fail/pass)
   useEffect(() => {
-    saveLabState({ balance, realizedPnl, highWaterMark, trades });
-  }, [balance, realizedPnl, highWaterMark, trades]);
+    saveLabState({ balance, realizedPnl, highWaterMark, trades, failed, passed });
+  }, [balance, realizedPnl, highWaterMark, trades, failed, passed]);
 
   const atMll = effectiveBalance <= mll;
   const atDailyMax = dailyPnl <= -MAX_DAILY_LOSS;
@@ -216,6 +221,8 @@ export default function SimulatorPage() {
 
     const last = candles[candles.length - 1];
     setLatestPrice(last.close);
+    setBid(roundToTick(last.close - TICK_SIZE));
+    setAsk(roundToTick(last.close + TICK_SIZE));
 
     if (seriesRef.current) {
       seriesRef.current.setData(candles.map(c => ({ ...c, time: c.time as Time })));
@@ -279,6 +286,16 @@ export default function SimulatorPage() {
       liveRef.current = updated;
 
       setLatestPrice(newClose);
+
+      // ── Bid / Ask update ─────────────────────────────────────────────────
+      const spread = regimeRef.current === "hot" ? TICK_SIZE * 2 : TICK_SIZE;
+      setBid(roundToTick(newClose - spread));
+      setAsk(roundToTick(newClose + spread));
+      // Sizes flicker each tick for realism
+      if (Math.random() < 0.6) {
+        setBidSize(Math.floor(Math.random() * 45) + 2);
+        setAskSize(Math.floor(Math.random() * 45) + 2);
+      }
 
       // Update position MAE/MFE
       setPosition(pos => {
@@ -457,11 +474,31 @@ export default function SimulatorPage() {
         {/* Right panel */}
         <div className="w-[260px] flex-shrink-0 flex flex-col border-l border-[#1a1a1a]" style={{ background: "#111" }}>
 
-          {/* Current price */}
-          <div className="px-4 py-3 border-b border-[#1a1a1a]">
-            <div className="flex items-end justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">MTC · Micro</span>
+          {/* Current price + live DOM quote */}
+          <div className="px-3 py-2.5 border-b border-[#1a1a1a]">
+            {/* Instrument + last price */}
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[9px] font-bold uppercase tracking-widest text-neutral-600">MTC · Micro</span>
               <span className="text-[18px] font-black text-white tabular-nums">{fmt(latestPrice)}</span>
+            </div>
+            {/* Bid / Ask row */}
+            <div className="grid grid-cols-2 gap-1.5">
+              {/* Bid */}
+              <div className="rounded-md px-2 py-1.5" style={{ background: "rgba(38,166,154,0.08)", border: "1px solid rgba(38,166,154,0.18)" }}>
+                <div className="flex items-center justify-between mb-0.5">
+                  <span className="text-[8px] font-bold tracking-widest" style={{ color: "#26a69a" }}>BID</span>
+                  <span className="text-[8px] text-neutral-600 tabular-nums">{bidSize}x</span>
+                </div>
+                <span className="text-[13px] font-black tabular-nums" style={{ color: "#26a69a" }}>{fmt(bid)}</span>
+              </div>
+              {/* Ask */}
+              <div className="rounded-md px-2 py-1.5" style={{ background: "rgba(239,83,80,0.08)", border: "1px solid rgba(239,83,80,0.18)" }}>
+                <div className="flex items-center justify-between mb-0.5">
+                  <span className="text-[8px] font-bold tracking-widest" style={{ color: "#ef5350" }}>ASK</span>
+                  <span className="text-[8px] text-neutral-600 tabular-nums">{askSize}x</span>
+                </div>
+                <span className="text-[13px] font-black tabular-nums" style={{ color: "#ef5350" }}>{fmt(ask)}</span>
+              </div>
             </div>
           </div>
 
