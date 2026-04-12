@@ -18,7 +18,6 @@ const navItems = [
 const toolItems = [
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/analytics", label: "Analytics", icon: BarChart2 },
-  { href: "/simulator", label: "The Lab", icon: Activity },
 ];
 
 interface LayoutProps {
@@ -111,6 +110,12 @@ export default function Layout({ children }: LayoutProps) {
             </Link>
           );
         })}
+        {/* The Lab — coming soon */}
+        <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium cursor-not-allowed text-neutral-400 select-none">
+          <Activity className="w-4 h-4 flex-shrink-0 text-neutral-300" strokeWidth={1.8} />
+          <span>The Lab</span>
+          <span className="ml-auto text-[8px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(212,160,23,0.12)", color: GOLD }}>COMING SOON</span>
+        </div>
       </div>
 
       {/* Mental Edge */}
