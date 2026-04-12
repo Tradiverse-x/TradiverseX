@@ -178,7 +178,7 @@ export default function SimulatorPage() {
       height: container.clientHeight,
       layout: { background: { type: ColorType.Solid, color: "#0d0d0d" }, textColor: "#555" },
       grid: { vertLines: { color: "#141414" }, horzLines: { color: "#141414" } },
-      crosshair: { mode: 1, horzLine: { visible: false, labelVisible: false } },
+      crosshair: { mode: 0 },
       rightPriceScale: { borderColor: "#1a1a1a" },
       timeScale: { borderColor: "#1a1a1a", timeVisible: true, secondsVisible: false },
     });
