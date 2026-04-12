@@ -338,19 +338,21 @@ export default function LandingPage() {
               Log In
             </button>
 
-            {/* Demo access — always visible */}
-            <button
-              onClick={() => { quickLogin(); navigate("/today"); }}
-              className="w-full py-3 text-[13px] font-semibold rounded-xl transition-all"
-              style={{
-                color: "#c8a84b",
-                background: "rgba(200,168,75,0.08)",
-                border: "1px solid rgba(200,168,75,0.25)",
-                letterSpacing: "0.01em",
-              }}
-            >
-              Explore Demo
-            </button>
+            {/* Demo access — owner only */}
+            {showDemo && (
+              <button
+                onClick={() => { quickLogin(); navigate("/today"); }}
+                className="w-full py-3 text-[13px] font-semibold rounded-xl transition-all"
+                style={{
+                  color: "#c8a84b",
+                  background: "rgba(200,168,75,0.08)",
+                  border: "1px solid rgba(200,168,75,0.25)",
+                  letterSpacing: "0.01em",
+                }}
+              >
+                View Demo
+              </button>
+            )}
           </div>
         )}
 
