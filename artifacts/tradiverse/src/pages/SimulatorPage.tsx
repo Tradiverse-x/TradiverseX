@@ -206,8 +206,8 @@ export default function SimulatorPage() {
     if (!chartRef.current) return;
     const locked = drawMode !== 'none';
     chartRef.current.applyOptions({
-      handleScroll: !locked,
-      handleScale: !locked,
+      handleScroll: !locked,   // lock panning only — stops price scale from shifting
+      handleScale: true,       // zoom always stays enabled
     });
   }, [drawMode]);
 
