@@ -231,7 +231,8 @@ export default function SimulatorPage() {
 
     // Live candle seed
     const tfSecs = tfArg === "1m" ? 60 : tfArg === "5m" ? 300 : 900;
-    const ticksPerCandle = 20; // 20 ticks = 1 full candle
+    // Scale ticks-per-candle with timeframe so 5m and 15m actually take longer
+    const ticksPerCandle = tfArg === "1m" ? 20 : tfArg === "5m" ? 60 : 120;
     liveRef.current = { time: last.time + tfSecs, open: last.close, high: last.close, low: last.close, close: last.close };
 
     intervalRef.current = setInterval(() => {
@@ -242,14 +243,14 @@ export default function SimulatorPage() {
       regimeLifeRef.current -= 1;
       if (regimeLifeRef.current <= 0) {
         const r = Math.random();
-        if (r < 0.50) {
-          regimeRef.current = "quiet";     // 50%: consolidation / battle zone
-          regimeLifeRef.current = Math.floor(Math.random() * 18 + 8);
-        } else if (r < 0.85) {
-          regimeRef.current = "normal";    // 35%: slow directional drift
-          regimeLifeRef.current = Math.floor(Math.random() * 12 + 5);
+        if (r < 0.30) {
+          regimeRef.current = "quiet";     // 30%: brief consolidation
+          regimeLifeRef.current = Math.floor(Math.random() * 6 + 4);
+        } else if (r < 0.82) {
+          regimeRef.current = "normal";    // 52%: steady drift — dominant mode
+          regimeLifeRef.current = Math.floor(Math.random() * 10 + 5);
         } else {
-          regimeRef.current = "hot";       // 15%: momentum push
+          regimeRef.current = "hot";       // 18%: momentum push
           regimeLifeRef.current = Math.floor(Math.random() * 6 + 3);
         }
       }
@@ -257,21 +258,21 @@ export default function SimulatorPage() {
       // Update trend occasionally
       trendLifeRef.current -= 1;
       if (trendLifeRef.current <= 0) {
-        trendRef.current = (Math.random() - 0.5) * 1.2;
-        trendLifeRef.current = Math.floor(Math.random() * 15 + 8);
+        trendRef.current = (Math.random() - 0.5) * 1.4;
+        trendLifeRef.current = Math.floor(Math.random() * 12 + 6);
       }
 
       // ── Per-regime volatility ────────────────────────────────────────────
-      // ES realistic: quiet ≈ 0-1 tick, normal ≈ 1-2 ticks, hot ≈ 2-4 ticks
-      const volMap = { quiet: 0.000022, normal: 0.000075, hot: 0.00018 };
-      const driftMap = { quiet: 0.000005, normal: 0.000018, hot: 0.000045 };
+      // quiet ≈ 1 tick movement, normal ≈ 1-3 ticks, hot ≈ 3-5 ticks
+      const volMap = { quiet: 0.000045, normal: 0.000110, hot: 0.000220 };
+      const driftMap = { quiet: 0.000008, normal: 0.000025, hot: 0.000055 };
       const vol = prev.close * volMap[regimeRef.current];
       const drift = trendRef.current * prev.close * driftMap[regimeRef.current];
 
-      // In quiet regime: occasionally produce a flat tick (no movement)
+      // In quiet regime: ~15% of ticks print flat (brief battle), not 35%
       let tick = (Math.random() - 0.49) * vol + drift;
-      if (regimeRef.current === "quiet" && Math.random() < 0.35) {
-        tick = 0; // price freeze tick — the bid/ask battle
+      if (regimeRef.current === "quiet" && Math.random() < 0.15) {
+        tick = 0;
       }
 
       const newClose = roundToTick(prev.close + tick);
