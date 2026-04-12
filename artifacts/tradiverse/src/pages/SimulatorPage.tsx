@@ -718,7 +718,7 @@ export default function SimulatorPage() {
               className="flex items-center justify-center w-7 h-7 rounded-md border text-[11px] font-bold transition-all"
               style={drawMode === 'hline'
                 ? { background: 'rgba(167,139,250,0.2)', borderColor: 'rgba(167,139,250,0.6)', color: '#a78bfa' }
-                : { background: 'rgba(0,0,0,0.55)', borderColor: '#2a2a2a', color: '#555' }}>
+                : { background: 'rgba(0,0,0,0.65)', borderColor: '#444', color: '#ddd' }}>
               —
             </button>
             {/* Zone box */}
@@ -728,7 +728,7 @@ export default function SimulatorPage() {
               className="flex items-center justify-center w-7 h-7 rounded-md border text-[10px] font-bold transition-all"
               style={drawMode === 'zone'
                 ? { background: 'rgba(167,139,250,0.2)', borderColor: 'rgba(167,139,250,0.6)', color: '#a78bfa' }
-                : { background: 'rgba(0,0,0,0.55)', borderColor: '#2a2a2a', color: '#555' }}>
+                : { background: 'rgba(0,0,0,0.65)', borderColor: '#444', color: '#ddd' }}>
               ▭
             </button>
             {/* Clear all — only show when there's something to clear */}
@@ -737,7 +737,7 @@ export default function SimulatorPage() {
                 onClick={e => { e.stopPropagation(); clearDrawings(); }}
                 title="Clear all drawings"
                 className="flex items-center justify-center w-7 h-7 rounded-md border text-[10px] font-bold transition-all"
-                style={{ background: 'rgba(0,0,0,0.55)', borderColor: '#2a2a2a', color: '#555' }}>
+                style={{ background: 'rgba(0,0,0,0.65)', borderColor: '#444', color: '#ddd' }}>
                 ✕
               </button>
             )}
@@ -861,7 +861,7 @@ export default function SimulatorPage() {
               <div className="mb-2.5">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "#ff6b35" }}>Stop Loss</span>
-                  <span className="text-[9px] text-neutral-600">{stopDist}pt risk · SL auto-fires</span>
+                  <span className="text-[9px] text-neutral-600">{Number.isInteger(stopDist) ? stopDist : stopDist.toFixed(2)}pt risk · SL auto-fires</span>
                 </div>
                 <div className="flex gap-1">
                   {[0.5, 1, 1.5].map(d => (
@@ -876,18 +876,35 @@ export default function SimulatorPage() {
                   {/* Custom / open-ended input slot */}
                   <div className="flex-1 relative">
                     <input
-                      type="number"
-                      min="0.25"
-                      step="0.25"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="2"
                       value={customDistStr}
-                      onFocus={() => { setUsingCustom(true); const v = parseFloat(customDistStr); if (!isNaN(v) && v > 0) setStopDist(v); }}
-                      onChange={e => {
-                        setCustomDistStr(e.target.value);
+                      onFocus={e => {
                         setUsingCustom(true);
-                        const v = parseFloat(e.target.value);
+                        const v = parseFloat(customDistStr);
+                        if (!isNaN(v) && v > 0) setStopDist(v);
+                        e.currentTarget.select();
+                      }}
+                      onChange={e => {
+                        const raw = e.target.value;
+                        setCustomDistStr(raw);
+                        setUsingCustom(true);
+                        const v = parseFloat(raw);
                         if (!isNaN(v) && v > 0) setStopDist(v);
                       }}
-                      className="w-full h-6 rounded-md text-[10px] font-bold text-center border bg-transparent outline-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      onBlur={e => {
+                        const v = parseFloat(e.target.value);
+                        if (isNaN(v) || v <= 0) {
+                          setCustomDistStr("2");
+                          setStopDist(2);
+                        } else {
+                          const rounded = Math.round(v * 4) / 4; // nearest 0.25
+                          setCustomDistStr(String(rounded));
+                          setStopDist(rounded);
+                        }
+                      }}
+                      className="w-full h-6 rounded-md text-[10px] font-bold text-center border bg-transparent outline-none"
                       style={usingCustom
                         ? { color: "#ff6b35", borderColor: "rgba(255,107,53,0.5)", background: "rgba(255,107,53,0.2)" }
                         : { color: "#555", borderColor: "#2a2a2a" }}
