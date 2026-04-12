@@ -179,7 +179,7 @@ export default function SimulatorPage() {
   const [bidSize, setBidSize] = useState(12);
   const [askSize, setAskSize] = useState(8);
   // Stop loss — distance in points (required before entering)
-  const [stopDist, setStopDist] = useState(2); // default 2pt stop
+  const [stopDist, setStopDist] = useState(1); // default 1pt stop
   const stopLossRef = useRef<number | null>(null); // current active stop price
   const positionRef = useRef<Position | null>(null);
   const [highWaterMark, setHighWaterMark] = useState(_saved.highWaterMark ?? STARTING_BALANCE);
@@ -534,6 +534,34 @@ export default function SimulatorPage() {
           <Metric label="UP&L" value={fmtPnl(uPnl)} color={uPnl >= 0 ? "#26a69a" : "#ef5350"} />
         </div>
 
+        {/* Combine progress — compact inline bars */}
+        <div className="relative flex items-center gap-3 ml-5 pl-5 border-l border-[#2a2a2a]">
+          {/* Profit target */}
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[8px] font-bold uppercase tracking-widest text-neutral-600">Target</span>
+              <span className="text-[9px] font-bold tabular-nums" style={{ color: realizedPnl >= PROFIT_TARGET ? "#26a69a" : "#e8bc3a" }}>
+                ${Math.min(realizedPnl, PROFIT_TARGET).toFixed(0)}/${PROFIT_TARGET / 1000}k
+              </span>
+            </div>
+            <div className="w-20 h-1 rounded-full bg-neutral-800 overflow-hidden">
+              <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(100, (realizedPnl / PROFIT_TARGET) * 100)}%`, background: realizedPnl >= PROFIT_TARGET ? "#26a69a" : "#e8bc3a" }} />
+            </div>
+          </div>
+          {/* Daily loss */}
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[8px] font-bold uppercase tracking-widest text-neutral-600">D.Loss</span>
+              <span className="text-[9px] font-bold tabular-nums" style={{ color: atDailyMax ? "#ef5350" : "#555" }}>
+                ${Math.max(0, -dailyPnl).toFixed(0)}/${MAX_DAILY_LOSS / 1000}k
+              </span>
+            </div>
+            <div className="w-20 h-1 rounded-full bg-neutral-800 overflow-hidden">
+              <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(100, (Math.max(0, -dailyPnl) / MAX_DAILY_LOSS) * 100)}%`, background: atDailyMax ? "#ef5350" : "#555" }} />
+            </div>
+          </div>
+        </div>
+
         <div className="flex-1" />
 
         {/* Timeframe picker */}
@@ -642,17 +670,6 @@ export default function SimulatorPage() {
             </div>
           )}
 
-          {/* Spacer — minimal so order panel stays near middle */}
-          <div className="min-h-0 flex-[0.3]" />
-
-          {/* Combine progress */}
-          <div className="px-4 pb-3 border-t border-[#1a1a1a] pt-3 flex-shrink-0">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-white/40 mb-2">Combine Progress</p>
-            <GoalBar label="Profit Target" value={realizedPnl} target={PROFIT_TARGET} positive />
-            <div className="h-1.5" />
-            <GoalBar label="Daily Loss" value={Math.max(0, -dailyPnl)} target={MAX_DAILY_LOSS} positive={false} />
-          </div>
-
           {/* Trade log */}
           {trades.length > 0 && (
             <div className="px-4 py-3 border-t border-[#1a1a1a] flex-shrink-0 max-h-[120px] overflow-y-auto">
@@ -693,7 +710,7 @@ export default function SimulatorPage() {
                   <span className="text-[9px] text-neutral-600">{stopDist}pt risk · SL auto-fires</span>
                 </div>
                 <div className="flex gap-1">
-                  {[1, 2, 4, 6].map(d => (
+                  {[0.5, 1, 1.5, 2].map(d => (
                     <button key={d} onClick={() => setStopDist(d)}
                       className="flex-1 h-6 rounded-md text-[10px] font-bold transition-colors border"
                       style={stopDist === d
