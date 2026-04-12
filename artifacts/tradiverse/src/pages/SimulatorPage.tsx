@@ -159,6 +159,19 @@ export default function SimulatorPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const stopLineRef = useRef<any>(null);
 
+  // ── Drawing tools ─────────────────────────────────────────────────────────
+  const [drawMode, setDrawMode] = useState<'none' | 'hline' | 'zone'>('none');
+  const drawModeRef = useRef<'none' | 'hline' | 'zone'>('none');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const drawnLinesRef = useRef<any[]>([]); // price line handles
+  const [zones, setZones] = useState<{ id: number; top: number; bottom: number }[]>([]);
+  const zonesRef = useRef<{ id: number; top: number; bottom: number }[]>([]);
+  const [zoneRects, setZoneRects] = useState<{ id: number; y: number; h: number }[]>([]);
+  const [hasDrawings, setHasDrawings] = useState(false);
+  const zoneAnchorRef = useRef<number | null>(null);
+  const zoneIdCounterRef = useRef(0);
+  const chartWrapRef = useRef<HTMLDivElement>(null);
+
   // Load persisted state
   const _saved = loadLabState();
 
@@ -246,6 +259,77 @@ export default function SimulatorPage() {
     const ro = new ResizeObserver(() => chart.applyOptions({ width: container.clientWidth, height: container.clientHeight }));
     ro.observe(container);
     return () => { ro.disconnect(); chart.remove(); };
+  }, []);
+
+  // ── Keep drawModeRef in sync ───────────────────────────────────────────────
+  useEffect(() => { drawModeRef.current = drawMode; }, [drawMode]);
+
+  // ── RAF loop: keep zone SVG rects locked to price coordinates ─────────────
+  useEffect(() => {
+    let rafId: number;
+    const tick = () => {
+      if (seriesRef.current && zonesRef.current.length > 0) {
+        const rects = zonesRef.current.map(z => {
+          const y1 = seriesRef.current!.priceToCoordinate(z.top);
+          const y2 = seriesRef.current!.priceToCoordinate(z.bottom);
+          if (y1 == null || y2 == null) return null;
+          return { id: z.id, y: Math.min(y1, y2), h: Math.abs(y2 - y1) };
+        }).filter(Boolean) as { id: number; y: number; h: number }[];
+        setZoneRects(rects);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  // ── Drawing event handlers ─────────────────────────────────────────────────
+  const handleChartClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (drawModeRef.current !== 'hline') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const price = seriesRef.current?.coordinateToPrice(y);
+    if (price == null) return;
+    const line = seriesRef.current?.createPriceLine({
+      price,
+      color: '#a78bfa',
+      lineWidth: 1,
+      lineStyle: 2, // dashed
+      axisLabelVisible: true,
+      title: price.toFixed(2),
+    });
+    if (line) { drawnLinesRef.current.push(line); setHasDrawings(true); }
+  }, []);
+
+  const handleChartMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (drawModeRef.current !== 'zone') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const price = seriesRef.current?.coordinateToPrice(e.clientY - rect.top);
+    if (price != null) zoneAnchorRef.current = price;
+  }, []);
+
+  const handleChartMouseUp = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (drawModeRef.current !== 'zone' || zoneAnchorRef.current == null) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const price = seriesRef.current?.coordinateToPrice(e.clientY - rect.top);
+    const anchor = zoneAnchorRef.current;
+    zoneAnchorRef.current = null;
+    if (price == null || Math.abs(price - anchor) < 0.1) return;
+    const id = ++zoneIdCounterRef.current;
+    const zone = { id, top: Math.max(anchor, price), bottom: Math.min(anchor, price) };
+    zonesRef.current = [...zonesRef.current, zone];
+    setZones([...zonesRef.current]);
+    setHasDrawings(true);
+  }, []);
+
+  const clearDrawings = useCallback(() => {
+    drawnLinesRef.current.forEach(l => seriesRef.current?.removePriceLine(l));
+    drawnLinesRef.current = [];
+    zonesRef.current = [];
+    setZones([]);
+    setZoneRects([]);
+    setHasDrawings(false);
+    setDrawMode('none');
   }, []);
 
   // ── Load/reload history when timeframe changes ──────────────────────────────
@@ -596,8 +680,76 @@ export default function SimulatorPage() {
       {/* ── Main area ───────────────────────────────────────────────────────── */}
       <div className="flex flex-1 min-h-0">
 
-        {/* Chart */}
-        <div ref={containerRef} className="flex-1 min-w-0" />
+        {/* Chart + drawing overlay */}
+        <div
+          ref={chartWrapRef}
+          className="flex-1 min-w-0 relative select-none"
+          style={{ cursor: drawMode === 'hline' ? 'crosshair' : drawMode === 'zone' ? 'cell' : 'default' }}
+          onClick={handleChartClick}
+          onMouseDown={handleChartMouseDown}
+          onMouseUp={handleChartMouseUp}
+        >
+          {/* Actual chart canvas */}
+          <div ref={containerRef} className="absolute inset-0" />
+
+          {/* Zone SVG overlay — stays locked to price levels via RAF */}
+          {zoneRects.length > 0 && (
+            <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 5 }}>
+              {zoneRects.map(r => (
+                <rect
+                  key={r.id}
+                  x="0" y={r.y}
+                  width="100%" height={Math.max(r.h, 2)}
+                  fill="rgba(167,139,250,0.10)"
+                  stroke="rgba(167,139,250,0.45)"
+                  strokeWidth="1"
+                  strokeDasharray="5 3"
+                />
+              ))}
+            </svg>
+          )}
+
+          {/* Drawing toolbar — top-left of chart */}
+          <div className="absolute top-2 left-2 flex items-center gap-1" style={{ zIndex: 20 }}>
+            {/* H-Line */}
+            <button
+              onClick={e => { e.stopPropagation(); setDrawMode(m => m === 'hline' ? 'none' : 'hline'); }}
+              title="Horizontal line"
+              className="flex items-center justify-center w-7 h-7 rounded-md border text-[11px] font-bold transition-all"
+              style={drawMode === 'hline'
+                ? { background: 'rgba(167,139,250,0.2)', borderColor: 'rgba(167,139,250,0.6)', color: '#a78bfa' }
+                : { background: 'rgba(0,0,0,0.55)', borderColor: '#2a2a2a', color: '#555' }}>
+              —
+            </button>
+            {/* Zone box */}
+            <button
+              onClick={e => { e.stopPropagation(); setDrawMode(m => m === 'zone' ? 'none' : 'zone'); }}
+              title="Draw zone"
+              className="flex items-center justify-center w-7 h-7 rounded-md border text-[10px] font-bold transition-all"
+              style={drawMode === 'zone'
+                ? { background: 'rgba(167,139,250,0.2)', borderColor: 'rgba(167,139,250,0.6)', color: '#a78bfa' }
+                : { background: 'rgba(0,0,0,0.55)', borderColor: '#2a2a2a', color: '#555' }}>
+              ▭
+            </button>
+            {/* Clear all — only show when there's something to clear */}
+            {hasDrawings && (
+              <button
+                onClick={e => { e.stopPropagation(); clearDrawings(); }}
+                title="Clear all drawings"
+                className="flex items-center justify-center w-7 h-7 rounded-md border text-[10px] font-bold transition-all"
+                style={{ background: 'rgba(0,0,0,0.55)', borderColor: '#2a2a2a', color: '#555' }}>
+                ✕
+              </button>
+            )}
+            {/* Mode label */}
+            {drawMode !== 'none' && (
+              <span className="text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded ml-1"
+                style={{ background: 'rgba(167,139,250,0.15)', color: '#a78bfa' }}>
+                {drawMode === 'hline' ? 'Click to place line' : 'Drag to draw zone'}
+              </span>
+            )}
+          </div>
+        </div>
 
         {/* Right panel */}
         <div className="w-[260px] flex-shrink-0 flex flex-col border-l border-[#1a1a1a]" style={{ background: "#111" }}>
