@@ -813,7 +813,7 @@ function CoachPanel() {
         setIdx(i => (i + 1) % COACH_TIPS.length);
         setVisible(true);
       }, 400);
-    }, 7000);
+    }, 8000);
     return () => clearInterval(interval);
   }, []);
 
@@ -821,35 +821,47 @@ function CoachPanel() {
 
   return (
     <div className="mx-3 mt-3 flex-shrink-0">
-      <div className="rounded-xl border border-[#1e1e1e] overflow-hidden" style={{ background: "#0d0d0d" }}>
-        {/* Header */}
-        <div className="px-3 py-2 flex items-center gap-2 border-b border-[#1a1a1a]">
-          <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style={{ background: "rgba(212,160,23,0.15)", border: "1px solid rgba(212,160,23,0.3)" }}>
+      <div className="rounded-2xl overflow-hidden"
+        style={{
+          background: "linear-gradient(145deg, #111 0%, #0d0d0d 100%)",
+          border: `1px solid ${tip.color}30`,
+          boxShadow: `0 0 24px ${tip.color}12`,
+          transition: "border-color 0.4s ease, box-shadow 0.4s ease",
+        }}>
+
+        {/* Header row */}
+        <div className="px-4 pt-4 pb-3 flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm flex-shrink-0"
+            style={{ background: `${tip.color}20`, border: `1px solid ${tip.color}40` }}>
             🎯
           </div>
-          <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: "#e8bc3a" }}>Coach's Corner</span>
-          <div className="ml-auto px-1.5 py-0.5 rounded text-[8px] font-bold" style={{ background: `${tip.color}18`, color: tip.color }}>
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: "#e8bc3a" }}>Coach's Corner</p>
+          </div>
+          <div className="ml-auto px-2 py-1 rounded-lg text-[9px] font-bold flex-shrink-0"
+            style={{ background: `${tip.color}20`, color: tip.color, border: `1px solid ${tip.color}30` }}>
             {tip.tag}
           </div>
         </div>
 
-        {/* Tip */}
-        <div className="px-3 py-3" style={{
-          opacity: visible ? 1 : 0,
-          transition: "opacity 0.4s ease",
-        }}>
-          <p className="text-[11px] text-white/80 leading-relaxed">{tip.tip}</p>
+        {/* Divider */}
+        <div className="mx-4 mb-4 h-px" style={{ background: `${tip.color}20` }} />
+
+        {/* Quote */}
+        <div className="px-4 pb-4" style={{ opacity: visible ? 1 : 0, transition: "opacity 0.4s ease" }}>
+          <p className="text-[11px] font-black uppercase tracking-widest mb-2" style={{ color: `${tip.color}99` }}>&ldquo;</p>
+          <p className="text-[13px] text-white/90 leading-relaxed font-medium">{tip.tip}</p>
         </div>
 
         {/* Dots */}
-        <div className="px-3 pb-2.5 flex items-center gap-1">
+        <div className="px-4 pb-4 flex items-center gap-1.5">
           {COACH_TIPS.map((_, i) => (
             <button key={i} onClick={() => { setVisible(false); setTimeout(() => { setIdx(i); setVisible(true); }, 300); }}
               className="rounded-full transition-all duration-300"
               style={{
-                width: i === idx ? 14 : 5,
+                width: i === idx ? 18 : 5,
                 height: 5,
-                background: i === idx ? "#e8bc3a" : "#2a2a2a",
+                background: i === idx ? tip.color : "#222",
               }}
             />
           ))}
