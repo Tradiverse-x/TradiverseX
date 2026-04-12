@@ -200,6 +200,17 @@ export default function SimulatorPage() {
   // ── Keep drawModeRef in sync ───────────────────────────────────────────────
   useEffect(() => { drawModeRef.current = drawMode; }, [drawMode]);
 
+  // ── Lock chart scroll/scale while drawing so horizontal mouse movement
+  //    doesn't pan the chart and shift the price scale under the cursor ────────
+  useEffect(() => {
+    if (!chartRef.current) return;
+    const locked = drawMode !== 'none';
+    chartRef.current.applyOptions({
+      handleScroll: !locked,
+      handleScale: !locked,
+    });
+  }, [drawMode]);
+
   // ── RAF loop: keep zone SVG rects locked to price coordinates ─────────────
   useEffect(() => {
     let rafId: number;
