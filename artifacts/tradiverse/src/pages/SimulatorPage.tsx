@@ -19,9 +19,8 @@ type Timeframe = typeof TIMEFRAMES[number];
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Candle { time: number; open: number; high: number; low: number; close: number }
-interface Position { side: "long" | "short"; qty: number; entryPrice: number; entryTime: number; maxFav: number; maxAdv: number; stopLoss: number }
-interface ClosedTrade { id: string; side: "long" | "short"; qty: number; entryPrice: number; exitPrice: number; pnl: number; maxFav: number; maxAdv: number; time: number; stopLossHit: boolean; stopPrice: number }
-interface Feedback { grade: "A" | "B" | "C" | "D"; headline: string; detail: string; pnl: number }
+interface Position { side: "long" | "short"; qty: number; entryPrice: number; entryTime: number; maxFav: number; maxAdv: number }
+interface ClosedTrade { id: string; side: "long" | "short"; qty: number; entryPrice: number; exitPrice: number; pnl: number; maxFav: number; maxAdv: number; time: number }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function fmt(n: number, d = 2) { return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -80,63 +79,6 @@ function generateHistory(count: number, tf: Timeframe): Candle[] {
   return candles;
 }
 
-// ── Feedback engine ───────────────────────────────────────────────────────────
-function buildFeedback(trade: ClosedTrade): Feedback {
-  const pnl = trade.pnl;
-  const pts = Math.abs(trade.entryPrice - trade.exitPrice);
-  const mfe = trade.maxFav;
-  const mae = trade.maxAdv;
-  const leftOnTable = mfe - pts;
-
-  // ── Stop loss was hit (auto-exit) ──────────────────────────────────────────
-  if (trade.stopLossHit) {
-    const stopDist = Math.abs(trade.entryPrice - trade.stopPrice);
-    if (mae <= stopDist * 1.1) {
-      // Exited cleanly at or near the planned stop — this is GOOD discipline
-      return {
-        grade: "A",
-        pnl,
-        headline: "Stopped out — and that's perfectly fine.",
-        detail: `Being wrong on direction is part of trading. Everyone loses sometimes. What matters is that you had a plan and you stuck to it. Your stop was at ${fmt(trade.stopPrice)} and price hit it — that's exactly how a professional manages risk. One loss means nothing. Consistency does.`,
-      };
-    } else {
-      // Stop triggered but they held through more heat than their planned stop first
-      return {
-        grade: "B",
-        pnl,
-        headline: "Stopped out — but you had more heat than planned.",
-        detail: `Your stop triggered at ${fmt(trade.stopPrice)}, but price moved ${fmt(mae, 2)} pts against you before that — more than your ${fmt(stopDist, 2)} pt risk. This happens when price gaps through a stop. Keep your stops tight and don't widen them mid-trade. The exit was still disciplined.`,
-      };
-    }
-  }
-
-  // ── Winning trades ─────────────────────────────────────────────────────────
-  if (pnl > 0) {
-    if (mae < pts * 0.25) {
-      return { grade: "A", pnl, headline: "Clean trade.", detail: `Conviction entry with minimal heat — price barely breathed against you (${fmt(mae, 2)} pts) and you captured ${fmt(pts, 2)} points. That's what a high-quality setup looks like. Repeat this process.` };
-    } else if (leftOnTable > pts * 0.5) {
-      return { grade: "B", pnl, headline: "Profitable — but you left money on the table.", detail: `Price moved ${fmt(mfe, 2)} pts in your favor but you only captured ${fmt(pts, 2)}. You were right on direction — consider setting a target before you enter so you let winners run a little further.` };
-    } else {
-      return { grade: "B", pnl, headline: "Good trade.", detail: `Solid execution. You were right on direction, managed ${fmt(mae, 2)} pts of heat, and booked a profit. Watch the heat number over time — consistently limiting drawdown on winners is an elite skill.` };
-    }
-  }
-
-  // ── Scratch ────────────────────────────────────────────────────────────────
-  if (pnl === 0) {
-    return { grade: "C", pnl, headline: "Scratch trade.", detail: "Breaking even is fine — protecting capital is a skill most traders never develop. Focus on whether your entry had a clear reason before you clicked." };
-  }
-
-  // ── Losing trades (manual exit — no stop hit) ──────────────────────────────
-  const stopDist = Math.abs(trade.entryPrice - trade.stopPrice);
-  if (pts <= stopDist * 1.05) {
-    // Closed manually near their stop — that's still disciplined
-    return { grade: "B", pnl, headline: "Controlled loss.", detail: `Direction didn't go your way, but you closed near your planned risk level (${fmt(stopDist, 2)} pts). That's professional trading. A loss that follows your plan is not a mistake — it's the cost of doing business.` };
-  } else if (pts <= stopDist * 2) {
-    return { grade: "C", pnl, headline: "Loss — slightly past your plan.", detail: `You closed at ${fmt(pts, 2)} pts loss, a bit beyond your ${fmt(stopDist, 2)} pt stop. Next time let the stop work automatically — hesitation costs money and discipline over time.` };
-  } else {
-    return { grade: "D", pnl, headline: "Loss — you held too long.", detail: `You held through ${fmt(mae, 2)} pts of heat and took a ${fmt(pts, 2)} pt loss when your plan risked ${fmt(stopDist, 2)} pts. The market told you early it wasn't working. Next time, trust your stop. Honor the plan you made before emotion entered.` };
-  }
-}
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function SimulatorPage() {
@@ -156,8 +98,6 @@ export default function SimulatorPage() {
   // Price line handles (removable)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const entryLineRef = useRef<any>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const stopLineRef = useRef<any>(null);
 
   // ── Drawing tools ─────────────────────────────────────────────────────────
   const [drawMode, setDrawMode] = useState<'none' | 'hline' | 'zone'>('none');
@@ -183,7 +123,6 @@ export default function SimulatorPage() {
   const [position, setPosition] = useState<Position | null>(null);
   const [trades, setTrades] = useState<ClosedTrade[]>(_saved.trades ?? []);
   const [qty, setQty] = useState(1);
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [failed, setFailed] = useState(_saved.failed ?? false);
   const [passed, setPassed] = useState(_saved.passed ?? false);
   // Live bid/ask quote
@@ -191,9 +130,6 @@ export default function SimulatorPage() {
   const [ask, setAsk] = useState(STARTING_PRICE + TICK_SIZE);
   const [bidSize, setBidSize] = useState(12);
   const [askSize, setAskSize] = useState(8);
-  // Stop loss — distance in points (required before entering)
-  const [stopDist, setStopDist] = useState(2); // default 2pt stop
-  const stopLossRef = useRef<number | null>(null); // current active stop price
   const positionRef = useRef<Position | null>(null);
   const [highWaterMark, setHighWaterMark] = useState(_saved.highWaterMark ?? STARTING_BALANCE);
   const highWaterMarkRef = useRef(_saved.highWaterMark ?? STARTING_BALANCE);
@@ -409,21 +345,6 @@ export default function SimulatorPage() {
 
       setLatestPrice(newClose);
 
-      // ── Auto stop-loss trigger ───────────────────────────────────────────
-      const activePos = positionRef.current;
-      if (activePos && stopLossRef.current !== null) {
-        const sl = stopLossRef.current;
-        const stopped = activePos.side === "long" ? newClose <= sl : newClose >= sl;
-        if (stopped) {
-          // Close at stop price (or newClose if it gapped through)
-          const exitAtStop = activePos.side === "long"
-            ? Math.min(newClose, sl)
-            : Math.max(newClose, sl);
-          closePositionAtStop(roundToTick(exitAtStop));
-          return;
-        }
-      }
-
       // ── Bid / Ask update ─────────────────────────────────────────────────
       // ES always quotes 0.25pt spread (1 tick); widen to 0.50pt only on hot pushes
       const spread = regimeRef.current === "hot" ? TICK_SIZE : 0;
@@ -469,7 +390,6 @@ export default function SimulatorPage() {
   function clearPriceLines() {
     try {
       if (entryLineRef.current) { seriesRef.current?.removePriceLine(entryLineRef.current); entryLineRef.current = null; }
-      if (stopLineRef.current) { seriesRef.current?.removePriceLine(stopLineRef.current); stopLineRef.current = null; }
     } catch { /* ignore */ }
   }
 
@@ -481,13 +401,10 @@ export default function SimulatorPage() {
       if (position.side !== side) closePositionInternal(side, price);
       return;
     }
-    const sl = roundToTick(side === "long" ? price - stopDist : price + stopDist);
-    stopLossRef.current = sl;
-    setFeedback(null);
-    const p: Position = { side, qty, entryPrice: price, entryTime: Date.now(), maxFav: 0, maxAdv: 0, stopLoss: sl };
+    const p: Position = { side, qty, entryPrice: price, entryTime: Date.now(), maxFav: 0, maxAdv: 0 };
     setPosition(p);
 
-    // Draw entry + stop price lines
+    // Draw entry price line
     try {
       entryLineRef.current = seriesRef.current?.createPriceLine({
         price,
@@ -495,16 +412,10 @@ export default function SimulatorPage() {
         lineWidth: 1, lineStyle: 2, axisLabelVisible: true,
         title: `${side === "long" ? "▲" : "▼"} ${qty} @ ${fmt(price)}`,
       });
-      stopLineRef.current = seriesRef.current?.createPriceLine({
-        price: sl,
-        color: "#ff6b35",
-        lineWidth: 1, lineStyle: 1, axisLabelVisible: true,
-        title: `SL ${fmt(sl)}`,
-      });
     } catch { /* price lines not supported */ }
   }
 
-  function closePositionInternal(flippedSide?: "long" | "short", flipPrice?: number, stopHit = false) {
+  function closePositionInternal(flippedSide?: "long" | "short", flipPrice?: number) {
     const pos = positionRef.current;
     if (!pos || !latestPrice) return;
     const exitPrice = flippedSide ? flipPrice! : roundToTick(latestPrice);
@@ -515,11 +426,9 @@ export default function SimulatorPage() {
       id: crypto.randomUUID(),
       side: pos.side, qty: pos.qty, entryPrice: pos.entryPrice, exitPrice,
       pnl, maxFav: pos.maxFav, maxAdv: pos.maxAdv, time: Date.now(),
-      stopLossHit: stopHit, stopPrice: pos.stopLoss,
     };
 
     clearPriceLines();
-    stopLossRef.current = null;
 
     setBalance(b => {
       const next = b + pnl;
@@ -532,38 +441,6 @@ export default function SimulatorPage() {
       return next;
     });
     setTrades(prev => [trade, ...prev]);
-    setFeedback(buildFeedback(trade));
-    setPosition(null);
-  }
-
-  function closePositionAtStop(exitPrice: number) {
-    const pos = positionRef.current;
-    if (!pos) return;
-    const points = pos.side === "long" ? exitPrice - pos.entryPrice : pos.entryPrice - exitPrice;
-    const pnl = pnlFromPoints(points, pos.qty);
-
-    const trade: ClosedTrade = {
-      id: crypto.randomUUID(),
-      side: pos.side, qty: pos.qty, entryPrice: pos.entryPrice, exitPrice,
-      pnl, maxFav: pos.maxFav, maxAdv: pos.maxAdv, time: Date.now(),
-      stopLossHit: true, stopPrice: pos.stopLoss,
-    };
-
-    clearPriceLines();
-    stopLossRef.current = null;
-
-    setBalance(b => {
-      const next = b + pnl;
-      if (next <= mllRef.current) setFailed(true);
-      return next;
-    });
-    setRealizedPnl(r => {
-      const next = r + pnl;
-      if (next >= PROFIT_TARGET) setPassed(true);
-      return next;
-    });
-    setTrades(prev => [trade, ...prev]);
-    setFeedback(buildFeedback(trade));
     setPosition(null);
   }
 
@@ -575,7 +452,6 @@ export default function SimulatorPage() {
     setRealizedPnl(0);
     setPosition(null);
     setTrades([]);
-    setFeedback(null);
     setFailed(false);
     setPassed(false);
     highWaterMarkRef.current = STARTING_BALANCE;
@@ -583,8 +459,6 @@ export default function SimulatorPage() {
     try { localStorage.removeItem(LS_KEY); } catch { /* ignore */ }
     startStreaming(tf);
   }
-
-  const gradeColors: Record<string, string> = { A: "text-green-400", B: "text-blue-400", C: "text-amber-400", D: "text-red-400" };
   const QTYS = [1, 3, 5, 10, 15];
   const canTrade = !failed && !passed && !position;
   const isLong = position?.side === "long";
@@ -752,25 +626,8 @@ export default function SimulatorPage() {
             </div>
           </div>
 
-          {/* Coach's Corner — idle state */}
-          {!feedback && !position && <CoachPanel />}
-
-          {/* Feedback panel */}
-          {feedback && !position && (
-            <div className="mx-3 mt-3 rounded-xl border overflow-hidden flex-shrink-0"
-              style={{ borderColor: feedback.pnl >= 0 ? "#1a3a2a" : "#3a1a1a", background: feedback.pnl >= 0 ? "#0d1f16" : "#1f0d0d" }}>
-              <div className="px-3 py-2.5 flex items-start gap-2.5">
-                <span className={cn("text-[22px] font-black leading-none mt-0.5", gradeColors[feedback.grade])}>{feedback.grade}</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-bold text-white leading-tight mb-1">{feedback.headline}</p>
-                  <p className="text-[10px] text-neutral-500 leading-relaxed">{feedback.detail}</p>
-                </div>
-              </div>
-              <div className={cn("px-3 py-1.5 text-[10px] font-bold border-t", feedback.pnl >= 0 ? "text-green-400 border-green-900/40" : "text-red-400 border-red-900/40")}>
-                {fmtPnl(feedback.pnl)} on this trade
-              </div>
-            </div>
-          )}
+          {/* Coach's Corner */}
+          <CoachPanel />
 
           {/* Open position info */}
           {position && (
@@ -786,10 +643,9 @@ export default function SimulatorPage() {
                   {fmtPnl(uPnl)}
                 </span>
               </div>
-              <div className="px-3 py-2 grid grid-cols-3 gap-x-1 text-[9px] text-neutral-600">
+              <div className="px-3 py-2 grid grid-cols-2 gap-x-1 text-[9px] text-neutral-600">
                 <div>Entry<br /><span className="text-[10px] text-neutral-400 font-bold">{fmt(position.entryPrice)}</span></div>
                 <div>Current<br /><span className="text-[10px] text-neutral-400 font-bold">{fmt(latestPrice)}</span></div>
-                <div>Stop<br /><span className="text-[10px] font-bold" style={{ color: "#ff6b35" }}>{fmt(position.stopLoss)}</span></div>
               </div>
             </div>
           )}
@@ -836,27 +692,6 @@ export default function SimulatorPage() {
                 </button>
               )}
             </div>
-
-            {/* Stop distance picker (only when no open position) */}
-            {!position && (
-              <div className="mb-2.5">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "#ff6b35" }}>Stop Loss</span>
-                  <span className="text-[9px] text-neutral-600">{stopDist}pt risk · SL auto-fires</span>
-                </div>
-                <div className="flex gap-1">
-                  {[0.5, 1, 1.5, 2].map(d => (
-                    <button key={d} onClick={() => setStopDist(d)}
-                      className="flex-1 h-6 rounded-md text-[10px] font-bold transition-colors border"
-                      style={stopDist === d
-                        ? { background: "rgba(255,107,53,0.2)", color: "#ff6b35", borderColor: "rgba(255,107,53,0.5)" }
-                        : { background: "transparent", color: "#555", borderColor: "#2a2a2a" }}>
-                      {d}pt
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Qty picker */}
             <div className="flex items-center gap-1.5 mb-3">
