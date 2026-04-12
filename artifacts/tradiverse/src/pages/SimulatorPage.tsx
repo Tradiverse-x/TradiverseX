@@ -179,7 +179,9 @@ export default function SimulatorPage() {
   const [bidSize, setBidSize] = useState(12);
   const [askSize, setAskSize] = useState(8);
   // Stop loss — distance in points (required before entering)
-  const [stopDist, setStopDist] = useState(1); // default 1pt stop
+  const [stopDist, setStopDist] = useState(2); // default 2pt stop
+  const [customDistStr, setCustomDistStr] = useState("2");
+  const [usingCustom, setUsingCustom] = useState(true); // 2 starts in the custom slot
   const stopLossRef = useRef<number | null>(null); // current active stop price
   const positionRef = useRef<Position | null>(null);
   const [highWaterMark, setHighWaterMark] = useState(_saved.highWaterMark ?? STARTING_BALANCE);
@@ -710,15 +712,35 @@ export default function SimulatorPage() {
                   <span className="text-[9px] text-neutral-600">{stopDist}pt risk · SL auto-fires</span>
                 </div>
                 <div className="flex gap-1">
-                  {[0.5, 1, 1.5, 2].map(d => (
-                    <button key={d} onClick={() => setStopDist(d)}
+                  {[0.5, 1, 1.5].map(d => (
+                    <button key={d} onClick={() => { setStopDist(d); setUsingCustom(false); }}
                       className="flex-1 h-6 rounded-md text-[10px] font-bold transition-colors border"
-                      style={stopDist === d
+                      style={!usingCustom && stopDist === d
                         ? { background: "rgba(255,107,53,0.2)", color: "#ff6b35", borderColor: "rgba(255,107,53,0.5)" }
                         : { background: "transparent", color: "#555", borderColor: "#2a2a2a" }}>
                       {d}pt
                     </button>
                   ))}
+                  {/* Custom / open-ended input slot */}
+                  <div className="flex-1 relative">
+                    <input
+                      type="number"
+                      min="0.25"
+                      step="0.25"
+                      value={customDistStr}
+                      onFocus={() => { setUsingCustom(true); const v = parseFloat(customDistStr); if (!isNaN(v) && v > 0) setStopDist(v); }}
+                      onChange={e => {
+                        setCustomDistStr(e.target.value);
+                        setUsingCustom(true);
+                        const v = parseFloat(e.target.value);
+                        if (!isNaN(v) && v > 0) setStopDist(v);
+                      }}
+                      className="w-full h-6 rounded-md text-[10px] font-bold text-center border bg-transparent outline-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      style={usingCustom
+                        ? { color: "#ff6b35", borderColor: "rgba(255,107,53,0.5)", background: "rgba(255,107,53,0.2)" }
+                        : { color: "#555", borderColor: "#2a2a2a" }}
+                    />
+                  </div>
                 </div>
               </div>
             )}
