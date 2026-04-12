@@ -104,6 +104,8 @@ export default function SimulatorPage() {
   const drawModeRef = useRef<'none' | 'hline' | 'zone'>('none');
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const drawnLinesRef = useRef<any[]>([]); // price line handles
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const previewLineRef = useRef<any>(null); // live H-line preview while hovering
   const [zones, setZones] = useState<{ id: number; top: number; bottom: number }[]>([]);
   const zonesRef = useRef<{ id: number; top: number; bottom: number }[]>([]);
   const [zoneRects, setZoneRects] = useState<{ id: number; y: number; h: number }[]>([]);
@@ -217,23 +219,62 @@ export default function SimulatorPage() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
+  // ── Helper: remove the hover preview line ────────────────────────────────────
+  const clearPreviewLine = useCallback(() => {
+    if (previewLineRef.current) {
+      try { seriesRef.current?.removePriceLine(previewLineRef.current); } catch { /* ignore */ }
+      previewLineRef.current = null;
+    }
+  }, []);
+
+  // ── Clear preview whenever we leave hline mode ───────────────────────────────
+  useEffect(() => {
+    if (drawMode !== 'hline') clearPreviewLine();
+  }, [drawMode, clearPreviewLine]);
+
   // ── Drawing event handlers ─────────────────────────────────────────────────
+  const handleChartMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (drawModeRef.current !== 'hline') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const raw = seriesRef.current?.coordinateToPrice(e.clientY - rect.top);
+    if (raw == null) return;
+    const price = roundToTick(raw); // snap to 0.25 tick grid
+    // Remove old preview and draw fresh at new price
+    clearPreviewLine();
+    try {
+      previewLineRef.current = seriesRef.current?.createPriceLine({
+        price,
+        color: 'rgba(167,139,250,0.55)',
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: price.toFixed(2),
+      });
+    } catch { /* ignore */ }
+  }, [clearPreviewLine]);
+
+  const handleChartMouseLeave = useCallback(() => {
+    clearPreviewLine();
+  }, [clearPreviewLine]);
+
   const handleChartClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (drawModeRef.current !== 'hline') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const y = e.clientY - rect.top;
-    const price = seriesRef.current?.coordinateToPrice(y);
-    if (price == null) return;
+    const raw = seriesRef.current?.coordinateToPrice(e.clientY - rect.top);
+    if (raw == null) return;
+    const price = roundToTick(raw);
+    // Commit preview as a permanent full-opacity line
+    clearPreviewLine();
     const line = seriesRef.current?.createPriceLine({
       price,
       color: '#a78bfa',
       lineWidth: 1,
-      lineStyle: 2, // dashed
+      lineStyle: 2,
       axisLabelVisible: true,
       title: price.toFixed(2),
     });
     if (line) { drawnLinesRef.current.push(line); setHasDrawings(true); }
-  }, []);
+  }, [clearPreviewLine]);
 
   const handleChartMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (drawModeRef.current !== 'zone') return;
@@ -257,14 +298,15 @@ export default function SimulatorPage() {
   }, []);
 
   const clearDrawings = useCallback(() => {
-    drawnLinesRef.current.forEach(l => seriesRef.current?.removePriceLine(l));
+    clearPreviewLine();
+    drawnLinesRef.current.forEach(l => { try { seriesRef.current?.removePriceLine(l); } catch { /* ignore */ } });
     drawnLinesRef.current = [];
     zonesRef.current = [];
     setZones([]);
     setZoneRects([]);
     setHasDrawings(false);
     setDrawMode('none');
-  }, []);
+  }, [clearPreviewLine]);
 
   // ── Load/reload history when timeframe changes ──────────────────────────────
   const startStreaming = useCallback((tfArg: Timeframe) => {
@@ -530,6 +572,8 @@ export default function SimulatorPage() {
           className="flex-1 min-w-0 relative select-none"
           style={{ cursor: drawMode === 'hline' ? 'crosshair' : drawMode === 'zone' ? 'cell' : 'default' }}
           onClick={handleChartClick}
+          onMouseMove={handleChartMouseMove}
+          onMouseLeave={handleChartMouseLeave}
           onMouseDown={handleChartMouseDown}
           onMouseUp={handleChartMouseUp}
         >
