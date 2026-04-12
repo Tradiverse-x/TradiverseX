@@ -110,7 +110,10 @@ export default function SimulatorPage() {
   const zonesRef = useRef<{ id: number; top: number; bottom: number }[]>([]);
   const [zoneRects, setZoneRects] = useState<{ id: number; y: number; h: number }[]>([]);
   const [hasDrawings, setHasDrawings] = useState(false);
-  const zoneAnchorRef = useRef<number | null>(null);
+  const zoneAnchorRef = useRef<number | null>(null);   // anchor price
+  const zoneAnchorPxRef = useRef<number | null>(null); // anchor pixel Y for live preview
+  const isDraggingZoneRef = useRef(false);
+  const [zonePreviewPx, setZonePreviewPx] = useState<{ anchorY: number; currentY: number } | null>(null);
   const zoneIdCounterRef = useRef(0);
   const chartWrapRef = useRef<HTMLDivElement>(null);
 
@@ -245,6 +248,11 @@ export default function SimulatorPage() {
 
   // ── Drawing event handlers ─────────────────────────────────────────────────
   const handleChartMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    // Update zone drag preview
+    if (isDraggingZoneRef.current && zoneAnchorPxRef.current != null) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setZonePreviewPx({ anchorY: zoneAnchorPxRef.current, currentY: e.clientY - rect.top });
+    }
     if (drawModeRef.current !== 'hline') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const raw = seriesRef.current?.coordinateToPrice(e.clientY - rect.top);
@@ -290,16 +298,25 @@ export default function SimulatorPage() {
   const handleChartMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (drawModeRef.current !== 'zone') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const price = seriesRef.current?.coordinateToPrice(e.clientY - rect.top);
-    if (price != null) zoneAnchorRef.current = price;
+    const pixelY = e.clientY - rect.top;
+    const price = seriesRef.current?.coordinateToPrice(pixelY);
+    if (price != null) {
+      zoneAnchorRef.current = price;
+      zoneAnchorPxRef.current = pixelY;
+      isDraggingZoneRef.current = true;
+      setZonePreviewPx({ anchorY: pixelY, currentY: pixelY });
+    }
   }, []);
 
   const handleChartMouseUp = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    isDraggingZoneRef.current = false;
+    setZonePreviewPx(null);
     if (drawModeRef.current !== 'zone' || zoneAnchorRef.current == null) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const price = seriesRef.current?.coordinateToPrice(e.clientY - rect.top);
     const anchor = zoneAnchorRef.current;
     zoneAnchorRef.current = null;
+    zoneAnchorPxRef.current = null;
     if (price == null || Math.abs(price - anchor) < 0.1) return;
     const id = ++zoneIdCounterRef.current;
     const zone = { id, top: Math.max(anchor, price), bottom: Math.min(anchor, price) };
@@ -591,8 +608,8 @@ export default function SimulatorPage() {
           {/* Actual chart canvas */}
           <div ref={containerRef} className="absolute inset-0" />
 
-          {/* Zone SVG overlay — stays locked to price levels via RAF */}
-          {zoneRects.length > 0 && (
+          {/* Zone SVG overlay — committed zones locked to price levels, plus live drag preview */}
+          {(zoneRects.length > 0 || zonePreviewPx) && (
             <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 5 }}>
               {zoneRects.map(r => (
                 <rect
@@ -605,6 +622,20 @@ export default function SimulatorPage() {
                   strokeDasharray="5 3"
                 />
               ))}
+              {zonePreviewPx && (() => {
+                const y = Math.min(zonePreviewPx.anchorY, zonePreviewPx.currentY);
+                const h = Math.abs(zonePreviewPx.currentY - zonePreviewPx.anchorY);
+                return (
+                  <rect
+                    x="0" y={y}
+                    width="100%" height={Math.max(h, 1)}
+                    fill="rgba(167,139,250,0.15)"
+                    stroke="rgba(167,139,250,0.7)"
+                    strokeWidth="1"
+                    strokeDasharray="5 3"
+                  />
+                );
+              })()}
             </svg>
           )}
 
